@@ -1,23 +1,22 @@
 Rails.application.routes.draw do
-  devise_for :vets
   devise_for :users
-  root to: "pages#home"
-  namespace :vet do
-    resources :bookings, only: :index
-  # equivalent to => get '/vet/bookings', to: 'vet/bookings#index'
+  devise_for :vets
+
+  authenticated :vet do
+    root to: "vet/appointments#index", as: :vet_root
   end
+  root to: "pages#home"
 
+  resources :pets, only: %i[new create show edit update] do
+    resources :appointments, only: %i[new create]
+  end
+  resources :appointments, only: :index
+  resources :clinics, only: %i[index show]
 
-# Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  namespace :vet do
+    resources :appointments, only: %i[index update]
+    resources :pets, only: :show do
+      resources :pet_files, only: %i[new create]
+    end
+  end
 end
