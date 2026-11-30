@@ -1,11 +1,20 @@
 # frozen_string_literal: true
 
 class DeviseCreateVets < ActiveRecord::Migration[8.1]
+
   def change
     create_table :vets do |t|
       ## Database authenticatable
       t.string :email,              null: false, default: ""
       t.string :encrypted_password, null: false, default: ""
+      t.string :first_name
+      t.string :last_name
+      t.references :clinic, null: false, foreign_key: true
+
+
+
+
+
 
       ## Recoverable
       t.string   :reset_password_token

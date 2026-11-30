@@ -10,9 +10,61 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_143006) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_153041) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "appointments", force: :cascade do |t|
+    t.datetime "starts_at"
+    t.string "reason"
+    t.integer "status"
+    t.bigint "pet_id", null: false
+    t.bigint "vet_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pet_id"], name: "index_appointments_on_pet_id"
+    t.index ["vet_id"], name: "index_appointments_on_vet_id"
+  end
+
+  create_table "clinics", force: :cascade do |t|
+    t.string "name"
+    t.string "address"
+    t.float "latitude"
+    t.float "longitude"
+    t.string "specialty"
+    t.integer "rating"
+    t.integer "reviews_count"
+    t.time "opening_hours"
+    t.time "closing_hours"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pet_files", force: :cascade do |t|
+    t.string "title"
+    t.string "medication"
+    t.date "start_date"
+    t.date "end_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pets", force: :cascade do |t|
+    t.string "name"
+    t.string "species"
+    t.string "breed"
+    t.date "birth_date"
+    t.string "sex"
+    t.boolean "neutered"
+    t.integer "weight"
+    t.text "medical_notes"
+    t.bigint "user_id", null: false
+    t.bigint "vet_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_pets_on_user_id"
+    t.index ["vet_id"], name: "index_pets_on_vet_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
@@ -37,4 +89,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143006) do
     t.index ["email"], name: "index_vets_on_email", unique: true
     t.index ["reset_password_token"], name: "index_vets_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "appointments", "pets"
+  add_foreign_key "appointments", "users", column: "vet_id"
+  add_foreign_key "pets", "users"
+  add_foreign_key "pets", "users", column: "vet_id"
 end
