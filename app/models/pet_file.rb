@@ -1,0 +1,2 @@
+class PetFile < ApplicationRecord
+end
