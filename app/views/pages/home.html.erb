@@ -1,2 +1,58 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<div class="home">
+  <div class="home__brand">
+    <span class="home__brand-icon"><i class="fa-solid fa-paw"></i></span>
+    <span>ANIMALS</span>
+  </div>
+
+  <div class="welcome-card">
+    <div class="welcome-card__image">
+      <%= image_tag "Portrait_Placeholder.png", alt: current_user.display_name %>
+    </div>
+    <h1 class="welcome-card__title">Welcome back, <%= current_user.display_name %>!</h1>
+    <p class="welcome-card__subtitle">
+      You have <strong><%= pluralize(@pets.size, "pet") %></strong> in your care
+    </p>
+  </div>
+
+  <div class="home__section-header">
+    <div>
+      <h2>Your pets</h2>
+      <p>Tap a pet to see its profile</p>
+    </div>
+    <%= link_to new_pet_path, class: "pill pill--green" do %>
+      <i class="fa-solid fa-plus"></i> Add pet
+    <% end %>
+  </div>
+
+  <div class="home__pets">
+    <% if @pets.any? %>
+      <% @pets.each do |pet| %>
+        <%= link_to pet_path(pet), class: "pet-card" do %>
+          <div class="pet-card__photo">
+            <% if pet.photo.attached? %>
+              <%= image_tag pet.photo, alt: pet.name %>
+            <% else %>
+              <i class="fa-solid <%= pet.species_icon %>"></i>
+            <% end %>
+          </div>
+          <div class="pet-card__info">
+            <span class="pet-card__name"><%= pet.name %></span>
+            <span class="pet-card__meta">
+              <%= [pet.breed.presence, (pluralize(pet.age, "year") if pet.age)].compact.join(" · ") %>
+            </span>
+          </div>
+          <span class="pill pill--white">
+            <i class="fa-solid <%= pet.species_icon %>"></i> <%= pet.species.capitalize %>
+          </span>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="home__empty">
+        <i class="fa-solid fa-paw"></i>
+        <p>No pets yet. Add your first one!</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%= render "shared/bottom_nav" %>
