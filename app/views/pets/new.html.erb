@@ -1,0 +1,66 @@
+<div class="container my-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h3 mb-4 text-center">Add New Pet</h1>
+
+          <%= simple_form_for @pet do |f| %>
+            <%= f.input :photo, as: :file, input_html: { accept: "image/*" } %>
+
+            <%= f.input :name, placeholder: "e.g. Max" %>
+
+            <div class="mb-3">
+              <label class="form-label">Species <abbr title="required">*</abbr></label>
+              <div class="d-flex flex-wrap gap-2">
+                <%= f.collection_radio_buttons :species, Pet::SPECIES, :to_s, :capitalize, item_wrapper_tag: false do |b| %>
+                  <%= b.radio_button(class: "btn-check") %>
+                  <%= b.label(class: "btn btn-outline-success") %>
+                <% end %>
+              </div>
+              <%= f.error :species, class: "text-danger small d-block" %>
+            </div>
+
+            <%= f.input :breed, placeholder: "e.g. Golden Retriever" %>
+
+            <div class="row">
+              <div class="col-6">
+                <%= f.input :birth_date, as: :date, html5: true, label: "Birth date",
+                            input_html: { max: Date.today } %>
+              </div>
+              <div class="col-6">
+                <%= f.input :weight, label: "Weight (kg)", input_html: { step: 1, min: 0 } %>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Sex</label>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <%= f.collection_radio_buttons :sex, Pet::SEXES, :to_s, :capitalize, item_wrapper_tag: false do |b| %>
+                  <%= b.radio_button(class: "btn-check") %>
+                  <%= b.label(class: "btn btn-outline-primary") %>
+                <% end %>
+                <div class="form-check ms-3">
+                  <%= f.check_box :neutered, class: "form-check-input" %>
+                  <%= f.label :neutered, "Neutered", class: "form-check-label" %>
+                </div>
+              </div>
+              <%= f.error :sex, class: "text-danger small d-block" %>
+            </div>
+
+            <%= f.input :medical_notes,
+                        label: "Medical notes",
+                        placeholder: "Allergies, conditions, medication...",
+                        input_html: { rows: 4 } %>
+
+            <%= f.button :submit, "Add Pet", class: "btn btn-success w-100 mt-2" %>
+          <% end %>
+
+          <div class="text-center mt-3">
+            <%= link_to "Cancel", root_path, class: "text-muted small" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
