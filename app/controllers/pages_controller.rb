@@ -1,6 +1,5 @@
 class PagesController < ApplicationController
-  skip_before_action :authenticate_user!, only: [ :home ]
-
   def home
+    @pets = current_user.pets.with_attached_photo.order(:name)
   end
 end
