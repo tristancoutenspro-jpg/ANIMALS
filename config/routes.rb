@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   devise_for :vets
 
   authenticated :vet do
-    root to: "vet/appointments#index", as: :vet_root
+    root to: "vets/appointments#index", as: :vet_root
   end
   root to: "pages#home"
 
@@ -13,7 +13,7 @@ Rails.application.routes.draw do
   resources :appointments, only: :index
   resources :clinics, only: %i[index show]
 
-  namespace :vet do
+  namespace :vets do
     resources :appointments, only: %i[index update]
     resources :pets, only: :show do
       resources :pet_files, only: %i[new create]
