@@ -18,13 +18,17 @@ class PetsController < ApplicationController
     end
   end
 
+  def edit
+    @pet = current_user.pets.find(params[:id])
+  end
+
   def update
     @pet = current_user.pets.find(params[:id])
 
     if @pet.update(pet_params)
       redirect_to pet_path(@pet), notice: "#{@pet.name} has been updated!"
     else
-      redirect_to pet_path(@pet), alert: @pet.errors.full_messages.to_sentence
+      render :edit, status: :unprocessable_entity
     end
   end
 
