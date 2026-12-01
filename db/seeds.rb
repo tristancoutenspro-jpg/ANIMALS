@@ -1,13 +1,3 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
-
 # Seeds for ANIMALS.
 #
 #   bin/rails db:seed                      # re-runnable: wipes the tables below first
@@ -84,45 +74,44 @@ sofia   = User.create!(email: "sofia@animals.test",   password: password, first_
 User.create!(email: "daniel@animals.test", password: password, first_name: "Daniel", last_name: "Okafor") # no pets: empty home page
 
 # --------------------------------------------------------------------------
-# Pets. Species / sex use the labels from the "Add new pet" design
-# (Dog, Cat, Bird, Horse, Other / Male, Female): adjust if the form submits other values.
+# Pets. Species and sex must match Pet::SPECIES and Pet::SEXES (lowercase).
 # Weight is in kg. Pico has no vet yet (tests "choose a veterinarian").
 # --------------------------------------------------------------------------
 puts "Creating pets..."
 pets = {
   max: Pet.create!(
-    user: tabatsi, vet: vets[:hardenberg], name: "Max", species: "Dog", breed: "Golden Retriever",
-    birth_date: ago.(years: 3, months: 2), sex: "Male", neutered: true, weight: 29,
+    user: tabatsi, vet: vets[:hardenberg], name: "Max", species: "dog", breed: "Golden Retriever",
+    birth_date: ago.(years: 3, months: 2), sex: "male", neutered: true, weight: 29,
     medical_notes: "Allergic to chicken. Vaccinations up to date."
   ),
   luna: Pet.create!(
-    user: tabatsi, vet: vets[:hardenberg], name: "Luna", species: "Cat", breed: "European Shorthair",
-    birth_date: ago.(years: 5), sex: "Female", neutered: true, weight: 4,
+    user: tabatsi, vet: vets[:hardenberg], name: "Luna", species: "cat", breed: "European Shorthair",
+    birth_date: ago.(years: 5), sex: "female", neutered: true, weight: 4,
     medical_notes: "Indoor cat. Sensitive stomach: sensitive-formula food only."
   ),
   pico: Pet.create!(
-    user: tabatsi, vet: nil, name: "Pico", species: "Bird", breed: "Blue-and-gold Macaw",
-    birth_date: ago.(years: 1, months: 6), sex: "Male", neutered: false, weight: 1,
+    user: tabatsi, vet: nil, name: "Pico", species: "other", breed: "Blue-and-gold Macaw",
+    birth_date: ago.(years: 1, months: 6), sex: "male", neutered: false, weight: 1,
     medical_notes: nil
   ),
   bruno: Pet.create!(
-    user: sofia, vet: vets[:fernandez], name: "Bruno", species: "Dog", breed: "French Bulldog",
-    birth_date: ago.(years: 2), sex: "Male", neutered: false, weight: 13,
+    user: sofia, vet: vets[:fernandez], name: "Bruno", species: "dog", breed: "French Bulldog",
+    birth_date: ago.(years: 2), sex: "male", neutered: false, weight: 13,
     medical_notes: "Brachycephalic: avoid strenuous exercise in the heat."
   ),
   canela: Pet.create!(
-    user: sofia, vet: nil, name: "Canela", species: "Horse", breed: "Lusitano",
-    birth_date: ago.(years: 9), sex: "Female", neutered: false, weight: 480,
+    user: sofia, vet: nil, name: "Canela", species: "horse", breed: "Lusitano",
+    birth_date: ago.(years: 9), sex: "female", neutered: false, weight: 480,
     medical_notes: "Stabled outside Madrid. Farrier every 8 weeks."
   ),
   kiwi: Pet.create!(
-    user: sofia, vet: vets[:roca], name: "Kiwi", species: "Other", breed: "Mini Lop Rabbit",
-    birth_date: ago.(years: 1), sex: "Female", neutered: true, weight: 2,
+    user: sofia, vet: vets[:roca], name: "Kiwi", species: "rabbit", breed: "Mini Lop Rabbit",
+    birth_date: ago.(years: 1), sex: "female", neutered: true, weight: 2,
     medical_notes: "Hay-based diet. Watch for dental overgrowth."
   )
 }
 
-# Optional photos. Skipped until Pet has `has_one_attached :photo`.
+# Optional photos. Pet has `has_one_attached :photo`.
 # Drop files named after the pet in db/seeds/images/ (max.jpg, luna.jpg, ...) to attach them.
 if Pet.respond_to?(:reflect_on_attachment) && Pet.reflect_on_attachment(:photo)
   pets.each_value do |pet|
