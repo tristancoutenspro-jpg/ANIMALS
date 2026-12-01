@@ -1,0 +1,276 @@
+// Mise en page, espacements, flex, positions : classes Bootstrap dans la vue.
+// Ici : seulement couleurs, polices, formes et animations propres au profil.
+
+.pet-profile {
+  max-width: 550px;
+  color: $charcoal;
+}
+
+/* HERO */
+
+.pet-profile__hero {
+  height: 260px;
+  border-radius: 28px;
+  background: $peach;
+  box-shadow: 0 10px 30px rgba($charcoal, 0.08);
+}
+
+// Fond à pois pastel quand il n'y a pas de photo
+.pet-profile__placeholder {
+  color: $mint-dark;
+  background:
+    radial-gradient(circle, rgba($white, 0.7) 6px, transparent 7px) 0 0 / 36px 36px,
+    radial-gradient(circle, rgba($lavender, 0.45) 4px, transparent 5px) 18px 18px / 36px 36px,
+    $peach;
+
+  i {
+    font-size: 56px;
+    transform: rotate(-8deg);
+  }
+
+  span {
+    font-family: $headers-font;
+    color: rgba($charcoal, 0.6);
+  }
+}
+
+.pet-profile__sticker {
+  color: $charcoal;
+  font-family: $headers-font;
+
+  i {
+    color: $mint-dark;
+  }
+}
+
+.pet-profile__edit {
+  width: 42px;
+  height: 42px;
+  color: $charcoal;
+  transition: transform 0.2s, background 0.2s, color 0.2s;
+
+  &:hover {
+    background: $mint !important;
+    color: $mint-dark;
+    transform: rotate(-12deg) scale(1.06);
+  }
+}
+
+/* PET IDENTITY */
+
+.pet-profile__name {
+  font-family: $headers-font;
+  font-size: 30px;
+  color: $charcoal;
+}
+
+.pet-profile__sex {
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+
+  &--male {
+    background: $light-blue;
+    color: #4A7BD0;
+  }
+
+  &--female {
+    background: $peach;
+    color: #D9677E;
+  }
+}
+
+/* BIRTHDAY */
+
+.pet-profile__birthday {
+  border-radius: 16px;
+  background: rgba($orange, 0.15);
+
+  i {
+    color: darken($orange, 15%);
+  }
+
+  &--today {
+    background: linear-gradient(120deg, rgba($orange, 0.3), rgba($lavender, 0.6));
+
+    i {
+      animation: pet-profile-wiggle 1.2s ease-in-out infinite;
+    }
+  }
+}
+
+/* STATS */
+
+.pet-profile__stat {
+  border-radius: 20px;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+
+  > i {
+    width: 30px;
+    height: 30px;
+    background: rgba($white, 0.7);
+    font-size: 14px;
+  }
+
+  strong {
+    font-family: $headers-font;
+    font-size: 17px;
+    font-weight: 800;
+    color: $charcoal;
+  }
+
+  > span {
+    color: rgba($charcoal, 0.6);
+  }
+
+  &--mint {
+    background: $mint;
+    i { color: $mint-dark; }
+  }
+
+  &--lavender {
+    background: $lavender;
+    i { color: #6A4FC4; }
+  }
+
+  &--blue {
+    background: $light-blue;
+    i { color: #4A7BD0; }
+  }
+}
+
+/* WEIGHT EDIT BUTTON */
+
+.pet-profile__stat-edit {
+  width: 26px;
+  height: 26px;
+  background: rgba($white, 0.7);
+  font-size: 11px;
+  transition: transform 0.2s, background 0.2s;
+
+  &:hover {
+    background: $white;
+    transform: rotate(-12deg) scale(1.08);
+  }
+}
+
+/* CARDS */
+
+.pet-profile__card {
+  border: 1px solid $border;
+  border-radius: 22px;
+}
+
+.pet-profile__card-title {
+  font-family: $headers-font;
+  font-size: 18px;
+  color: $charcoal;
+}
+
+/* BADGE */
+
+.pet-profile__badge {
+  background: $mint;
+  color: $mint-dark;
+
+  i {
+    animation: pet-profile-beat 1.6s ease-in-out infinite;
+  }
+}
+
+/* MEDICAL NOTES */
+
+.pet-profile__notes {
+  background: $light-blue;
+  border-left: 4px solid #4A7BD0;
+  border-radius: 12px;
+  line-height: 1.6;
+  color: $charcoal;
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.pet-profile__empty {
+  background: $peach;
+  border-radius: 14px;
+
+  i {
+    color: $mint-dark;
+  }
+}
+
+/* PET LIFESTYLE */
+
+.pet-profile__row {
+  border-bottom: 1px dashed $border;
+  font-size: 14px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  i {
+    width: 18px;
+    color: $mint-dark;
+    text-align: center;
+  }
+
+  strong {
+    color: $charcoal;
+  }
+}
+
+.pet-profile__pill {
+  &--yes {
+    background: $mint;
+    color: $mint-dark;
+  }
+
+  &--no {
+    background: $light-gray;
+    color: $gray;
+  }
+}
+
+/* ANIMATIONS */
+
+@keyframes pet-profile-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+
+@keyframes pet-profile-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.2); }
+  30% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-profile * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+  .pet-profile__hero {
+    height: 210px;
+  }
+
+  .pet-profile__name {
+    font-size: 26px;
+  }
+
+  .pet-profile__stat strong {
+    font-size: 15px;
+  }
+}

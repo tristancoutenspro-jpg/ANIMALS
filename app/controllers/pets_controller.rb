@@ -1,4 +1,8 @@
 class PetsController < ApplicationController
+  def show
+    @pet = current_user.pets.find(params[:id])
+  end
+
   def new
     @pet = Pet.new
   end
@@ -8,9 +12,19 @@ class PetsController < ApplicationController
     @pet.user = current_user
 
     if @pet.save
-      redirect_to root_path, notice: "#{@pet.name} has been added!"
+      redirect_to pet_path(@pet), notice: "#{@pet.name} has been added!"
     else
       render :new, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    @pet = current_user.pets.find(params[:id])
+
+    if @pet.update(pet_params)
+      redirect_to pet_path(@pet), notice: "#{@pet.name} has been updated!"
+    else
+      redirect_to pet_path(@pet), alert: @pet.errors.full_messages.to_sentence
     end
   end
 

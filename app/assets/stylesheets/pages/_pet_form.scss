@@ -1,0 +1,253 @@
+// Mise en page, espacements, flex, positions : classes Bootstrap dans la vue.
+// Ici : seulement couleurs, polices, formes et animations propres au formulaire pet.
+
+.pet-form {
+  max-width: 550px;
+  color: $charcoal;
+
+  .form-label {
+    font-weight: 700;
+    color: $charcoal;
+
+    abbr {
+      color: $mint-dark;
+      text-decoration: none;
+    }
+  }
+
+  .form-control {
+    border: 1px solid $border;
+    border-radius: 14px;
+    padding: 0.65rem 0.9rem;
+    color: $charcoal;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+      color: rgba($gray, 0.7);
+    }
+
+    &:focus {
+      border-color: $mint-dark;
+      box-shadow: 0 0 0 4px rgba($mint, 0.6);
+    }
+  }
+}
+
+/* HERO */
+
+.pet-form__hero {
+  min-height: 170px;
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba($charcoal, 0.08);
+  background:
+    radial-gradient(circle, rgba($white, 0.7) 6px, transparent 7px) 0 0 / 36px 36px,
+    radial-gradient(circle, rgba($lavender, 0.45) 4px, transparent 5px) 18px 18px / 36px 36px,
+    $peach;
+
+  > i {
+    font-size: 40px;
+    color: $mint-dark;
+    animation: pet-form-wiggle 2.4s ease-in-out infinite;
+  }
+}
+
+.pet-form__title {
+  font-family: $headers-font;
+  font-size: 28px;
+  font-weight: 800;
+  color: $charcoal;
+}
+
+.pet-form__subtitle {
+  color: rgba($charcoal, 0.6);
+}
+
+/* PHOTO */
+
+.pet-form__dropzone {
+  min-height: 130px;
+  border: 2px dashed rgba($mint-dark, 0.4);
+  border-radius: 22px;
+  background: rgba($mint, 0.35);
+  color: $mint-dark;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+
+  i {
+    font-size: 30px;
+  }
+
+  small {
+    color: $gray;
+  }
+
+  &:hover {
+    background: rgba($mint, 0.6);
+    transform: translateY(-2px);
+  }
+}
+
+// Le champ fichier reste visible (sans JS) pour afficher le nom du fichier choisi
+.pet-form__file {
+  font-size: 13px;
+  color: $gray;
+}
+
+/* CARDS */
+
+.pet-form__card {
+  border: 1px solid $border;
+  border-radius: 22px;
+}
+
+.pet-form__card-title {
+  font-family: $headers-font;
+  font-size: 18px;
+  font-weight: 800;
+  color: $charcoal;
+
+  i {
+    color: $mint-dark;
+  }
+}
+
+/* PILLS (species / sex) */
+
+.pet-form__pill {
+  border: 1px solid $border;
+  border-radius: 999px;
+  background: $white;
+  color: $charcoal;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+
+  i {
+    color: $gray;
+    transition: color 0.2s;
+  }
+
+  &:hover {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+}
+
+.btn-check:focus-visible + .pet-form__pill {
+  box-shadow: 0 0 0 4px rgba($mint, 0.6);
+}
+
+.btn-check:checked + .pet-form__pill--species {
+  background: $mint;
+  border-color: $mint;
+  color: $mint-dark;
+
+  i { color: $mint-dark; }
+}
+
+.btn-check:checked + .pet-form__pill--male {
+  background: $light-blue;
+  border-color: $light-blue;
+  color: #4A7BD0;
+
+  i { color: #4A7BD0; }
+}
+
+.btn-check:checked + .pet-form__pill--female {
+  background: $peach;
+  border-color: $peach;
+  color: #D9677E;
+
+  i { color: #D9677E; }
+}
+
+/* NEUTERED SWITCH */
+
+.pet-form__switch {
+  cursor: pointer;
+
+  &:checked {
+    background-color: $mint-dark;
+    border-color: $mint-dark;
+  }
+
+  &:focus {
+    border-color: $mint-dark;
+    box-shadow: 0 0 0 4px rgba($mint, 0.6);
+  }
+}
+
+/* MEDICAL NOTES */
+
+.pet-form .pet-form__notes {
+  background: $light-blue;
+  border: none;
+  border-left: 4px solid #4A7BD0;
+  border-radius: 12px;
+  line-height: 1.6;
+
+  &:focus {
+    background: $light-blue;
+    box-shadow: 0 0 0 4px rgba(#4A7BD0, 0.2);
+  }
+}
+
+/* ACTIONS */
+
+.pet-form__submit {
+  border: none;
+  border-radius: 999px;
+  background: $mint-dark;
+  color: $white;
+  font-family: $headers-font;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba($mint-dark, 0.25);
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+
+  &:hover,
+  &:focus {
+    background: darken($mint-dark, 6%);
+    color: $white;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba($mint-dark, 0.3);
+  }
+}
+
+.pet-form__cancel {
+  color: $gray;
+  text-decoration: none;
+
+  &:hover {
+    color: $charcoal;
+    text-decoration: underline;
+  }
+}
+
+/* ANIMATIONS */
+
+@keyframes pet-form-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  80% { transform: rotate(-12deg); }
+  90% { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-form * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+  .pet-form__hero {
+    min-height: 140px;
+  }
+
+  .pet-form__title {
+    font-size: 24px;
+  }
+}
