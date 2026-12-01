@@ -1,0 +1,24 @@
+.welcome-card {
+  background: $cream;
+  border-radius: 28px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  &__image {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #fff;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__title { font-size: 1.5rem; margin: 0 0 4px; }
+  &__subtitle { color: $muted; margin: 0; }
+}
