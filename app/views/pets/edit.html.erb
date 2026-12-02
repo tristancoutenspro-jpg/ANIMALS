@@ -1,0 +1,15 @@
+<div class="pet-form container my-4 mx-auto px-3">
+
+  <%# HERO %>
+  <div class="pet-form__hero d-flex flex-column align-items-center justify-content-center text-center mb-4 p-4">
+    <i class="fa-solid <%= @pet.species_icon %> mb-2"></i>
+    <h1 class="pet-form__title mb-1">Edit <%= @pet.name_was %></h1>
+    <p class="pet-form__subtitle mb-0">Keep your companion's profile up to date</p>
+  </div>
+
+  <%= render "form", pet: @pet, submit_label: "Save changes" %>
+
+  <div class="text-center mt-3">
+    <%= link_to "Cancel", pet_path(@pet), class: "pet-form__cancel small" %>
+  </div>
+</div>

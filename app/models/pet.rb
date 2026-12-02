@@ -1,6 +1,10 @@
 class Pet < ApplicationRecord
   SPECIES = ["dog", "cat", "rabbit", "horse", "other"]
   SEXES = ["male", "female"]
+  SPECIES_ICONS = {
+    "dog" => "fa-dog", "cat" => "fa-cat", "rabbit" => "fa-carrot",
+    "horse" => "fa-horse", "other" => "fa-paw"
+  }
 
   belongs_to :user
   belongs_to :vet, optional: true
@@ -17,7 +21,18 @@ class Pet < ApplicationRecord
   validates :birth_date, comparison: { less_than_or_equal_to: -> { Date.today }, message: "can't be in the future" },
                          allow_nil: true
 
+  # Nombre d'années (utilisé par la homepage)
   def age
+    return unless birth_date
+
+    today = Date.current
+    years = today.year - birth_date.year
+    years -= 1 if today < birth_date + years.years
+    years
+  end
+
+  # Âge lisible : "1 year", "5 months" (utilisé par le profil)
+  def age_label
     return unless birth_date
 
     days = (Date.today - birth_date).to_i
@@ -43,5 +58,9 @@ class Pet < ApplicationRecord
 
   def turning_age
     next_birthday && (next_birthday.year - birth_date.year)
+  end
+
+  def species_icon
+    SPECIES_ICONS.fetch(species, "fa-paw")
   end
 end
