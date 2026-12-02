@@ -1,0 +1,14 @@
+<main class="container my-4">
+  <h1>Your appointments</h1>
+  <% if @appointments.any? %>
+    <% @appointments.each do |appointment| %>
+      <article class="card p-3 my-3">
+        <h2 class="h5"><%= appointment.pet.name %> · <%= appointment.reason %></h2>
+        <p class="mb-1"><%= appointment.starts_at ? l(appointment.starts_at, format: :long) : "Date not set" %></p>
+        <p class="mb-0"><%= appointment.vet.full_name %> · <%= appointment.vet.clinic.name %> · <%= appointment.status %></p>
+      </article>
+    <% end %>
+  <% else %>
+    <p>No appointments yet.</p>
+  <% end %>
+</main>

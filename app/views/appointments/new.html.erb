@@ -1,0 +1,9 @@
+<main class="container my-4">
+  <h1>Book an appointment for <%= @pet.name %></h1>
+  <%= simple_form_for [@pet, @appointment] do |f| %>
+    <%= f.input :vet_id, collection: @vets.map { |vet| ["Dr. #{vet.full_name} · #{vet.clinic.name}", vet.id] }, include_blank: "Choose a veterinarian" %>
+    <%= f.input :starts_at, as: :datetime, html5: true %>
+    <%= f.input :reason %>
+    <%= f.button :submit, "Request appointment", class: "btn btn-primary" %>
+  <% end %>
+</main>
