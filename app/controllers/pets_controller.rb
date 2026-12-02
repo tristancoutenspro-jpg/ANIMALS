@@ -1,15 +1,18 @@
 class PetsController < ApplicationController
   def show
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
   end
 
   def new
     @pet = Pet.new
+    authorize @pet
   end
 
   def create
     @pet = Pet.new(pet_params)
     @pet.user = current_user
+    authorize @pet
 
     if @pet.save
       redirect_to pet_path(@pet), notice: "#{@pet.name} has been added!"
@@ -20,10 +23,12 @@ class PetsController < ApplicationController
 
   def edit
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
   end
 
   def update
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
 
     if @pet.update(pet_params)
       redirect_to pet_path(@pet), notice: "#{@pet.name} has been updated!"
