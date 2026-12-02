@@ -1,0 +1,6 @@
+<main class="container my-4">
+  <h1><%= @pet.name %></h1>
+  <p><%= [@pet.species, @pet.breed].compact.join(" · ") %></p>
+  <%= link_to "Add medical record", new_vets_pet_pet_file_path(@pet), class: "btn btn-primary mb-3" %>
+  <%= render "pets/medical_history", pet: @pet, pet_files: @pet_files %>
+</main>

@@ -1,6 +1,7 @@
 class PetsController < ApplicationController
   def show
     @pet = current_user.pets.find(params[:id])
+    @pet_files = @pet.pet_files.recent_first.includes(vet: :clinic, documents_attachments: :blob).load
   end
 
   def new

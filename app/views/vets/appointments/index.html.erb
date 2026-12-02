@@ -1,0 +1,21 @@
+<main class="container my-4">
+  <h1>Appointments</h1>
+  <% if @appointments.any? %>
+    <% @appointments.each do |appointment| %>
+      <article class="card p-3 my-3">
+        <h2 class="h5"><%= appointment.pet.name %> · <%= appointment.reason %></h2>
+        <p><%= appointment.starts_at ? l(appointment.starts_at, format: :long) : "Date not set" %> · <%= appointment.pet.user.display_name %></p>
+        <p>Status: <%= appointment.status %></p>
+        <% if appointment.pending? %>
+          <div class="d-flex gap-2">
+            <%= button_to "Confirm", vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "confirmed" } }, class: "btn btn-success" %>
+            <%= button_to "Reject", vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "rejected" } }, class: "btn btn-outline-danger" %>
+          </div>
+        <% end %>
+        <%= link_to "View pet and medical history", vets_pet_path(appointment.pet), class: "mt-2" %>
+      </article>
+    <% end %>
+  <% else %>
+    <p>No appointments yet.</p>
+  <% end %>
+</main>

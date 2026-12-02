@@ -1,0 +1,14 @@
+<main class="container my-4">
+  <h1 class="h3">Add a record for <%= @pet.name %></h1>
+  <%= simple_form_for [:vets, @pet, @pet_file] do |f| %>
+    <%= f.input :title %>
+    <%= f.input :start_date, as: :date, html5: true %>
+    <%= f.input :end_date, as: :date, html5: true %>
+    <%= f.input :medication %>
+    <%= f.input :dosage %>
+    <%= f.input :notes, as: :text, input_html: { rows: 4 } %>
+    <%= f.input :appointment_id, collection: @appointments.map { |appointment| ["#{l(appointment.starts_at, format: :long)} · #{appointment.reason}", appointment.id] }, include_blank: "Not linked to an appointment" %>
+    <%= f.input :documents, as: :file, input_html: { multiple: true, accept: ".pdf,.jpg,.jpeg,.png" } %>
+    <%= f.button :submit, "Save record", class: "btn btn-primary" %>
+  <% end %>
+</main>

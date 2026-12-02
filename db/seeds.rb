@@ -125,29 +125,29 @@ if Pet.respond_to?(:reflect_on_attachment) && Pet.reflect_on_attachment(:photo)
 end
 
 # --------------------------------------------------------------------------
-# Medical records (pet_files). Dosage and notes live inside `medication` / `title`
-# because pet_files only has title, medication, start_date, end_date and pet_id.
+# Medical records (pet_files). Each record is attributed to the veterinarian
+# who treated the pet.
 # The ones with medication + dates feed the calendar's medication reminders:
 # ongoing, upcoming and finished. Pico and Kiwi have none on purpose
 # (empty state of the profile page).
 # --------------------------------------------------------------------------
 puts "Creating medical records..."
 [
-  { pet: :max,    title: "Annual vaccination: rabies + polyvalent booster", start_date: ago.(months: 5) },
-  { pet: :max,    title: "Gastroenteritis", medication: "Métronidazole, 1 tablet per day, give with food",
+  { pet: :max, vet: :hardenberg, title: "Annual vaccination: rabies + polyvalent booster", start_date: ago.(months: 5) },
+  { pet: :max, vet: :hardenberg, title: "Gastroenteritis", medication: "Métronidazole, 1 tablet per day, give with food",
                   start_date: today - 2, end_date: today + 3 },
-  { pet: :max,    title: "Dental cleaning under sedation", start_date: ago.(months: 9) },
-  { pet: :luna,   title: "Sterilisation", start_date: ago.(years: 4) },
-  { pet: :luna,   title: "Ear infection", medication: "Otic drops, 2 drops twice a day",
+  { pet: :max, vet: :hardenberg, title: "Dental cleaning under sedation", start_date: ago.(months: 9) },
+  { pet: :luna, vet: :hardenberg, title: "Sterilisation", start_date: ago.(years: 4) },
+  { pet: :luna, vet: :hardenberg, title: "Ear infection", medication: "Otic drops, 2 drops twice a day",
                   start_date: today - 1, end_date: today + 6 },
-  { pet: :luna,   title: "Deworming", medication: "Milbemycin + praziquantel, 1 tablet once",
+  { pet: :luna, vet: :hardenberg, title: "Deworming", medication: "Milbemycin + praziquantel, 1 tablet once",
                   start_date: today + 4, end_date: today + 4 },
-  { pet: :bruno,  title: "Allergy treatment", medication: "Antihistamine, 1 tablet every morning",
+  { pet: :bruno, vet: :fernandez, title: "Allergy treatment", medication: "Antihistamine, 1 tablet every morning",
                   start_date: today - 10, end_date: today - 3 },
-  { pet: :bruno,  title: "Airway assessment", start_date: ago.(months: 6) },
-  { pet: :canela, title: "Hoof trimming", start_date: today - 30 }
+  { pet: :bruno, vet: :fernandez, title: "Airway assessment", start_date: ago.(months: 6) },
+  { pet: :canela, vet: :vidal, title: "Hoof trimming", start_date: today - 30 }
 ].each do |record|
-  PetFile.create!(pet_id: pets.fetch(record.delete(:pet)).id, **record)
+  PetFile.create!(pet: pets.fetch(record.delete(:pet)), vet: vets.fetch(record.delete(:vet)), **record)
 end
 
 # --------------------------------------------------------------------------

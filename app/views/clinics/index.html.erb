@@ -1,0 +1,9 @@
+<main class="container my-4">
+  <h1>Veterinary clinics</h1>
+  <% @clinics.each do |clinic| %>
+    <article class="card p-3 my-3">
+      <h2 class="h5"><%= link_to clinic.name, clinic_path(clinic) %></h2>
+      <p class="mb-0"><%= clinic.address %></p>
+    </article>
+  <% end %>
+</main>
