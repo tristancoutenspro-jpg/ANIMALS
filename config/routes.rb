@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   end
   resources :appointments, only: :index
   resources :clinics, only: %i[index show]
+  resource :calendar, only: :show
   get "pet_files/:pet_file_id/documents/:document_id", to: "pet_file_documents#show", as: :pet_file_document
   get "pets/:pet_id/photo", to: "pet_photos#show", as: :pet_photo
 

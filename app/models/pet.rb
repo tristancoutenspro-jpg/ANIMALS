@@ -7,6 +7,8 @@ class Pet < ApplicationRecord
   }
   belongs_to :user
   belongs_to :vet, optional: true
+  has_many :pet_files, dependent: :destroy
+  has_many :appointments, dependent: :destroy
   has_one_attached :photo
   has_many :pet_files, dependent: :destroy
   has_many :appointments, dependent: :destroy

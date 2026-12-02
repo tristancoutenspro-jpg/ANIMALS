@@ -1,0 +1,203 @@
+<% content_for :title, "Calendar · Animals" %>
+
+<%= turbo_frame_tag "calendar", data: { turbo_action: "advance" } do %>
+  <div class="calendar-page">
+
+    <div class="calendar-page__header">
+      <h1>Calendar</h1>
+      <p>Treatments, vet visits &amp; birthdays</p>
+    </div>
+
+    <%# RÉSUMÉ DU JOUR %>
+    <section class="today-card" aria-label="Today's summary">
+      <div class="today-card__date">
+        <span><%= Date.current.strftime("%a") %></span>
+        <strong><%= Date.current.day %></strong>
+        <span><%= Date.current.strftime("%b") %></span>
+      </div>
+
+      <div class="today-card__body">
+        <h2>Today's plan</h2>
+        <div class="today-card__chips">
+          <% if @today_treatments.any? %>
+            <span class="today-chip today-chip--mint">
+              <i class="fa-solid fa-pills"></i>
+              <%= pluralize(@today_treatments.size, "treatment") %> to give
+            </span>
+          <% else %>
+            <span class="today-chip"><i class="fa-solid fa-check"></i> No meds today</span>
+          <% end %>
+
+          <% if @next_appointment %>
+            <% days = (@next_appointment.starts_at.to_date - Date.current).to_i %>
+            <%= tag.span(class: class_names("today-chip today-chip--lavender", "today-chip--soon" => days <= 1)) do %>
+              <i class="fa-solid fa-stethoscope"></i> Vet <%= days_from_now_label(days) %>
+            <% end %>
+          <% end %>
+
+          <% if @next_birthday_pet %>
+            <span class="today-chip today-chip--peach">
+              <i class="fa-solid fa-cake-candles"></i>
+              <%= @next_birthday_pet.name %> <%= days_from_now_label(@next_birthday_pet.days_until_birthday) %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <%# FILTRE PAR ANIMAL %>
+    <% if @pets.any? %>
+      <nav class="calendar__pets" aria-label="Filter by pet">
+        <%= link_to calendar_nav_path(@calendar.first_day, pet: nil),
+            class: class_names("calendar__pet", "calendar__pet--active" => @selected_pet.nil?) do %>
+          <span class="calendar__avatar calendar__avatar--all" aria-hidden="true">
+            <span class="home__brand-icon"><i class="fa-solid fa-paw"></i></span>
+          </span>
+          <span class="calendar__pet-name">All</span>
+        <% end %>
+        <% @pets.each do |pet| %>
+          <%= link_to calendar_nav_path(@calendar.first_day, pet: pet),
+              class: class_names("calendar__pet", "calendar__pet--active" => pet == @selected_pet) do %>
+            <%= pet_avatar(pet) %>
+            <span class="calendar__pet-name"><%= pet.name %></span>
+          <% end %>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <%# GRILLE DU MOIS %>
+    <section class="calendar">
+      <div class="calendar__nav">
+        <%= link_to calendar_nav_path(@calendar.previous), class: "calendar__arrow", aria: { label: "Previous month" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+
+        <%= form_with url: calendar_path, method: :get, class: "calendar__selects", data: { controller: "auto-submit" } do |f| %>
+          <%= f.hidden_field :pet_id, value: @selected_pet&.id if @selected_pet %>
+          <%= f.select :month, Date::ABBR_MONTHNAMES.compact.each_with_index.map { |name, i| [name, i + 1] },
+              { selected: @calendar.first_day.month },
+              class: "calendar__select", aria: { label: "Month" }, data: { action: "change->auto-submit#submit" } %>
+          <%= f.select :year, ((Date.current.year - 2)..(Date.current.year + 2)).to_a | [@calendar.first_day.year],
+              { selected: @calendar.first_day.year },
+              class: "calendar__select", aria: { label: "Year" }, data: { action: "change->auto-submit#submit" } %>
+          <noscript><%= f.submit "Go", class: "calendar__select" %></noscript>
+        <% end %>
+
+        <%= link_to calendar_nav_path(@calendar.next), class: "calendar__arrow", aria: { label: "Next month" } do %>
+          <i class="fa-solid fa-chevron-right"></i>
+        <% end %>
+      </div>
+
+      <div class="calendar__grid">
+        <% @calendar.weekday_names.each do |name| %>
+          <span class="calendar__weekday"><%= name %></span>
+        <% end %>
+
+        <% @calendar.weeks.flatten.each do |date| %>
+          <% kinds = @calendar.events_on(date).map(&:kind).uniq - [:treatment] %>
+          <%= link_to calendar_nav_path(date, day: date), class: calendar_day_classes(date, @calendar, @selected_day),
+              aria: { label: date.strftime("%A %B %-d"), current: (date == Date.current ? "date" : nil) } do %>
+            <span class="calendar__num"><%= date.day %></span>
+            <% if kinds.any? %>
+              <span class="calendar__dots">
+                <% kinds.each do |kind| %><%= tag.i(class: "calendar__dot calendar__dot--#{kind}") %><% end %>
+              </span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="calendar__legend">
+        <span><i class="calendar__dot calendar__dot--treatment"></i> Treatment</span>
+        <span><i class="calendar__dot calendar__dot--appointment"></i> Vet visit</span>
+        <span><i class="calendar__dot calendar__dot--birthday"></i> Birthday</span>
+      </div>
+    </section>
+
+    <%# AGENDA DU JOUR SÉLECTIONNÉ %>
+    <% if @selected_day %>
+      <% day_events = @calendar.events_on(@selected_day) %>
+      <section class="calendar-page__section">
+        <h2><%= @selected_day == Date.current ? "Today" : @selected_day.strftime("%A, %B %-d") %></h2>
+        <% if day_events.any? %>
+          <ul class="agenda">
+            <% day_events.each do |event| %>
+              <%= tag.li(class: "agenda__item agenda__item--#{event.kind}") do %>
+                <span class="agenda__icon"><i class="<%= event_icon(event) %>"></i></span>
+                <div class="agenda__body">
+                  <strong><%= event.title %></strong>
+                  <span>
+                    <%= [event.pet&.name, (event.starts_at.strftime("%H:%M") unless event.all_day?), event.details].compact.join(" · ") %>
+                  </span>
+                </div>
+                <%= pet_avatar(event.pet, css_class: "agenda__pet") if event.pet %>
+              <% end %>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="calendar-page__empty"><i class="fa-solid fa-paw"></i> Nothing planned. Time for a walk!</p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <%# TRAITEMENTS DU MOIS %>
+    <section class="calendar-page__section">
+      <h2>Medication</h2>
+      <div class="med-card">
+        <% if @calendar.treatments.any? %>
+          <% @calendar.treatments.each do |treatment| %>
+            <div class="med-card__item">
+              <div class="med-card__line">
+                <strong><%= treatment.title %></strong>
+                <span class="med-card__pet"><%= treatment.pet.name %></span>
+              </div>
+              <span class="med-card__dates">
+                <% if treatment.start_date == treatment.end_date %>
+                  <%= treatment.start_date.strftime("%b %-d") %>
+                <% else %>
+                  <%= treatment.start_date.strftime("%b %-d") %> → <%= treatment.end_date.strftime("%b %-d") %>
+                <% end %>
+                <%= "· #{treatment.details}" if treatment.details %>
+              </span>
+              <% if (progress = treatment_progress(treatment)) %>
+                <div class="med-card__progress" role="progressbar" aria-valuenow="<%= progress[:current] %>" aria-valuemin="1" aria-valuemax="<%= progress[:total] %>">
+                  <span style="width: <%= progress[:percent] %>%"></span>
+                </div>
+                <small class="med-card__day">Day <%= progress[:current] %> of <%= progress[:total] %></small>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="med-card__empty">No treatment this month 🎉</p>
+        <% end %>
+      </div>
+    </section>
+
+    <%# PROCHAIN RENDEZ-VOUS %>
+    <section class="calendar-page__section">
+      <h2>Your next appointment</h2>
+      <% if @next_appointment %>
+        <div class="appt-card">
+          <div class="appt-card__date">
+            <span><%= @next_appointment.starts_at.strftime("%b").upcase %></span>
+            <strong><%= @next_appointment.starts_at.day %></strong>
+          </div>
+          <div class="appt-card__body">
+            <strong><%= @next_appointment.reason.presence || "Vet appointment" %></strong>
+            <span><%= @next_appointment.starts_at.strftime("%H:%M") %> · <%= @next_appointment.pet.name %></span>
+            <%= link_to "View in calendar", calendar_nav_path(@next_appointment.starts_at.to_date, day: @next_appointment.starts_at.to_date),
+                class: "appt-card__link" %>
+          </div>
+        </div>
+      <% else %>
+        <div class="appt-card appt-card--empty">
+          <i class="fa-regular fa-calendar"></i>
+          <span>No upcoming appointment</span>
+        </div>
+      <% end %>
+    </section>
+
+  </div>
+<% end %>
+
+<%= render "shared/bottom_nav" %>
