@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   end
   resources :appointments, only: :index
   resources :clinics, only: %i[index show]
+  resource :calendar, only: :show
 
   namespace :vets do
     resources :appointments, only: %i[index update]

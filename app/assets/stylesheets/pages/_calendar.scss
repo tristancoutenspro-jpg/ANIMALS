@@ -1,0 +1,518 @@
+// Page calendrier : même gabarit que la homepage (480px, cartes blanches arrondies).
+// Couleurs par type : traitement = mint, rendez-vous = lavender, anniversaire = orange.
+
+$appointment-dark: #6A4FC4;
+$birthday-dark: darken($orange, 15%);
+
+.calendar-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px 110px; // place pour la bottom-nav
+
+  &__header {
+    margin-bottom: 18px;
+
+    h1 { font-size: 1.6rem; margin: 0; }
+    p { color: $muted; margin: 2px 0 0; }
+  }
+
+  &__section {
+    margin-top: 26px;
+
+    h2 { font-size: 1.2rem; margin: 0 0 12px; }
+  }
+
+  &__empty {
+    color: $muted;
+    margin: 0;
+    i { color: $forest; margin-right: 6px; }
+  }
+}
+
+/* RÉSUMÉ DU JOUR (même famille que le welcome-card de la homepage) */
+
+.today-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 28px;
+  // Pois pastel discrets, comme le placeholder du profil
+  background:
+    radial-gradient(circle, rgba(#fff, 0.6) 5px, transparent 6px) 0 0 / 30px 30px,
+    $cream;
+
+  &__date {
+    width: 78px;
+    flex-shrink: 0;
+    padding: 10px 0;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba($ink, 0.08);
+    transform: rotate(-4deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    transition: transform 0.3s;
+
+    span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: $forest;
+    }
+
+    strong {
+      font-family: $headers-font;
+      font-size: 2.2rem;
+      color: $ink;
+    }
+  }
+
+  &:hover &__date { transform: rotate(3deg) scale(1.04); }
+
+  &__body {
+    min-width: 0;
+
+    h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.today-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: $ink;
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  i { color: $forest; }
+
+  &--mint { background: $mint; color: $forest; }
+
+  &--lavender {
+    background: $lavender;
+    i { color: $appointment-dark; }
+  }
+
+  &--peach {
+    background: $peach;
+    i { color: $birthday-dark; }
+  }
+
+  // Rendez-vous aujourd'hui ou demain : on attire l'œil
+  &--soon {
+    background: $orange;
+    color: $ink;
+    animation: today-chip-pulse 1.6s ease-in-out infinite;
+    i { color: $ink; }
+  }
+}
+
+@keyframes today-chip-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba($orange, 0.6); }
+  50% { box-shadow: 0 0 0 6px rgba($orange, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-chip--soon { animation: none; }
+}
+
+/* FILTRE ANIMAUX */
+
+.calendar__pets {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  // Assez d'espace pour l'anneau de sélection (6px), sinon le scroll le coupe
+  padding: 8px 8px 12px;
+  margin: 0 -8px 4px;
+  scrollbar-width: none;
+}
+
+.calendar__pet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: $muted;
+  text-decoration: none;
+  font-size: 0.85rem;
+
+  &:hover { color: $ink; }
+
+  &:hover .calendar__avatar { transform: rotate(-6deg) scale(1.05); }
+
+  &--active {
+    color: $ink;
+    font-weight: 700;
+
+    .calendar__avatar { box-shadow: 0 0 0 3px $app-bg, 0 0 0 6px $forest; }
+  }
+}
+
+.calendar__avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: $powder;
+  color: $forest;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+
+  // "All" : le logo de la homepage (.home__brand-icon) posé sur un badge blanc
+  &--all {
+    background: #fff;
+    border: 1px solid $card-border;
+
+    .home__brand-icon {
+      width: 40px;
+      height: 40px;
+      font-size: 1.1rem;
+    }
+  }
+}
+
+// Au survol, la patte du logo fait un petit "coucou"
+.calendar__pet:hover .calendar__avatar--all i {
+  animation: calendar-paw-wave 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes calendar-paw-wave {
+  from { rotate: -12deg; }
+  to { rotate: 14deg; translate: 0 -2px; }
+}
+
+/* CARTE CALENDRIER */
+
+.calendar {
+  background: #fff;
+  border: 1px solid $card-border;
+  border-radius: 28px;
+  padding: 20px 16px 16px;
+  box-shadow: 0 10px 30px rgba($ink, 0.05);
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  &__arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $ink;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+
+    &:hover { background: $mint; color: $forest; transform: scale(1.08); }
+  }
+
+  &__selects { display: flex; gap: 8px; }
+
+  &__select {
+    appearance: none;
+    border: 1px solid $card-border;
+    border-radius: 999px;
+    background: $app-bg url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232D2D2D' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;
+    padding: 6px 30px 6px 14px;
+    font-family: $headers-font;
+    font-weight: 700;
+    color: $ink;
+    cursor: pointer;
+
+    &:focus { outline: 2px solid $forest; outline-offset: 2px; }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 6px; // pas d'espace horizontal : les traitements forment une bande continue
+  }
+
+  &__weekday {
+    text-align: center;
+    font-size: 0.8rem;
+    color: $muted;
+    padding-bottom: 6px;
+  }
+
+  &__day {
+    position: relative;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $ink;
+    text-decoration: none;
+    border-radius: 14px;
+    font-size: 1rem;
+
+    &:hover { color: $ink; }
+    &:hover .calendar__num { transform: translateY(-2px); }
+
+    &--muted { color: rgba($muted, 0.45); }
+
+    &--today .calendar__num {
+      color: $forest;
+      font-weight: 800;
+    }
+
+    &--today:not(.calendar__day--range) { background: $cream; }
+
+    // Bande de traitement : milieu clair, début/fin foncés (comme la maquette)
+    &--range {
+      background: rgba($mint, 0.55);
+      border-radius: 0;
+    }
+
+    &--range-first { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+    &--range-last { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+
+    &--range-cap {
+      background: $forest;
+      color: #fff;
+
+      &:hover { color: #fff; }
+      .calendar__num { color: #fff; }
+    }
+
+    &--selected { box-shadow: inset 0 0 0 2px $ink; }
+  }
+
+  &__num { transition: transform 0.15s; }
+
+  &__dots {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 3px;
+  }
+
+  &__legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid $card-border;
+    font-size: 0.8rem;
+    color: $muted;
+
+    span { display: inline-flex; align-items: center; gap: 6px; }
+  }
+}
+
+.calendar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &--treatment { background: $forest; }
+  &--appointment { background: $appointment-dark; }
+  &--birthday { background: $birthday-dark; }
+}
+
+.calendar__day--range-cap .calendar__dot { box-shadow: 0 0 0 1.5px #fff; }
+
+/* AGENDA DU JOUR */
+
+.agenda {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid $card-border;
+    border-radius: 20px;
+    padding: 12px 14px;
+    transition: transform 0.2s;
+
+    &:hover { transform: translateY(-2px) rotate(-0.5deg); }
+
+    &--treatment .agenda__icon { background: $mint; color: $forest; }
+    &--appointment .agenda__icon { background: $lavender; color: $appointment-dark; }
+    &--birthday .agenda__icon { background: rgba($orange, 0.25); color: $birthday-dark; }
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong { font-family: $headers-font; }
+    span { color: $muted; font-size: 0.85rem; }
+  }
+
+  &__pet {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: $powder;
+    color: $forest;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+}
+
+/* CARTE MÉDICAMENTS */
+
+.med-card {
+  background: $mint;
+  border-radius: 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__item + &__item {
+    padding-top: 14px;
+    border-top: 1px dashed rgba($forest, 0.3);
+  }
+
+  &__line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    strong { font-family: $headers-font; color: $ink; }
+  }
+
+  &__pet {
+    background: rgba(#fff, 0.7);
+    color: $forest;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  &__dates { color: rgba($ink, 0.7); font-size: 0.9rem; }
+
+  &__progress {
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: rgba(#fff, 0.6);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: $forest;
+    }
+  }
+
+  &__day { color: $forest; font-weight: 700; }
+
+  &__empty { margin: 0; color: $forest; }
+}
+
+/* CARTE PROCHAIN RENDEZ-VOUS */
+
+.appt-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: $lavender;
+  border-radius: 24px;
+  padding: 18px 20px;
+
+  &__date {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba($ink, 0.08);
+    transform: rotate(-3deg);
+
+    span { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; color: $appointment-dark; }
+    strong { font-family: $headers-font; font-size: 1.8rem; line-height: 1; color: $ink; }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong { font-family: $headers-font; font-size: 1.05rem; color: $ink; }
+    span { color: rgba($ink, 0.7); font-size: 0.9rem; }
+  }
+
+  &__link {
+    color: $appointment-dark;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; color: $appointment-dark; }
+  }
+
+  &--empty {
+    gap: 10px;
+    color: rgba($ink, 0.7);
+    i { color: $appointment-dark; }
+  }
+}
