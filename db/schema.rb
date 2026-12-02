@@ -47,9 +47,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104500) do
     t.string "reason"
     t.integer "status"
     t.bigint "pet_id", null: false
-    t.bigint "vet_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "vet_id"
     t.index ["pet_id"], name: "index_appointments_on_pet_id"
     t.index ["vet_id"], name: "index_appointments_on_vet_id"
   end
@@ -75,6 +75,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104500) do
     t.date "end_date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "pet_id", null: false
+    t.index ["pet_id"], name: "index_pet_files_on_pet_id"
   end
 
   create_table "pets", force: :cascade do |t|
@@ -87,9 +89,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104500) do
     t.integer "weight"
     t.text "medical_notes"
     t.bigint "user_id", null: false
-    t.bigint "vet_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "vet_id"
     t.index ["user_id"], name: "index_pets_on_user_id"
     t.index ["vet_id"], name: "index_pets_on_vet_id"
   end
@@ -121,7 +123,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_104500) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "appointments", "pets"
-  add_foreign_key "appointments", "users", column: "vet_id"
+  add_foreign_key "appointments", "vets"
+  add_foreign_key "pet_files", "pets"
   add_foreign_key "pets", "users"
-  add_foreign_key "pets", "users", column: "vet_id"
+  add_foreign_key "pets", "vets"
 end
