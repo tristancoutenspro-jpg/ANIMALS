@@ -50,7 +50,7 @@ module CalendarsHelper
   def pet_avatar(pet, css_class: "calendar__avatar")
     tag.span(class: css_class) do
       if pet.photo.attached?
-        image_tag pet.photo, alt: pet.name
+        image_tag pet_photo_path(pet), alt: pet.name
       else
         tag.i(class: "fa-solid #{pet.species_icon}")
       end
