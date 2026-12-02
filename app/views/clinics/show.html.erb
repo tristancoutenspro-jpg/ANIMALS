@@ -1,0 +1,11 @@
+<main class="container my-4">
+  <h1><%= @clinic.name %></h1>
+  <p><%= @clinic.address %></p>
+  <p><%= @clinic.specialty %></p>
+  <h2 class="h4">Veterinarians</h2>
+  <ul>
+    <% @clinic.vets.each do |vet| %>
+      <li>Dr. <%= vet.full_name %></li>
+    <% end %>
+  </ul>
+</main>
