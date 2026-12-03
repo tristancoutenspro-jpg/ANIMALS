@@ -5,7 +5,7 @@ class PetPolicy < ApplicationPolicy
   end
 
   def new?
-    record.user == user
+    true
   end
 
   def create?
@@ -28,11 +28,11 @@ class PetPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-       scope.all
+      scope.where(user: user)
       # NOTE: Be explicit about which records you allow access to!
       # def resolve
       #   scope.all
       # end
-     end
+    end
   end
 end
