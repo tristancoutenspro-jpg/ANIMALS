@@ -30,7 +30,7 @@
         <%= link_to pet_path(pet), class: "pet-card" do %>
           <div class="pet-card__photo">
             <% if pet.photo.attached? %>
-              <%= image_tag pet.photo, alt: pet.name %>
+              <%= image_tag pet_photo_path(pet), alt: pet.name %>
             <% else %>
               <i class="fa-solid <%= pet.species_icon %>"></i>
             <% end %>

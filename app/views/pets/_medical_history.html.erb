@@ -1,0 +1,24 @@
+<%# Vet-authored medical history. Owners can read it but never write to it. %>
+<section class="pet-profile__card bg-white p-4 mb-3">
+
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="pet-profile__card-title fw-bolder mb-1">Medical History</h2>
+      <p class="text-secondary small mb-0">Records added by <%= pet.name %>'s vets</p>
+    </div>
+
+    <span class="pet-profile__badge badge rounded-pill px-3 py-2">
+      <i class="fa-solid fa-user-doctor"></i> By vets
+    </span>
+  </div>
+
+  <% if pet_files.any? %>
+    <%= render partial: "pets/pet_file", collection: pet_files %>
+  <% else %>
+    <div class="pet-profile__empty p-4 text-center text-secondary small">
+      <i class="fa-solid fa-file-medical fs-4 mb-2"></i>
+      <p class="mb-0">No records yet. Your vet will add them after a visit.</p>
+    </div>
+  <% end %>
+
+</section>

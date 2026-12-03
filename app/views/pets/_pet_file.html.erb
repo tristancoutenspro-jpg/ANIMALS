@@ -1,0 +1,34 @@
+<article class="border rounded-4 p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <h3 class="h6 fw-bold mb-1"><%= pet_file.title %></h3>
+    <span class="text-secondary small text-nowrap"><%= l(pet_file.start_date, format: :long) %></span>
+  </div>
+
+  <% if pet_file.vet %>
+    <p class="text-secondary small mb-2">
+      <i class="fa-solid fa-user-doctor me-1"></i>
+      Dr. <%= pet_file.vet.full_name %><%= " · #{pet_file.vet.clinic.name}" if pet_file.vet.clinic %>
+    </p>
+  <% end %>
+
+  <% if pet_file.notes.present? %>
+    <div class="small mb-2"><%= simple_format(pet_file.notes) %></div>
+  <% end %>
+
+  <% if pet_file.medication.present? %>
+    <p class="small mb-2">
+      <i class="fa-solid fa-pills me-1"></i>
+      <strong><%= pet_file.medication %></strong>
+      <%= " · #{pet_file.dosage}" if pet_file.dosage.present? %>
+      <%= " · until #{l(pet_file.end_date, format: :short)}" if pet_file.end_date %>
+    </p>
+  <% end %>
+
+  <% pet_file.documents.each do |document| %>
+    <%= link_to pet_file_document_path(pet_file, document),
+                class: "btn btn-outline-dark btn-sm rounded-pill me-1 mb-1",
+                data: { turbo: false } do %>
+      <i class="fa-solid fa-file-arrow-down me-1"></i><%= document.filename %>
+    <% end %>
+  <% end %>
+</article>

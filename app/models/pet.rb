@@ -5,9 +5,10 @@ class Pet < ApplicationRecord
     "dog" => "fa-dog", "cat" => "fa-cat", "rabbit" => "fa-carrot",
     "horse" => "fa-horse", "other" => "fa-paw"
   }
-
   belongs_to :user
   belongs_to :vet, optional: true
+  has_many :pet_files, dependent: :destroy
+  has_many :appointments, dependent: :destroy
   has_one_attached :photo
 
   validates :name, presence: true

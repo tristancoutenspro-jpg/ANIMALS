@@ -6,7 +6,7 @@
   <div class="mb-4">
     <% if pet.photo.attached? && pet.photo.blob.persisted? %>
       <div class="text-center mb-3">
-        <%= image_tag pet.photo, alt: "Current photo", class: "rounded-circle object-fit-cover", width: 120, height: 120 %>
+        <%= image_tag pet_photo_path(pet), alt: "Current photo", class: "rounded-circle object-fit-cover", width: 120, height: 120 %>
       </div>
     <% end %>
     <%= f.label :photo, class: "pet-form__dropzone d-flex flex-column align-items-center justify-content-center text-center p-4 w-100" do %>
