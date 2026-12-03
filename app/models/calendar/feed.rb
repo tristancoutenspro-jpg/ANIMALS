@@ -1,8 +1,8 @@
 module Calendar
-  # Rassemble les événements de toutes les sources pour une période donnée.
+  # Gathers events from every source for a given period.
   #
-  # Pour brancher Google Calendar plus tard : écrire une méthode `google_events(range)`
-  # qui renvoie des Calendar::Event, et l'ajouter à SOURCES. Rien d'autre à changer.
+  # To plug in Google Calendar later: write a `google_events(range)` method
+  # that returns Calendar::Event objects, and add it to SOURCES. Nothing else to change.
   class Feed
     SOURCES = %i[treatment_events appointment_events birthday_events].freeze
 
@@ -45,7 +45,7 @@ module Calendar
       @pets.select(&:birth_date).flat_map do |pet|
         (range.first.year..range.last.year).filter_map do |year|
           age = year - pet.birth_date.year
-          birthday = pet.birth_date + age.years # 29 février -> 28 février
+          birthday = pet.birth_date + age.years # Feb 29 -> Feb 28
           next unless age.positive? && range.cover?(birthday)
 
           Event.new(kind: :birthday, title: "#{pet.name} turns #{age}", start_date: birthday, pet: pet)

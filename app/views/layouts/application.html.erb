@@ -2,7 +2,7 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Animals" %></title>
-    <%# viewport-fit=cover : donne accès à la zone de la barre de gestes de l'iPhone (voir .bottom-nav) %>
+    <%# viewport-fit=cover: gives access to the iPhone home-indicator area (see .bottom-nav) %>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Animals">
@@ -25,11 +25,16 @@
   </head>
 
   <body>
+    <%# Account menu (avatar, top right): on every page, for a signed-in owner,
+        unless the page already placed it in its own header %>
+    <% if user_signed_in? && !content_for?(:inline_account_menu) %>
+      <div class="app-topbar"><%= render "shared/account_menu" %></div>
+    <% end %>
     <%= render "shared/flashes" %>
 
     <%= yield %>
 
-    <%# Barre de navigation du bas : sur toutes les pages, pour un propriétaire connecté %>
+    <%# Bottom navigation bar: on every page, for a signed-in owner %>
     <%= render "shared/bottom_nav" if user_signed_in? %>
   </body>
 </html>

@@ -14,7 +14,7 @@ class CalendarsController < ApplicationController
 
   private
 
-  # Résumé du jour (indépendant du mois affiché)
+  # Today's summary (independent of the displayed month)
   def load_today_summary(pets)
     today = Date.current
     @today_treatments = Calendar::Feed.new(pets).events(today..today).select(&:treatment?)
@@ -28,7 +28,7 @@ class CalendarsController < ApplicationController
     Date.current
   end
 
-  # Jour cliqué, sinon aujourd'hui s'il est dans le mois affiché
+  # Clicked day, otherwise today if it is in the displayed month
   def selected_day
     Date.iso8601(params[:day].to_s)
   rescue Date::Error

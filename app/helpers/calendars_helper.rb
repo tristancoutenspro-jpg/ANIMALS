@@ -5,7 +5,7 @@ module CalendarsHelper
     birthday: "fa-solid fa-cake-candles"
   }.freeze
 
-  # Lien qui garde le filtre animal en cours
+  # Link that keeps the current pet filter
   def calendar_nav_path(date, pet: @selected_pet, day: nil)
     calendar_path({ year: date.year, month: date.month, pet_id: pet&.id, day: day&.iso8601 }.compact)
   end
@@ -19,13 +19,13 @@ module CalendarsHelper
                 "calendar__day--selected" => date == selected_day)
   end
 
-  # Chaque animal garde la même couleur, quel que soit le filtre (ordre de @pets)
+  # Each pet keeps the same color whatever the filter (order of @pets)
   def pet_color_class(pet, block)
     index = @pets.map(&:id).index(pet&.id) || 0
     "#{block}--pet-#{index % PET_COLOR_COUNT}"
   end
 
-  # Bord arrondi au début/à la fin du traitement, et en bout de semaine
+  # Rounded edge at the start/end of the treatment, and at the end of the week
   def treatment_bar_classes(event, date)
     class_names("calendar__bar", pet_color_class(event.pet, "calendar__bar"),
                 "calendar__bar--start" => date == event.start_date || date.sunday?,
@@ -55,7 +55,7 @@ module CalendarsHelper
     EVENT_ICONS.fetch(event.kind)
   end
 
-  # "Day 3 of 5" pour un traitement en cours, nil sinon
+  # "Day 3 of 5" for an ongoing treatment, nil otherwise
   def treatment_progress(event)
     return unless event.days.cover?(Date.current)
 

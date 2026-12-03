@@ -1,4 +1,4 @@
-// Styles globaux de l'app (toutes les pages)
+// App-wide styles (all pages)
 body {
   background: $app-bg;
   font-family: $body-font;
@@ -9,59 +9,62 @@ h1, h2 { font-family: $headers-font; font-weight: 700; }
 
 // ==========================================================================
 // HOMEPAGE "My pets"
-// Règles du nouveau style : une grille (20px de marge, 12px d'espace),
-// un seul rayon de carte, la couleur sert à reconnaître (animal, véto).
-// Toutes les variables sont préfixées "home-" : elles ne servent qu'ici.
-// La police Bricolage Grotesque est chargée par pages/home.html.erb.
+// Style rules: one grid (20px margin, 12px gap), a single card radius,
+// color is used for recognition (pet, vet).
+// All variables are prefixed "home-": they are only used here.
+// The Bricolage Grotesque font is loaded by pages/home.html.erb.
 // ==========================================================================
 
-$home-bg: #F5F0E8;                                             // fond crème chaud
-$home-pet-colors: (#7C8BDB, #E09A3E, #3EA889, #D0457A, #9C6B3F); // 1 couleur par animal (ordre de @pets)
-$home-vet: #6E62D6;                                            // tout ce qui concerne le véto
-$home-radius: 24px;                                            // rayon unique des cartes
+$home-bg: #F5F0E8;                                             // warm cream background
+$home-pet-colors: (#7C8BDB, #E09A3E, #3EA889, #D0457A, #9C6B3F); // 1 color per pet (order of @pets)
+$home-vet: #6E62D6;                                            // everything vet-related
+$home-radius: 24px;                                            // single card radius
 $home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
 
-// Fond crème uniquement sur la homepage (les autres pages gardent $app-bg)
+// Cream background on the homepage only (other pages keep $app-bg)
 body:has(.home) { background: $home-bg; }
 
 .home {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px; // la place pour la bottom-nav est gérée par body:has(.bottom-nav)
+  padding: 24px 20px; // room for the bottom-nav is handled by body:has(.bottom-nav)
 
-  // --- En-tête ---
+  // --- Header ---
+  // Greeting and account menu on one row, centered on the same line
   &__header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
-
-  &__date { color: $muted; font-size: 0.9rem; margin: 0; }
 
   &__title {
+    min-width: 0; // lets a long name wrap instead of pushing the avatar out
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.05;
+  }
+
+  &__greeting {
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: $muted;
+    margin-bottom: 2px;
+  }
+
+  &__name {
     font-family: $home-display-font;
     font-weight: 800;
-    font-size: 1.9rem;
-    letter-spacing: -0.5px;
-    line-height: 1.05;
-    margin: 2px 0 6px;
+    font-size: 2.3rem;
+    letter-spacing: -1px;
+    color: $ink;
+    overflow-wrap: anywhere;
   }
 
-  &__subtitle { color: $muted; margin: 0; }
-
-  &__avatar {
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 3px solid #fff;
-    img { width: 100%; height: 100%; object-fit: cover; }
-  }
-
-  // --- Les autres animaux : 2 colonnes ---
+  // --- Other pets: 2 columns ---
   &__pets {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -69,7 +72,7 @@ body:has(.home) { background: $home-bg; }
     margin-top: 12px;
   }
 
-  // --- Ajouter un animal : carte en pointillés ---
+  // --- Add a pet: dashed card ---
   &__add {
     display: flex;
     align-items: center;
@@ -87,7 +90,7 @@ body:has(.home) { background: $home-bg; }
     &:hover { border-color: $ink; color: $ink; }
   }
 
-  // --- Aucun animal ---
+  // --- No pets ---
   &__empty {
     background: #fff;
     border-radius: $home-radius;
@@ -99,7 +102,7 @@ body:has(.home) { background: $home-bg; }
     p { margin-bottom: 16px; }
   }
 
-  // Utilisé aussi par le calendrier (carte "Today's plan")
+  // Also used by the calendar ("Today's plan" card)
   &__brand-icon {
     width: 36px;
     height: 36px;
@@ -112,7 +115,7 @@ body:has(.home) { background: $home-bg; }
   }
 }
 
-// --- Animal à la une : grande carte photo ---
+// --- Featured pet: large photo card ---
 .featured-pet {
   position: relative;
   display: block;
@@ -133,7 +136,7 @@ body:has(.home) { background: $home-bg; }
     object-fit: cover;
   }
 
-  // Sans photo : grande icône d'espèce, dans la couleur de l'animal
+  // No photo: large species icon, in the pet's color
   &__icon {
     position: absolute;
     top: 36px;
@@ -163,7 +166,7 @@ body:has(.home) { background: $home-bg; }
 
   &__meta { font-size: 0.9rem; opacity: 0.85; margin-bottom: 8px; }
 
-  // Avec photo : dégradé sombre en bas pour lire le texte en blanc
+  // With photo: dark gradient at the bottom so the white text stays readable
   &--photo {
     color: #fff;
     &:hover { color: #fff; }
@@ -178,7 +181,7 @@ body:has(.home) { background: $home-bg; }
   }
 }
 
-// --- Petite carte d'un autre animal ---
+// --- Small card for another pet ---
 .pet-tile {
   display: flex;
   flex-direction: column;
@@ -217,7 +220,7 @@ body:has(.home) { background: $home-bg; }
   }
 }
 
-// Couleur d'identité de chaque animal : fond clair + icône/texte foncé
+// Each pet's identity color: light background + dark icon/text
 @each $color in $home-pet-colors {
   $i: index($home-pet-colors, $color) - 1;
   .featured-pet--pet-#{$i} { background: mix($color, #fff, 28%); }
@@ -225,7 +228,7 @@ body:has(.home) { background: $home-bg; }
   .pet-tile__photo--pet-#{$i} { background: mix($color, #fff, 22%); color: darken($color, 12%); }
 }
 
-// --- Pastille "état du jour" (voir PetStatus) ---
+// --- "Today's status" badge (see PetStatus) ---
 .pet-status {
   display: inline-flex;
   align-items: center;
@@ -247,12 +250,12 @@ body:has(.home) { background: $home-bg; }
   &--ok i { color: #D0457A; }
 }
 
-// Dans une petite carte, la pastille est sur fond clair plutôt que blanc
-// (et peut passer sur 2 lignes si la phrase est longue)
+// In a small card, the badge sits on a light background instead of white
+// (and may wrap onto 2 lines if the sentence is long)
 .pet-tile .pet-status { background: $home-bg; padding: 5px 10px; white-space: normal; margin-top: auto; }
 
 // ==========================================================================
-// PILLS (utilisées aussi sur le profil d'un animal)
+// PILLS (also used on the pet profile)
 // ==========================================================================
 .pill {
   display: inline-flex;
@@ -270,19 +273,19 @@ body:has(.home) { background: $home-bg; }
 }
 
 // ==========================================================================
-// BARRE DE NAVIGATION DU BAS (toutes les pages, affichée par le layout)
-// Pilule flottante, sombre et légèrement translucide (le contenu se devine flou
-// derrière). L'onglet actif est mis en avant par une petite pilule plus claire.
+// BOTTOM NAVIGATION BAR (all pages, rendered by the layout)
+// Floating dark pill, slightly translucent (content shows blurred
+// behind it). The active tab is highlighted by a small lighter pill.
 // ==========================================================================
 
-// Mesures calées sur la barre d'Instagram (capture iPhone 15) :
-// 59px de haut, 22px de marge sur les côtés, 23px du bas de l'écran.
-// Sur iPhone, env(safe-area-inset-bottom) vaut 34px → 34 - 11 = 23px (comme Instagram).
-// Ailleurs il vaut 0 → on garde au moins 16px.
-// unquote : SassC ne doit pas calculer ce max() lui-même, c'est le navigateur qui le fait.
+// Measurements matched to Instagram's tab bar (iPhone 15 screenshot):
+// 59px tall, 22px side margins, 23px from the bottom of the screen.
+// On iPhone, env(safe-area-inset-bottom) is 34px → 34 - 11 = 23px (like Instagram).
+// Elsewhere it is 0 → we keep at least 16px.
+// unquote: SassC must not compute this max() itself, the browser does it.
 $bottom-nav-offset: unquote("max(16px, calc(env(safe-area-inset-bottom) - 11px))");
 
-// Place en bas de page pour que la barre ne cache jamais le contenu
+// Space at the bottom of the page so the bar never hides content
 body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 .bottom-nav {
@@ -295,26 +298,26 @@ body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom))
   height: 59px;
   padding: 5px;
   border-radius: 999px;
-  // Plus transparent, avec un flou fort pour que le texte reste lisible
-  // quel que soit le contenu derrière, et un fin contour clair pour détacher la barre
-  background: rgba($ink, 0.68); // en dessous, les libellés manquent de contraste sur fond clair
+  // Fairly transparent, with a strong blur so the text stays readable
+  // whatever is behind it, and a thin light border to set the bar apart
+  background: rgba($ink, 0.68); // any lower and the labels lack contrast on light backgrounds
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-  display: flex;          // les onglets se partagent la largeur...
-  align-items: stretch;   // ...et prennent toute la hauteur
-  z-index: 1030;          // au-dessus du contenu (même niveau que les barres fixes Bootstrap)
+  display: flex;          // tabs share the width...
+  align-items: stretch;   // ...and take the full height
+  z-index: 1030;          // above content (same level as Bootstrap's fixed bars)
 
   &__link {
-    flex: 1 1 0;          // chaque onglet = une part égale (3 onglets = 3 tiers)
+    flex: 1 1 0;          // each tab = an equal share (3 tabs = 3 thirds)
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
     border-radius: 999px;
-    color: rgba(255, 255, 255, 0.82); // onglets inactifs : blanc atténué, lisible sur fond transparent
+    color: rgba(255, 255, 255, 0.82); // inactive tabs: dimmed white, readable on the translucent background
     font-size: 1.15rem;
     text-decoration: none;
     transition: background 0.2s, color 0.2s;
@@ -323,10 +326,238 @@ body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom))
 
     &:hover { color: #fff; }
 
-    // Onglet actif : pilule claire derrière l'icône et le libellé
+    // Active tab: light pill behind the icon and label
     &--active {
       color: #fff;
       background: rgba(255, 255, 255, 0.18);
     }
   }
+}
+
+// ==========================================================================
+// ACCOUNT MENU + BACK BUTTON (top of every page)
+// Same glass material as the bottom nav, so all the floating controls read as one family.
+// Account menu, closed: a small pill (avatar + chevron). Open: the pill grows into a
+// panel anchored on the same corner, with the user's info, profile and log out.
+// Pages place it on their title row; the layout's .app-topbar is the fallback.
+// ==========================================================================
+$glass-bg: rgba($ink, 0.68);
+$glass-border: 1px solid rgba(255, 255, 255, 0.16);
+
+// Fallback row, for pages that don't place the account menu themselves
+.app-topbar {
+  max-width: 480px; // same column as the homepage and the calendar
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Inner pages (pet profile, pet forms, calendar): back button left, account menu right,
+// optional title in the middle. Equal side columns keep the title truly centered
+// even though the account pill is wider than the back button.
+.page-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  .glass-back { justify-self: start; }
+  .account-menu { justify-self: end; grid-column: 3; }
+
+  &__title {
+    grid-column: 2;
+    text-align: center;
+    min-width: 0;
+
+    h1 { font-size: 1.6rem; margin: 0; line-height: 1.1; }
+    p { color: $muted; font-size: 0.8rem; margin: 2px 0 0; }
+  }
+}
+
+// Round glass back button, same height as the account pill
+.glass-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: $glass-bg;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: $glass-border;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1rem;
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s;
+
+  &:hover { color: #fff; transform: translateX(-2px); } // nudges back, like the arrow
+  &:focus-visible { outline: 2px solid $mint; outline-offset: 2px; }
+}
+
+// Sticky top bars (homepage header + inner pages): they follow the scroll.
+// Once stuck (.is-stuck, set by the sticky-topbar Stimulus controller), the title
+// fades out so only the floating glass buttons stay over the content.
+// The bar itself lets clicks through; only its buttons catch them.
+.home__header,
+.page-topbar {
+  position: sticky;
+  top: calc(10px + env(safe-area-inset-top));
+  z-index: 1040; // above page content and the bottom nav
+  pointer-events: none;
+
+  > * { pointer-events: auto; }
+}
+
+.home__title,
+.page-topbar__title {
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.is-stuck {
+  .home__title,
+  .page-topbar__title {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-back:hover { transform: none; }
+  .home__title,
+  .page-topbar__title { transition: none; }
+}
+
+.account-menu {
+  position: relative;
+  z-index: 1040; // above page content and the bottom nav
+
+  // The pill (the <summary>): always on top so tapping it again closes the menu
+  &__toggle {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 4px 12px 4px 4px;
+    border-radius: 999px;
+    background: $glass-bg;
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: $glass-border;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+    list-style: none; // hide the default <details> triangle
+    transition: background 0.2s, box-shadow 0.2s;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { color: #fff; }
+    &:focus-visible { outline: 2px solid $mint; outline-offset: 2px; }
+  }
+
+  &__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__chevron { font-size: 0.7rem; transition: transform 0.25s; }
+
+  // The panel: starts on the pill's corner and grows from it
+  &__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 264px;
+    padding: 6px;
+    border-radius: 24px;
+    background: $glass-bg;
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: $glass-border;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    color: #fff;
+    transform-origin: top right;
+  }
+
+  // Name + email, on the same row as the pill (room left for it on the right)
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding: 2px 88px 2px 12px;
+
+    strong { font-size: 0.95rem; line-height: 1.2; }
+    span {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: $glass-border;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 18px;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+
+    i { width: 18px; text-align: center; }
+
+    &:hover,
+    &:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.14); }
+
+    &--logout i { color: lighten($home-vet, 18%); }
+  }
+
+  // Open: the pill melts into the panel, the chevron flips, the panel grows in
+  &[open] {
+    .account-menu__toggle {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .account-menu__chevron { transform: rotate(180deg); }
+    .account-menu__panel { animation: account-menu-grow 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  }
+}
+
+@keyframes account-menu-grow {
+  from { opacity: 0; transform: scale(0.35, 0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu[open] .account-menu__panel { animation: none; }
+  .account-menu__chevron { transition: none; }
 }

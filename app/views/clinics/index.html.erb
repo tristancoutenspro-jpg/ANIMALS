@@ -1,5 +1,11 @@
 <main class="container my-4">
-  <h1>Veterinary clinics</h1>
+  <%# Title on the left, account menu on the right (same row, like the homepage) %>
+  <% content_for :inline_account_menu, "true" %>
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Veterinary clinics</h1>
+    <%= render "shared/account_menu" %>
+  </div>
+
   <div class="row justify-content-center">
     <div class="col-sm-8 my-3">
       <%= form_with url: clinics_path, method: :get, class: "d-flex" do %>
@@ -13,6 +19,7 @@
       <% end %>
     </div>
   </div>
+
   <% @clinics.each do |clinic| %>
     <article class="card p-3 my-3">
       <h2 class="h5"><%= link_to clinic.name, clinic_path(clinic) %></h2>

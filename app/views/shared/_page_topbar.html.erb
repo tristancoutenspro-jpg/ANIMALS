@@ -1,0 +1,22 @@
+<%# Top row of an inner page: a glass back button to the homepage on the left, the account menu
+    on the right, and an optional centered title (+ subtitle).
+    Usage: render "shared/page_topbar"                                         (pet profile, pet forms)
+           render "shared/page_topbar", title: "Calendar", subtitle: "..."   (calendar)
+    turbo_frame: "_top" so the back link leaves the page even inside a Turbo Frame (calendar). %>
+<% title = local_assigns[:title] %>
+<% subtitle = local_assigns[:subtitle] %>
+<% content_for :inline_account_menu, "true" %>
+<div class="page-topbar" data-controller="sticky-topbar">
+  <%= link_to root_path, class: "glass-back", aria: { label: "Back to my pets" }, data: { turbo_frame: "_top" } do %>
+    <i class="fa-solid fa-arrow-left"></i>
+  <% end %>
+
+  <% if title %>
+    <div class="page-topbar__title">
+      <h1><%= title %></h1>
+      <% if subtitle %><p><%= subtitle %></p><% end %>
+    </div>
+  <% end %>
+
+  <%= render "shared/account_menu" %>
+</div>
