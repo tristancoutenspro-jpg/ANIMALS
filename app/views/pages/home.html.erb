@@ -1,58 +1,43 @@
+<%# Police des grands titres, chargée seulement sur la homepage %>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+
 <div class="home">
-  <div class="home__brand">
-    <span class="home__brand-icon"><i class="fa-solid fa-paw"></i></span>
-    <span>ANIMALS</span>
-  </div>
-
-  <div class="welcome-card">
-    <div class="welcome-card__image">
-      <%= image_tag "Portrait_Placeholder.png", alt: current_user.display_name %>
-    </div>
-    <h1 class="welcome-card__title">Welcome back, <%= current_user.display_name %>!</h1>
-    <p class="welcome-card__subtitle">
-      You have <strong><%= pluralize(@pets.size, "pet") %></strong> in your care
-    </p>
-  </div>
-
-  <div class="home__section-header">
+  <%# EN-TÊTE : date, salutation, nombre d'animaux %>
+  <header class="home__header">
     <div>
-      <h2>Your pets</h2>
-      <p>Tap a pet to see its profile</p>
+      <p class="home__date"><%= Date.current.strftime("%A, %B %-d") %></p>
+      <h1 class="home__title"><%= greeting %>, <%= current_user.display_name %></h1>
+      <p class="home__subtitle"><%= pluralize(@pets.size, "pet") %> in your care</p>
     </div>
-    <%= link_to new_pet_path, class: "pill pill--green" do %>
-      <i class="fa-solid fa-plus"></i> Add pet
-    <% end %>
-  </div>
+    <span class="home__avatar">
+      <%= image_tag "Portrait_Placeholder.png", alt: current_user.display_name %>
+    </span>
+  </header>
 
-  <div class="home__pets">
-    <% if @pets.any? %>
-      <% @pets.each do |pet| %>
-        <%= link_to pet_path(pet), class: "pet-card" do %>
-          <div class="pet-card__photo">
-            <% if pet.photo.attached? %>
-              <%= image_tag pet_photo_path(pet), alt: pet.name %>
-            <% else %>
-              <i class="fa-solid <%= pet.species_icon %>"></i>
-            <% end %>
-          </div>
-          <div class="pet-card__info">
-            <span class="pet-card__name"><%= pet.name %></span>
-            <span class="pet-card__meta">
-              <%= [pet.breed.presence, (pluralize(pet.age, "year") if pet.age)].compact.join(" · ") %>
-            </span>
-          </div>
-          <span class="pill pill--white">
-            <i class="fa-solid <%= pet.species_icon %>"></i> <%= pet.species.capitalize %>
-          </span>
+  <% if @featured_pet %>
+    <%# L'ANIMAL À LA UNE : celui qui a le plus besoin d'attention aujourd'hui %>
+    <%= render "pages/featured_pet", pet: @featured_pet, status: @statuses[@featured_pet.id] %>
+
+    <%# LES AUTRES ANIMAUX %>
+    <% if @other_pets.any? %>
+      <div class="home__pets">
+        <% @other_pets.each do |pet| %>
+          <%= render "pages/pet_tile", pet: pet, status: @statuses[pet.id] %>
         <% end %>
-      <% end %>
-    <% else %>
-      <div class="home__empty">
-        <i class="fa-solid fa-paw"></i>
-        <p>No pets yet. Add your first one!</p>
       </div>
     <% end %>
-  </div>
-</div>
 
-<%= render "shared/bottom_nav" %>
+    <%= link_to new_pet_path, class: "home__add" do %>
+      <i class="fa-solid fa-plus"></i> Add a pet
+    <% end %>
+  <% else %>
+    <%# AUCUN ANIMAL %>
+    <div class="home__empty">
+      <i class="fa-solid fa-paw"></i>
+      <p>No pets yet. Add your first one!</p>
+      <%= link_to new_pet_path, class: "pill pill--green" do %>
+        <i class="fa-solid fa-plus"></i> Add pet
+      <% end %>
+    </div>
+  <% end %>
+</div>

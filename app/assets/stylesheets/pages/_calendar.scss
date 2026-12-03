@@ -285,37 +285,44 @@ $birthday-dark: darken($orange, 15%);
       font-weight: 800;
     }
 
-    &--today:not(.calendar__day--range) { background: $cream; }
-
-    // Bande de traitement : milieu clair, début/fin foncés (comme la maquette)
-    &--range {
-      background: rgba($mint, 0.55);
-      border-radius: 0;
-    }
-
-    &--range-first { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
-    &--range-last { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
-
-    &--range-cap {
-      background: $forest;
-      color: #fff;
-
-      &:hover { color: #fff; }
-      .calendar__num { color: #fff; }
-    }
+    &--today { background: $cream; }
 
     &--selected { box-shadow: inset 0 0 0 2px $ink; }
   }
 
-  &__num { transition: transform 0.15s; }
+  &__num {
+    transition: transform 0.15s;
+    margin-bottom: 10px; // laisse la place aux barres de traitement
+  }
 
+  // Rendez-vous / anniversaire : petits points en haut à droite
   &__dots {
     position: absolute;
-    bottom: 5px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 6px;
+    right: 6px;
     display: flex;
     gap: 3px;
+  }
+
+  // Traitements : une barre par traitement, couleur de l'animal.
+  // Pas d'espace horizontal entre les cases, donc les barres forment un trait continu.
+  &__bars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__bar {
+    display: block;
+    height: 5px;
+
+    &--start { margin-left: 6px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+    &--end { margin-right: 6px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+    &--empty { background: transparent; }
   }
 
   &__legend {
@@ -344,7 +351,21 @@ $birthday-dark: darken($orange, 15%);
   &--birthday { background: $birthday-dark; }
 }
 
-.calendar__day--range-cap .calendar__dot { box-shadow: 0 0 0 1.5px #fff; }
+// Couleurs par animal (distinctes du violet des rendez-vous et de l'orange des anniversaires)
+$pet-colors: ($forest, #3B7DD8, #D0457A, #9C6B3F, #4B5563);
+
+.calendar__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+@each $color in $pet-colors {
+  $i: index($pet-colors, $color) - 1;
+  .calendar__bar--pet-#{$i},
+  .calendar__swatch--pet-#{$i} { background: $color; }
+}
 
 /* AGENDA DU JOUR */
 

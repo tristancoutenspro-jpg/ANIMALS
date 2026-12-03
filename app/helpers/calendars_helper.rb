@@ -10,19 +10,36 @@ module CalendarsHelper
     calendar_path({ year: date.year, month: date.month, pet_id: pet&.id, day: day&.iso8601 }.compact)
   end
 
-  def calendar_day_classes(date, calendar, selected_day)
-    treatments = calendar.events_on(date).select(&:treatment?)
-    starts = treatments.any? { |t| t.start_date == date }
-    ends = treatments.any? { |t| t.end_date == date }
+  PET_COLOR_COUNT = 5
 
+  def calendar_day_classes(date, calendar, selected_day)
     class_names("calendar__day",
                 "calendar__day--muted" => !calendar.in_month?(date),
                 "calendar__day--today" => date == Date.current,
-                "calendar__day--selected" => date == selected_day,
-                "calendar__day--range" => treatments.any?,
-                "calendar__day--range-first" => treatments.any? && (starts || date.sunday?),
-                "calendar__day--range-last" => treatments.any? && (ends || date.saturday?),
-                "calendar__day--range-cap" => starts || ends)
+                "calendar__day--selected" => date == selected_day)
+  end
+
+  # Chaque animal garde la même couleur, quel que soit le filtre (ordre de @pets)
+  def pet_color_class(pet, block)
+    index = @pets.map(&:id).index(pet&.id) || 0
+    "#{block}--pet-#{index % PET_COLOR_COUNT}"
+  end
+
+  # Bord arrondi au début/à la fin du traitement, et en bout de semaine
+  def treatment_bar_classes(event, date)
+    class_names("calendar__bar", pet_color_class(event.pet, "calendar__bar"),
+                "calendar__bar--start" => date == event.start_date || date.sunday?,
+                "calendar__bar--end" => date == event.end_date || date.saturday?)
+  end
+
+  # "Thursday December 3, 2 treatments, vet visit"
+  def calendar_day_label(date, events)
+    treatments = events.count(&:treatment?)
+    parts = [date.strftime("%A %B %-d")]
+    parts << pluralize(treatments, "treatment") if treatments.positive?
+    parts << "vet visit" if events.any?(&:appointment?)
+    parts << "birthday" if events.any?(&:birthday?)
+    parts.join(", ")
   end
 
   # "today", "tomorrow", "in 5 days"

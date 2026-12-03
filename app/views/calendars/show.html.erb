@@ -94,13 +94,22 @@
         <% end %>
 
         <% @calendar.weeks.flatten.each do |date| %>
-          <% kinds = @calendar.events_on(date).map(&:kind).uniq - [:treatment] %>
+          <% day_events = @calendar.events_on(date) %>
+          <% kinds = day_events.map(&:kind).uniq - [:treatment] %>
+          <% bars = @calendar.treatment_bars_on(date) %>
           <%= link_to calendar_nav_path(date, day: date), class: calendar_day_classes(date, @calendar, @selected_day),
-              aria: { label: date.strftime("%A %B %-d"), current: (date == Date.current ? "date" : nil) } do %>
+              aria: { label: calendar_day_label(date, day_events), current: (date == Date.current ? "date" : nil) } do %>
             <span class="calendar__num"><%= date.day %></span>
             <% if kinds.any? %>
               <span class="calendar__dots">
                 <% kinds.each do |kind| %><%= tag.i(class: "calendar__dot calendar__dot--#{kind}") %><% end %>
+              </span>
+            <% end %>
+            <% if bars.any? %>
+              <span class="calendar__bars" aria-hidden="true">
+                <% bars.each do |event| %>
+                  <%= event ? tag.i(class: treatment_bar_classes(event, date), title: "#{event.pet&.name}: #{event.title}") : tag.i(class: "calendar__bar calendar__bar--empty") %>
+                <% end %>
               </span>
             <% end %>
           <% end %>
@@ -108,7 +117,9 @@
       </div>
 
       <div class="calendar__legend">
-        <span><i class="calendar__dot calendar__dot--treatment"></i> Treatment</span>
+        <% @calendar.treatments.filter_map(&:pet).uniq.each do |pet| %>
+          <span><%= tag.i(class: ["calendar__swatch", pet_color_class(pet, "calendar__swatch")]) %> <%= pet.name %></span>
+        <% end %>
         <span><i class="calendar__dot calendar__dot--appointment"></i> Vet visit</span>
         <span><i class="calendar__dot calendar__dot--birthday"></i> Birthday</span>
       </div>
@@ -199,5 +210,3 @@
 
   </div>
 <% end %>
-
-<%= render "shared/bottom_nav" %>

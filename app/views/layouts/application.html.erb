@@ -2,7 +2,8 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Animals" %></title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <%# viewport-fit=cover : donne accès à la zone de la barre de gestes de l'iPhone (voir .bottom-nav) %>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Animals">
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,9 +24,12 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body><%= render "shared/navbar" %>
-<%= render "shared/flashes" %>
+  <body>
+    <%= render "shared/flashes" %>
 
     <%= yield %>
+
+    <%# Barre de navigation du bas : sur toutes les pages, pour un propriétaire connecté %>
+    <%= render "shared/bottom_nav" if user_signed_in? %>
   </body>
 </html>
