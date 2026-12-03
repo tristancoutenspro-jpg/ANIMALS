@@ -10,8 +10,6 @@ class Pet < ApplicationRecord
   has_many :pet_files, dependent: :destroy
   has_many :appointments, dependent: :destroy
   has_one_attached :photo
-  has_many :pet_files, dependent: :destroy
-  has_many :appointments, dependent: :destroy
 
   validates :name, presence: true
   validates :species, presence: true, inclusion: { in: SPECIES }
