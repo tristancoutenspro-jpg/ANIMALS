@@ -1,16 +1,19 @@
 class PetsController < ApplicationController
   def show
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
     @pet_files = @pet.pet_files.recent_first.includes(vet: :clinic, documents_attachments: :blob).load
   end
 
   def new
     @pet = Pet.new
+    authorize @pet
   end
 
   def create
     @pet = Pet.new(pet_params)
     @pet.user = current_user
+    authorize @pet
 
     if @pet.save
       redirect_to pet_path(@pet), notice: "#{@pet.name} has been added!"
@@ -21,16 +24,22 @@ class PetsController < ApplicationController
 
   def edit
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
   end
 
   def update
     @pet = current_user.pets.find(params[:id])
+    authorize @pet
 
     if @pet.update(pet_params)
       redirect_to pet_path(@pet), notice: "#{@pet.name} has been updated!"
     else
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  def index
+    @pet = policy_scope(Pet)
   end
 
   private
