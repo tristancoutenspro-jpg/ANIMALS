@@ -1,5 +1,6 @@
 class CalendarsController < ApplicationController
   def show
+    authorize :calendar, :show?
     @pets = current_user.pets.with_attached_photo.order(:name)
     @selected_pet = @pets.find_by(id: params[:pet_id]) if params[:pet_id].present?
     shown_pets = @selected_pet ? [@selected_pet] : @pets.to_a
