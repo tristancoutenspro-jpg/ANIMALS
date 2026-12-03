@@ -1,3 +1,4 @@
+// Styles globaux de l'app (toutes les pages)
 body {
   background: $app-bg;
   font-family: $body-font;
@@ -6,22 +7,99 @@ body {
 
 h1, h2 { font-family: $headers-font; font-weight: 700; }
 
+// ==========================================================================
+// HOMEPAGE "My pets"
+// Règles du nouveau style : une grille (20px de marge, 12px d'espace),
+// un seul rayon de carte, la couleur sert à reconnaître (animal, véto).
+// Toutes les variables sont préfixées "home-" : elles ne servent qu'ici.
+// La police Bricolage Grotesque est chargée par pages/home.html.erb.
+// ==========================================================================
+
+$home-bg: #F5F0E8;                                             // fond crème chaud
+$home-pet-colors: (#7C8BDB, #E09A3E, #3EA889, #D0457A, #9C6B3F); // 1 couleur par animal (ordre de @pets)
+$home-vet: #6E62D6;                                            // tout ce qui concerne le véto
+$home-radius: 24px;                                            // rayon unique des cartes
+$home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
+
+// Fond crème uniquement sur la homepage (les autres pages gardent $app-bg)
+body:has(.home) { background: $home-bg; }
+
 .home {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px 110px;
+  padding: 24px 20px; // la place pour la bottom-nav est gérée par body:has(.bottom-nav)
 
-  &__brand {
+  // --- En-tête ---
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  &__date { color: $muted; font-size: 0.9rem; margin: 0; }
+
+  &__title {
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 1.9rem;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+    margin: 2px 0 6px;
+  }
+
+  &__subtitle { color: $muted; margin: 0; }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  // --- Les autres animaux : 2 colonnes ---
+  &__pets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  // --- Ajouter un animal : carte en pointillés ---
+  &__add {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    font-family: $headers-font;
+    gap: 8px;
+    height: 56px;
+    margin-top: 12px;
+    border: 2px dashed darken($home-bg, 14%);
+    border-radius: $home-radius;
+    color: $muted;
     font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 20px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+
+    &:hover { border-color: $ink; color: $ink; }
   }
 
+  // --- Aucun animal ---
+  &__empty {
+    background: #fff;
+    border-radius: $home-radius;
+    padding: 32px;
+    text-align: center;
+    color: $muted;
+
+    i.fa-paw { font-size: 2rem; color: $forest; margin-bottom: 8px; }
+    p { margin-bottom: 16px; }
+  }
+
+  // Utilisé aussi par le calendrier (carte "Today's plan")
   &__brand-icon {
     width: 36px;
     height: 36px;
@@ -32,30 +110,150 @@ h1, h2 { font-family: $headers-font; font-weight: 700; }
     align-items: center;
     justify-content: center;
   }
+}
 
-  &__section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 28px 0 14px;
+// --- Animal à la une : grande carte photo ---
+.featured-pet {
+  position: relative;
+  display: block;
+  height: 300px;
+  border-radius: $home-radius;
+  overflow: hidden;
+  color: $ink;
+  text-decoration: none;
+  transition: transform 0.15s;
 
-    h2 { font-size: 1.3rem; margin: 0; }
-    p { color: $muted; margin: 2px 0 0; font-size: 0.9rem; }
+  &:hover { color: $ink; transform: translateY(-2px); }
+
+  &__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  &__pets { display: flex; flex-direction: column; gap: 12px; }
+  // Sans photo : grande icône d'espèce, dans la couleur de l'animal
+  &__icon {
+    position: absolute;
+    top: 36px;
+    right: 32px;
+    font-size: 7rem;
+    opacity: 0.35;
+  }
 
-  &__empty {
-    background: #fff;
-    border: 1px solid $card-border;
-    border-radius: 24px;
-    padding: 32px;
-    text-align: center;
-    color: $muted;
-    i { font-size: 2rem; color: $forest; margin-bottom: 8px; }
+  &__body {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  &__name {
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 2.6rem;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  &__meta { font-size: 0.9rem; opacity: 0.85; margin-bottom: 8px; }
+
+  // Avec photo : dégradé sombre en bas pour lire le texte en blanc
+  &--photo {
+    color: #fff;
+    &:hover { color: #fff; }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(20, 14, 6, 0.72));
+    }
+    .featured-pet__body { z-index: 1; }
   }
 }
 
+// --- Petite carte d'un autre animal ---
+.pet-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  background: #fff;
+  border-radius: $home-radius;
+  padding: 14px;
+  color: $ink;
+  text-decoration: none;
+  transition: transform 0.15s;
+
+  &:hover { color: $ink; transform: translateY(-2px); }
+
+  &__photo {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__name { font-family: $home-display-font; font-weight: 600; font-size: 1.15rem; }
+
+  &__meta {
+    color: $muted;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+}
+
+// Couleur d'identité de chaque animal : fond clair + icône/texte foncé
+@each $color in $home-pet-colors {
+  $i: index($home-pet-colors, $color) - 1;
+  .featured-pet--pet-#{$i} { background: mix($color, #fff, 28%); }
+  .featured-pet--pet-#{$i} .featured-pet__icon { color: darken($color, 10%); }
+  .pet-tile__photo--pet-#{$i} { background: mix($color, #fff, 22%); color: darken($color, 12%); }
+}
+
+// --- Pastille "état du jour" (voir PetStatus) ---
+.pet-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fff;
+  color: $ink;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i { font-size: 0.8rem; }
+
+  &--treatment i { color: $forest; }
+  &--vet { color: $home-vet; }
+  &--birthday i { color: darken($orange, 10%); }
+  &--ok i { color: #D0457A; }
+}
+
+// Dans une petite carte, la pastille est sur fond clair plutôt que blanc
+// (et peut passer sur 2 lignes si la phrase est longue)
+.pet-tile .pet-status { background: $home-bg; padding: 5px 10px; white-space: normal; margin-top: auto; }
+
+// ==========================================================================
+// PILLS (utilisées aussi sur le profil d'un animal)
+// ==========================================================================
 .pill {
   display: inline-flex;
   align-items: center;
@@ -71,70 +269,64 @@ h1, h2 { font-family: $headers-font; font-weight: 700; }
   i { color: $forest; }
 }
 
-.pet-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: #fff;
-  border: 1px solid $card-border;
-  border-radius: 24px;
-  padding: 14px 16px;
-  color: $ink;
-  text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+// ==========================================================================
+// BARRE DE NAVIGATION DU BAS (toutes les pages, affichée par le layout)
+// Pilule flottante, sombre et légèrement translucide (le contenu se devine flou
+// derrière). L'onglet actif est mis en avant par une petite pilule plus claire.
+// ==========================================================================
 
-  &:hover {
-    color: $ink;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
-  }
+// Mesures calées sur la barre d'Instagram (capture iPhone 15) :
+// 59px de haut, 22px de marge sur les côtés, 23px du bas de l'écran.
+// Sur iPhone, env(safe-area-inset-bottom) vaut 34px → 34 - 11 = 23px (comme Instagram).
+// Ailleurs il vaut 0 → on garde au moins 16px.
+// unquote : SassC ne doit pas calculer ce max() lui-même, c'est le navigateur qui le fait.
+$bottom-nav-offset: unquote("max(16px, calc(env(safe-area-inset-bottom) - 11px))");
 
-  &__photo {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-    border-radius: 18px;
-    overflow: hidden;
-    background: $powder;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: $forest;
-    font-size: 1.5rem;
-    img { width: 100%; height: 100%; object-fit: cover; }
-  }
-
-  &__info { flex: 1; display: flex; flex-direction: column; }
-  &__name { font-family: $headers-font; font-weight: 700; font-size: 1.15rem; }
-  &__meta { color: $muted; font-size: 0.9rem; }
-}
+// Place en bas de page pour que la barre ne cache jamais le contenu
+body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: $bottom-nav-offset;
   transform: translateX(-50%);
-  width: calc(100% - 40px);
-  max-width: 440px;
-  height: 64px;
-  background: #fff;
-  border: 1px solid $card-border;
+  width: calc(100% - 44px);
+  max-width: 420px;
+  height: 59px;
+  padding: 5px;
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
+  // Plus transparent, avec un flou fort pour que le texte reste lisible
+  // quel que soit le contenu derrière, et un fin contour clair pour détacher la barre
+  background: rgba($ink, 0.68); // en dessous, les libellés manquent de contraste sur fond clair
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  display: flex;          // les onglets se partagent la largeur...
+  align-items: stretch;   // ...et prennent toute la hauteur
+  z-index: 1030;          // au-dessus du contenu (même niveau que les barres fixes Bootstrap)
 
   &__link {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    flex: 1 1 0;          // chaque onglet = une part égale (3 onglets = 3 tiers)
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: $muted;
-    font-size: 1.3rem;
+    gap: 2px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.82); // onglets inactifs : blanc atténué, lisible sur fond transparent
+    font-size: 1.15rem;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
 
-    &--active { background: $mint; color: $forest; }
+    span { font-size: 0.68rem; font-weight: 600; }
+
+    &:hover { color: #fff; }
+
+    // Onglet actif : pilule claire derrière l'icône et le libellé
+    &--active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.18);
+    }
   }
 }

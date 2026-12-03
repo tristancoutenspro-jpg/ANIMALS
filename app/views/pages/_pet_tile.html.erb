@@ -1,0 +1,13 @@
+<%# Petite carte d'un animal : photo (ou icône), nom, race · âge, état du jour %>
+<%= link_to pet_path(pet), class: "pet-tile", aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
+  <span class="pet-tile__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
+    <% if pet.photo.attached? %>
+      <%= image_tag pet_photo_path(pet), alt: "" %>
+    <% else %>
+      <i class="fa-solid <%= pet.species_icon %>"></i>
+    <% end %>
+  </span>
+  <span class="pet-tile__name"><%= pet.name %></span>
+  <span class="pet-tile__meta"><i class="fa-solid <%= pet.species_icon %>"></i> <%= pet_summary(pet) %></span>
+  <%= pet_status_badge(status) %>
+<% end %>

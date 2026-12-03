@@ -1,0 +1,17 @@
+<%# Grande carte photo de l'animal à la une. Sans photo : fond à sa couleur + icône d'espèce. %>
+<%= link_to pet_path(pet), class: ["featured-pet", home_pet_color_class(pet, "featured-pet"), ("featured-pet--photo" if pet.photo.attached?)],
+    aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
+  <% if pet.photo.attached? %>
+    <%= image_tag pet_photo_path(pet), alt: "", class: "featured-pet__photo" %>
+  <% else %>
+    <i class="fa-solid <%= pet.species_icon %> featured-pet__icon"></i>
+  <% end %>
+
+  <div class="featured-pet__body">
+    <span class="featured-pet__name"><%= pet.name %></span>
+    <span class="featured-pet__meta">
+      <i class="fa-solid <%= pet.species_icon %>"></i> <%= pet_summary(pet) %>
+    </span>
+    <%= pet_status_badge(status) %>
+  </div>
+<% end %>
