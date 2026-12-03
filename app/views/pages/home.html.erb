@@ -1,24 +1,23 @@
-<%# Police des grands titres, chargée seulement sur la homepage %>
+<%# Display font for large titles, loaded on the homepage only %>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 
 <div class="home">
-  <%# EN-TÊTE : date, salutation, nombre d'animaux %>
-  <header class="home__header">
-    <div>
-      <p class="home__date"><%= Date.current.strftime("%A, %B %-d") %></p>
-      <h1 class="home__title"><%= greeting %>, <%= current_user.display_name %></h1>
-      <p class="home__subtitle"><%= pluralize(@pets.size, "pet") %> in your care</p>
-    </div>
-    <span class="home__avatar">
-      <%= image_tag "Portrait_Placeholder.png", alt: current_user.display_name %>
-    </span>
+  <%# HEADER: greeting on the left, account menu on the right (the date is kept for screen readers) %>
+  <% content_for :inline_account_menu, "true" %>
+  <header class="home__header" data-controller="sticky-topbar">
+    <h1 class="home__title">
+      <span class="visually-hidden"><%= Date.current.strftime("%A, %B %-d") %>.</span>
+      <span class="home__greeting"><%= greeting %>,</span>
+      <span class="home__name"><%= current_user.first_name.presence || current_user.display_name %></span>
+    </h1>
+    <%= render "shared/account_menu" %>
   </header>
 
   <% if @featured_pet %>
-    <%# L'ANIMAL À LA UNE : celui qui a le plus besoin d'attention aujourd'hui %>
+    <%# FEATURED PET: the one that needs the most attention today %>
     <%= render "pages/featured_pet", pet: @featured_pet, status: @statuses[@featured_pet.id] %>
 
-    <%# LES AUTRES ANIMAUX %>
+    <%# OTHER PETS %>
     <% if @other_pets.any? %>
       <div class="home__pets">
         <% @other_pets.each do |pet| %>
@@ -31,7 +30,7 @@
       <i class="fa-solid fa-plus"></i> Add a pet
     <% end %>
   <% else %>
-    <%# AUCUN ANIMAL %>
+    <%# NO PETS %>
     <div class="home__empty">
       <i class="fa-solid fa-paw"></i>
       <p>No pets yet. Add your first one!</p>

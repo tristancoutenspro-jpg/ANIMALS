@@ -1,4 +1,4 @@
-<%# Petite carte d'un animal : photo (ou icône), nom, race · âge, état du jour %>
+<%# Small pet card: photo (or icon), name, breed · age, today's status %>
 <%= link_to pet_path(pet), class: "pet-tile", aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
   <span class="pet-tile__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
     <% if pet.photo.attached? %>

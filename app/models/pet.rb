@@ -20,7 +20,7 @@ class Pet < ApplicationRecord
   validates :birth_date, comparison: { less_than_or_equal_to: -> { Date.today }, message: "can't be in the future" },
                          allow_nil: true
 
-  # Nombre d'années (utilisé par la homepage)
+  # Number of years (used by the homepage)
   def age
     return unless birth_date
 
@@ -30,7 +30,7 @@ class Pet < ApplicationRecord
     years
   end
 
-  # Âge lisible : "1 year", "5 months" (utilisé par le profil)
+  # Readable age: "1 year", "5 months" (used by the profile)
   def age_label
     return unless birth_date
 
@@ -42,7 +42,7 @@ class Pet < ApplicationRecord
     "#{months} #{'month'.pluralize(months)}"
   end
 
-  # Prochain anniversaire (gère les 29 février via ActiveSupport : -> 28 février)
+  # Next birthday (handles Feb 29 via ActiveSupport: -> Feb 28)
   def next_birthday
     return unless birth_date && birth_date <= Date.today
 

@@ -6,24 +6,24 @@ module PagesHelper
     ok: "fa-heart"
   }.freeze
 
-  # "Morning", "Afternoon" ou "Evening" selon l'heure
+  # "Good morning" (5am–11am), "Good afternoon" (12pm–5pm) or "Good evening"
   def greeting
     case Time.current.hour
-    when 5..11 then "Morning"
-    when 12..17 then "Afternoon"
-    else "Evening"
+    when 5..11 then "Good morning"
+    when 12..17 then "Good afternoon"
+    else "Good evening"
     end
   end
 
-  # Petite pastille "icône + phrase" de l'état du jour (voir PetStatus)
+  # Small "icon + sentence" badge for today's status (see PetStatus)
   def pet_status_badge(status)
     tag.span(class: "pet-status pet-status--#{status.kind}") do
       safe_join([tag.i(class: "fa-solid #{STATUS_ICONS.fetch(status.kind)}"), status.label], " ")
     end
   end
 
-  # Couleur d'identité d'un animal sur la homepage : sa position dans @pets (triés par nom).
-  # Les couleurs sont dans $home-pet-colors (pages/_home.scss).
+  # A pet's identity color on the homepage: its position in @pets (sorted by name).
+  # The colors live in $home-pet-colors (pages/_home.scss).
   HOME_PET_COLOR_COUNT = 5
 
   def home_pet_color_class(pet, block)
