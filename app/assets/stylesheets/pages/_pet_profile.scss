@@ -1,5 +1,5 @@
-// Mise en page, espacements, flex, positions : classes Bootstrap dans la vue.
-// Ici : seulement couleurs, polices, formes et animations propres au profil.
+// Layout, spacing, flex, positioning: Bootstrap classes in the view.
+// Here: only colors, fonts, shapes and animations specific to the profile.
 
 .pet-profile {
   max-width: 550px;
@@ -15,7 +15,7 @@
   box-shadow: 0 10px 30px rgba($charcoal, 0.08);
 }
 
-// Fond à pois pastel quand il n'y a pas de photo
+// Pastel polka-dot background when there is no photo
 .pet-profile__placeholder {
   color: $mint-dark;
   background:

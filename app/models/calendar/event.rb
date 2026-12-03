@@ -1,7 +1,7 @@
 module Calendar
-  # Format commun à tout ce qui s'affiche dans le calendrier, quelle que soit la source
-  # (rendez-vous, traitements, anniversaires… et plus tard Google Calendar).
-  # La vue ne connaît que ce format : ajouter une source ne change pas la vue.
+  # Common format for everything shown in the calendar, whatever the source
+  # (appointments, treatments, birthdays… and later Google Calendar).
+  # The view only knows this format: adding a source doesn't change the view.
   Event = Data.define(:kind, :title, :details, :start_date, :end_date, :starts_at, :pet, :url) do
     def initialize(kind:, title:, start_date:, details: nil, end_date: nil, starts_at: nil, pet: nil, url: nil)
       super(kind:, title:, details:, start_date:, end_date: end_date || start_date, starts_at:, pet:, url:)

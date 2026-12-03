@@ -1,5 +1,5 @@
-// Mise en page, espacements, flex, positions : classes Bootstrap dans la vue.
-// Ici : seulement couleurs, polices, formes et animations propres au formulaire pet.
+// Layout, spacing, flex, positioning: Bootstrap classes in the view.
+// Here: only colors, fonts, shapes and animations specific to the pet form.
 
 .pet-form {
   max-width: 550px;
@@ -87,7 +87,7 @@
   }
 }
 
-// Le champ fichier reste visible (sans JS) pour afficher le nom du fichier choisi
+// The file input stays visible (no JS) to show the chosen file name
 .pet-form__file {
   font-size: 13px;
   color: $gray;

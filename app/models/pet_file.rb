@@ -22,8 +22,8 @@ class PetFile < ApplicationRecord
   }
   scope :recent_first, -> { order(start_date: :desc, created_at: :desc) }
 
-  # Traitements qui tombent au moins un jour dans la période (ex: le mois affiché).
-  # Sans end_date, le traitement ne dure que le jour de start_date.
+  # Treatments that fall on at least one day of the period (e.g. the displayed month).
+  # Without an end_date, the treatment only lasts on its start_date.
   scope :during, ->(range) {
     where(start_date: ..range.last)
       .where("COALESCE(end_date, start_date) >= ?", range.first)

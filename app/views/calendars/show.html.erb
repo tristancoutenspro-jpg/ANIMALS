@@ -3,12 +3,10 @@
 <%= turbo_frame_tag "calendar", data: { turbo_action: "advance" } do %>
   <div class="calendar-page">
 
-    <div class="calendar-page__header">
-      <h1>Calendar</h1>
-      <p>Treatments, vet visits &amp; birthdays</p>
-    </div>
+    <%# Back button, centered title, account menu (same top row as the pet profile) %>
+    <%= render "shared/page_topbar", title: "Calendar", subtitle: "Treatments, vet visits & birthdays" %>
 
-    <%# RÉSUMÉ DU JOUR %>
+    <%# TODAY'S SUMMARY %>
     <section class="today-card" aria-label="Today's summary">
       <div class="today-card__date">
         <span><%= Date.current.strftime("%a") %></span>
@@ -45,7 +43,7 @@
       </div>
     </section>
 
-    <%# FILTRE PAR ANIMAL %>
+    <%# PET FILTER %>
     <% if @pets.any? %>
       <nav class="calendar__pets" aria-label="Filter by pet">
         <%= link_to calendar_nav_path(@calendar.first_day, pet: nil),
@@ -65,7 +63,7 @@
       </nav>
     <% end %>
 
-    <%# GRILLE DU MOIS %>
+    <%# MONTH GRID %>
     <section class="calendar">
       <div class="calendar__nav">
         <%= link_to calendar_nav_path(@calendar.previous), class: "calendar__arrow", aria: { label: "Previous month" } do %>
@@ -125,7 +123,7 @@
       </div>
     </section>
 
-    <%# AGENDA DU JOUR SÉLECTIONNÉ %>
+    <%# SELECTED DAY AGENDA %>
     <% if @selected_day %>
       <% day_events = @calendar.events_on(@selected_day) %>
       <section class="calendar-page__section">
@@ -151,7 +149,7 @@
       </section>
     <% end %>
 
-    <%# TRAITEMENTS DU MOIS %>
+    <%# THIS MONTH'S TREATMENTS %>
     <section class="calendar-page__section">
       <h2>Medication</h2>
       <div class="med-card">
@@ -184,7 +182,7 @@
       </div>
     </section>
 
-    <%# PROCHAIN RENDEZ-VOUS %>
+    <%# NEXT APPOINTMENT %>
     <section class="calendar-page__section">
       <h2>Your next appointment</h2>
       <% if @next_appointment %>

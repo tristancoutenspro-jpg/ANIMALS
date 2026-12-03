@@ -1,5 +1,5 @@
 module PetsHelper
-  # Icône Font Awesome + petite phrase selon l'espèce
+  # Font Awesome icon + short sentence depending on the species
   SPECIES_DETAILS = {
     "dog" => { icon: "fa-dog", tagline: "Certified good boy or girl" },
     "cat" => { icon: "fa-cat", tagline: "Professional nap-taker" },
@@ -18,7 +18,7 @@ module PetsHelper
     SPECIES_DETAILS.fetch(pet.species, DEFAULT_SPECIES_DETAILS)[:tagline]
   end
 
-  # nil si le sexe n'est pas renseigné
+  # nil if the sex is not set
   def sex_icon(pet)
     SEX_ICONS[pet.sex]
   end

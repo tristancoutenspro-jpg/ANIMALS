@@ -1,5 +1,5 @@
-// Page calendrier : même gabarit que la homepage (480px, cartes blanches arrondies).
-// Couleurs par type : traitement = mint, rendez-vous = lavender, anniversaire = orange.
+// Calendar page: same layout as the homepage (480px, rounded white cards).
+// Colors by type: treatment = mint, appointment = lavender, birthday = orange.
 
 $appointment-dark: #6A4FC4;
 $birthday-dark: darken($orange, 15%);
@@ -7,14 +7,7 @@ $birthday-dark: darken($orange, 15%);
 .calendar-page {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px 110px; // place pour la bottom-nav
-
-  &__header {
-    margin-bottom: 18px;
-
-    h1 { font-size: 1.6rem; margin: 0; }
-    p { color: $muted; margin: 2px 0 0; }
-  }
+  padding: 24px 20px 110px; // room for the bottom-nav
 
   &__section {
     margin-top: 26px;
@@ -29,7 +22,7 @@ $birthday-dark: darken($orange, 15%);
   }
 }
 
-/* RÉSUMÉ DU JOUR (même famille que le welcome-card de la homepage) */
+/* TODAY'S SUMMARY (same family as the homepage welcome-card) */
 
 .today-card {
   position: relative;
@@ -40,7 +33,7 @@ $birthday-dark: darken($orange, 15%);
   padding: 20px;
   margin-bottom: 18px;
   border-radius: 28px;
-  // Pois pastel discrets, comme le placeholder du profil
+  // Subtle pastel dots, like the profile placeholder
   background:
     radial-gradient(circle, rgba(#fff, 0.6) 5px, transparent 6px) 0 0 / 30px 30px,
     $cream;
@@ -114,7 +107,7 @@ $birthday-dark: darken($orange, 15%);
     i { color: $birthday-dark; }
   }
 
-  // Rendez-vous aujourd'hui ou demain : on attire l'œil
+  // Appointment today or tomorrow: draw the eye
   &--soon {
     background: $orange;
     color: $ink;
@@ -132,13 +125,13 @@ $birthday-dark: darken($orange, 15%);
   .today-chip--soon { animation: none; }
 }
 
-/* FILTRE ANIMAUX */
+/* PET FILTER */
 
 .calendar__pets {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  // Assez d'espace pour l'anneau de sélection (6px), sinon le scroll le coupe
+  // Enough room for the selection ring (6px), otherwise the scroll container clips it
   padding: 8px 8px 12px;
   margin: 0 -8px 4px;
   scrollbar-width: none;
@@ -181,7 +174,7 @@ $birthday-dark: darken($orange, 15%);
 
   img { width: 100%; height: 100%; object-fit: cover; }
 
-  // "All" : le logo de la homepage (.home__brand-icon) posé sur un badge blanc
+  // "All": the homepage logo (.home__brand-icon) on a white badge
   &--all {
     background: #fff;
     border: 1px solid $card-border;
@@ -194,7 +187,7 @@ $birthday-dark: darken($orange, 15%);
   }
 }
 
-// Au survol, la patte du logo fait un petit "coucou"
+// On hover, the logo's paw gives a little wave
 .calendar__pet:hover .calendar__avatar--all i {
   animation: calendar-paw-wave 0.6s ease-in-out infinite alternate;
 }
@@ -204,7 +197,7 @@ $birthday-dark: darken($orange, 15%);
   to { rotate: 14deg; translate: 0 -2px; }
 }
 
-/* CARTE CALENDRIER */
+/* CALENDAR CARD */
 
 .calendar {
   background: #fff;
@@ -254,7 +247,7 @@ $birthday-dark: darken($orange, 15%);
   &__grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    row-gap: 6px; // pas d'espace horizontal : les traitements forment une bande continue
+    row-gap: 6px; // no horizontal gap: treatments form a continuous band
   }
 
   &__weekday {
@@ -292,10 +285,10 @@ $birthday-dark: darken($orange, 15%);
 
   &__num {
     transition: transform 0.15s;
-    margin-bottom: 10px; // laisse la place aux barres de traitement
+    margin-bottom: 10px; // leaves room for the treatment bars
   }
 
-  // Rendez-vous / anniversaire : petits points en haut à droite
+  // Appointment / birthday: small dots in the top-right corner
   &__dots {
     position: absolute;
     top: 6px;
@@ -304,8 +297,8 @@ $birthday-dark: darken($orange, 15%);
     gap: 3px;
   }
 
-  // Traitements : une barre par traitement, couleur de l'animal.
-  // Pas d'espace horizontal entre les cases, donc les barres forment un trait continu.
+  // Treatments: one bar per treatment, in the pet's color.
+  // No horizontal gap between cells, so the bars form a continuous line.
   &__bars {
     position: absolute;
     left: 0;
@@ -351,7 +344,7 @@ $birthday-dark: darken($orange, 15%);
   &--birthday { background: $birthday-dark; }
 }
 
-// Couleurs par animal (distinctes du violet des rendez-vous et de l'orange des anniversaires)
+// Per-pet colors (distinct from the appointment purple and the birthday orange)
 $pet-colors: ($forest, #3B7DD8, #D0457A, #9C6B3F, #4B5563);
 
 .calendar__swatch {
@@ -367,7 +360,7 @@ $pet-colors: ($forest, #3B7DD8, #D0457A, #9C6B3F, #4B5563);
   .calendar__swatch--pet-#{$i} { background: $color; }
 }
 
-/* AGENDA DU JOUR */
+/* DAY AGENDA */
 
 .agenda {
   list-style: none;
@@ -431,7 +424,7 @@ $pet-colors: ($forest, #3B7DD8, #D0457A, #9C6B3F, #4B5563);
   }
 }
 
-/* CARTE MÉDICAMENTS */
+/* MEDICATION CARD */
 
 .med-card {
   background: $mint;
@@ -486,7 +479,7 @@ $pet-colors: ($forest, #3B7DD8, #D0457A, #9C6B3F, #4B5563);
   &__empty { margin: 0; color: $forest; }
 }
 
-/* CARTE PROCHAIN RENDEZ-VOUS */
+/* NEXT APPOINTMENT CARD */
 
 .appt-card {
   display: flex;
