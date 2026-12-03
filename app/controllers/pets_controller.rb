@@ -37,6 +37,10 @@ class PetsController < ApplicationController
     end
   end
 
+  def index
+    @pet = policy_scope(Pet)
+  end
+
   private
 
   def pet_params
