@@ -1,5 +1,6 @@
 class PetFileDocumentsController < ApplicationController
   skip_before_action :authenticate_user!
+  skip_after_action :verify_authorized
   before_action :authenticate_account!
   before_action :set_document
   before_action :authorize_access!
