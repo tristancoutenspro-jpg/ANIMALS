@@ -3,8 +3,10 @@
 <div class="vet-shell vet-shell--medium">
   <div class="vet-page-head">
     <h1>Appointments</h1>
-    <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
-      <i class="fa-solid fa-paper-plane"></i> Propose a visit
+    <% if current_vet.veterinarian? %>
+      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% end %>
     <% end %>
   </div>
 

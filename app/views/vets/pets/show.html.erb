@@ -1,6 +1,22 @@
-<main class="container my-4">
-  <h1><%= @pet.name %></h1>
-  <p><%= [@pet.species, @pet.breed].compact.join(" · ") %></p>
-  <%= link_to "Add medical record", new_vets_pet_pet_file_path(@pet), class: "btn btn-primary mb-3" %>
+<% content_for :title, "#{@pet.name} · Animals Clinic" %>
+
+<div class="vet-shell vet-shell--medium">
+  <div class="vet-page-head">
+    <div>
+      <h1><%= @pet.name %></h1>
+      <p class="vet-muted mb-0">
+        <%= [@pet.species&.capitalize, @pet.breed].compact_blank.join(" · ") %> ·
+        Owner: <%= @pet.user.full_name %> (<%= @pet.user.email %>)
+      </p>
+    </div>
+    <% if @can_add_records %>
+      <%= link_to new_vets_pet_pet_file_path(@pet), class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-file-medical"></i> Add medical record
+      <% end %>
+    <% else %>
+      <span class="vet-badge vet-badge--muted"><i class="fa-solid fa-eye"></i> Read-only</span>
+    <% end %>
+  </div>
+
   <%= render "pets/medical_history", pet: @pet, pet_files: @pet_files %>
-</main>
+</div>

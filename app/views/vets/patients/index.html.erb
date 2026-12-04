@@ -3,8 +3,10 @@
 <div class="vet-shell">
   <div class="vet-page-head">
     <h1>Patients</h1>
-    <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
-      <i class="fa-solid fa-paper-plane"></i> Propose a visit
+    <% if current_vet.veterinarian? %>
+      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% end %>
     <% end %>
   </div>
 
@@ -23,7 +25,7 @@
               <td><%= @last_visits[pet.id] ? @last_visits[pet.id].strftime("%-d %b %Y") : "—" %></td>
               <td class="vet-table__actions">
                 <%= link_to "Medical history", vets_pet_path(pet), class: "vet-btn vet-btn--ghost" %>
-                <%= link_to "Propose a visit", new_vets_proposal_path(pet_id: pet.id), class: "vet-btn vet-btn--ghost" %>
+                <%= link_to "Propose a visit", new_vets_proposal_path(pet_id: pet.id), class: "vet-btn vet-btn--ghost" if current_vet.veterinarian? %>
               </td>
             </tr>
           <% end %>

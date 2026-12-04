@@ -14,27 +14,41 @@
 
   <body class="vet-body">
     <%# Desktop navigation for clinic staff (owners use the mobile-style bottom bar) %>
+    <%# Desktop navigation for clinic professionals. Links depend on role and admin permission. %>
     <nav class="vet-nav" aria-label="Clinic navigation">
-      <%= link_to vets_dashboard_path, class: "vet-nav__brand" do %>
+      <%= link_to home_path_for_vet(current_vet), class: "vet-nav__brand" do %>
         <i class="fa-solid fa-paw"></i> Animals <span>Clinic</span>
       <% end %>
 
       <div class="vet-nav__links">
-        <% [
-          ["Dashboard",    vets_dashboard_path,      "vets/dashboards",     "fa-house"],
-          ["Appointments", vets_appointments_path,   "vets/appointments",   "fa-calendar-check"],
-          ["Patients",     vets_patients_path,       "vets/patients",       "fa-paw"],
-          ["Alerts",       vets_announcements_path,  "vets/announcements",  "fa-bullhorn"],
-          ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"]
-        ].each do |label, path, area, icon| %>
-          <%= link_to path, class: class_names("vet-nav__link", "is-active" => controller_path == area) do %>
-            <i class="fa-solid <%= icon %>"></i> <%= label %>
+        <% if current_vet.active_member? %>
+          <% links = [
+               ["Dashboard",    vets_dashboard_path,     "vets/dashboards",    "fa-house"],
+               ["Appointments", vets_appointments_path,  "vets/appointments",  "fa-calendar-check"],
+               ["Patients",     vets_patients_path,      "vets/patients",      "fa-paw"],
+               ["Alerts",       vets_announcements_path, "vets/announcements", "fa-bullhorn"]
+             ] %>
+          <% links << ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"] if current_vet.veterinarian? %>
+          <% links << ["Clinic", vets_members_path, "vets/members", "fa-users-gear"] if current_vet.clinic_admin? %>
+          <% links.each do |label, path, area, icon| %>
+            <%= link_to path, class: class_names("vet-nav__link", "is-active" => controller_path == area) do %>
+              <i class="fa-solid <%= icon %>"></i> <%= label %>
+              <% if area == "vets/members" && (requests = current_clinic.clinic_memberships.pending.count).positive? %>
+                <span class="vet-nav__count"><%= requests %></span>
+              <% end %>
+            <% end %>
           <% end %>
         <% end %>
       </div>
 
       <div class="vet-nav__user">
-        <span>Dr. <%= current_vet.full_name %> <small><%= current_vet.clinic.name %></small></span>
+        <span>
+          <%= current_vet.title_name %>
+          <small>
+            <%= current_vet.active_member? ? current_vet.clinic.name : "No clinic yet" %>
+            · <%= current_vet.clinic_admin? ? "Admin" : current_vet.role.humanize %>
+          </small>
+        </span>
         <%= button_to "Log out", destroy_vet_session_path, method: :delete, class: "vet-nav__logout" %>
       </div>
     </nav>

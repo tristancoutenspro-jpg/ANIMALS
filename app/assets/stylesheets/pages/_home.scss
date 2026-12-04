@@ -25,8 +25,7 @@ $home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
 $topbar-top: unquote("calc(12px + env(safe-area-inset-top))");
 $topbar-height: 44px;
 
-// Cream background on the homepage only (other pages keep $app-bg)
-body:has(.home) { background: $home-bg; }
+// The homepage uses the same light grey background as the other pages ($app-bg, set on body above)
 
 .home {
   max-width: 480px;

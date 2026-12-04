@@ -1,30 +1,67 @@
-<main class="container my-4">
-  <%= link_to clinic_path(@clinic, vet_id: @vet.id), class: "d-inline-block mb-3" do %>
-    <i class="fa-solid fa-arrow-left"></i> Back to the schedule
+<% content_for :title, "Request an appointment · Animals" %>
+
+<main class="clinic-page">
+  <%= render "shared/page_topbar", title: "Request a visit", subtitle: @clinic.name %>
+
+  <%= link_to clinic_path(@clinic, vet_id: @vet.id, date: @appointment.starts_at&.to_date&.iso8601, anchor: "booking"),
+              class: "clinic-page__back" do %>
+    <i class="fa-solid fa-arrow-left"></i> Change time
   <% end %>
 
-  <h1 class="h3">Request an appointment</h1>
-  <p class="text-secondary">
-    Dr. <%= @vet.full_name %> · <%= @clinic.name %><br>
-    <% if @appointment.starts_at %>
-      <strong><%= @appointment.starts_at.strftime("%A %-d %B, %H:%M") %></strong>
-    <% end %>
-  </p>
+  <section class="booking-summary" aria-label="Appointment summary">
+    <div class="booking-summary__date">
+      <% if @appointment.starts_at %>
+        <span><%= @appointment.starts_at.strftime("%b") %></span>
+        <strong><%= @appointment.starts_at.day %></strong>
+        <span><%= @appointment.starts_at.strftime("%a") %></span>
+      <% end %>
+    </div>
+    <div class="booking-summary__body">
+      <strong><%= @appointment.starts_at&.strftime("%H:%M") %> – <%= (@appointment.starts_at + 30.minutes).strftime("%H:%M") if @appointment.starts_at %></strong>
+      <span><i class="fa-solid fa-user-doctor"></i> Dr. <%= @vet.full_name %></span>
+      <span><i class="fa-solid fa-location-dot"></i> <%= @clinic.name %></span>
+    </div>
+  </section>
 
   <% if @appointment.errors.any? %>
-    <div class="alert alert-danger">
+    <div class="booking-error" role="alert">
       <% @appointment.errors.full_messages.each do |message| %>
-        <div><%= message %></div>
+        <div><i class="fa-solid fa-circle-exclamation"></i> <%= message %></div>
       <% end %>
     </div>
   <% end %>
 
-  <%= simple_form_for @appointment, url: clinic_bookings_path(@clinic) do |f| %>
-    <%= f.input :vet_id, as: :hidden %>
-    <%= f.input :starts_at, as: :hidden, input_html: { value: @appointment.starts_at&.iso8601 } %>
-    <%= f.input :pet_id, collection: @pets.map { |pet| [pet.name, pet.id] }, include_blank: false, label: "Pet" %>
-    <%= f.input :reason, label: "Reason for the visit", required: true %>
-    <%= f.button :submit, "Request appointment", class: "btn btn-primary" %>
+  <%= form_with model: @appointment, url: clinic_bookings_path(@clinic), class: "booking-form" do |f| %>
+    <%= f.hidden_field :vet_id %>
+    <%= f.hidden_field :starts_at, value: @appointment.starts_at&.iso8601 %>
+
+    <fieldset class="booking-form__group">
+      <legend>Which pet?</legend>
+      <div class="booking-pets">
+        <% @pets.each do |pet| %>
+          <label class="booking-pet">
+            <%= f.radio_button :pet_id, pet.id, checked: @appointment.pet_id == pet.id %>
+            <span class="booking-pet__card">
+              <i class="fa-solid <%= pet.species_icon %>"></i>
+              <strong><%= pet.name %></strong>
+              <small><%= pet.breed.presence || pet.species.capitalize %></small>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="booking-form__group">
+      <%= f.label :reason, "Reason for the visit", class: "booking-form__label" %>
+      <%= f.text_area :reason, rows: 3, required: true, class: "booking-form__input",
+                      placeholder: "e.g. Annual check-up, limping since yesterday, vaccine booster…" %>
+    </div>
+
+    <%= f.button type: "submit", class: "booking-submit" do %>
+      <i class="fa-solid fa-paper-plane"></i> Send request
+    <% end %>
+    <p class="booking__note text-center">
+      Your request stays <strong>pending</strong> until <%= @clinic.name %> confirms it. You'll see it in Appointments.
+    </p>
   <% end %>
-  <p class="text-secondary small mt-3">The clinic will confirm or decline your request. Until then it shows as pending.</p>
 </main>

@@ -3,7 +3,7 @@
   <div class="vet-row__time"><%= appointment.starts_at.strftime("%H:%M") %></div>
   <div class="vet-row__body">
     <strong><%= link_to appointment.pet.name, vets_pet_path(appointment.pet) %></strong>
-    <span><%= appointment.reason %> · <%= appointment.pet.user.display_name %></span>
+    <span><%= appointment.reason %> · <%= appointment.pet.user.display_name %><%= " · Dr. #{appointment.vet.last_name}" unless current_vet.veterinarian? %></span>
     <% if appointment.initiated_by_clinic? %><span class="vet-badge">Follow-up / proposal</span><% end %>
   </div>
   <span class="vet-badge vet-badge--<%= appointment.status %>"><%= appointment.status.capitalize %></span>
