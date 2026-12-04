@@ -1,14 +1,11 @@
 module Vets
-  class PetsController < ApplicationController
-    skip_before_action :authenticate_user!
-    before_action :authenticate_vet!
-
+  # A patient's profile and medical history. Staff see it read-only.
+  class PetsController < BaseController
     def show
-      @pet = Pet.where(vet: current_vet)
-                .or(Pet.where(id: current_vet.appointments.select(:pet_id)))
-                .find(params[:id])
-      skip_authorization
+      @pet = current_clinic.patients.find(params[:id])
+      authorize [:vets, @pet]
       @pet_files = @pet.pet_files.recent_first.includes(vet: :clinic, documents_attachments: :blob).load
+      @can_add_records = policy([:vets, @pet.pet_files.new]).create?
     end
   end
 end

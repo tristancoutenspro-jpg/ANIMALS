@@ -31,8 +31,7 @@ class PetPhotosController < ApplicationController
     allowed = if user_signed_in?
                 current_user.pets.exists?(id: @pet.id)
               else
-                current_vet.pets.exists?(id: @pet.id) ||
-                  current_vet.appointments.exists?(pet_id: @pet.id)
+                current_vet.active_member? && current_vet.clinic.patients.exists?(id: @pet.id)
               end
     head :not_found unless allowed
   end

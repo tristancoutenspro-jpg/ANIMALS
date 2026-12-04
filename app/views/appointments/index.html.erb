@@ -10,7 +10,22 @@
       <article class="card p-3 my-3">
         <h2 class="h5"><%= appointment.pet.name %> · <%= appointment.reason %></h2>
         <p class="mb-1"><%= appointment.starts_at ? l(appointment.starts_at, format: :long) : "Date not set" %></p>
-        <p class="mb-0"><%= appointment.vet.full_name %> · <%= appointment.vet.clinic.name %> · <%= appointment.status %></p>
+        <p class="mb-0">
+          <%= appointment.vet.full_name %> · <%= appointment.vet.clinic.name %> · <%= appointment.status %>
+          <% if appointment.pending? %>
+            <span class="text-secondary">(<%= appointment.initiated_by_clinic? ? "waiting for your answer" : "waiting for the clinic" %>)</span>
+          <% end %>
+        </p>
+
+        <% if appointment.pending? && appointment.initiated_by_clinic? %>
+          <div class="mt-3">
+            <p class="small mb-2"><i class="fa-solid fa-rotate-right me-1"></i> Your clinic proposed this follow-up.</p>
+            <div class="d-flex gap-2">
+              <%= button_to "Accept", appointment_path(appointment), method: :patch, params: { appointment: { status: "confirmed" } }, class: "btn btn-success btn-sm" %>
+              <%= button_to "Decline", appointment_path(appointment), method: :patch, params: { appointment: { status: "rejected" } }, class: "btn btn-outline-danger btn-sm" %>
+            </div>
+          </div>
+        <% end %>
       </article>
     <% end %>
   <% else %>

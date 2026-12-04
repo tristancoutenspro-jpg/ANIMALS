@@ -1,0 +1,49 @@
+<section class="vp-card" aria-label="Appointments calendar">
+  <div class="vcal__head">
+    <%= link_to vets_dashboard_path(month: (@month - 1.month).strftime("%Y-%m")), class: "vcal__nav", aria: { label: "Previous month" } do %>
+      <i class="fa-solid fa-chevron-left"></i>
+    <% end %>
+    <h2><%= @month.strftime("%B %Y") %></h2>
+    <%= link_to vets_dashboard_path(month: (@month + 1.month).strftime("%Y-%m")), class: "vcal__nav", aria: { label: "Next month" } do %>
+      <i class="fa-solid fa-chevron-right"></i>
+    <% end %>
+  </div>
+
+  <div class="vcal__grid">
+    <% %w[Mon Tue Wed Thu Fri Sat Sun].each do |label| %>
+      <span class="vcal__weekday"><%= label %></span>
+    <% end %>
+
+    <% @weeks.flatten.each do |day| %>
+      <% items = @appointments_by_day.fetch(day, []) %>
+      <%= link_to vets_dashboard_path(month: @month.strftime("%Y-%m"), date: day.iso8601),
+                  class: class_names("vcal__day",
+                                     "is-outside" => day.month != @month.month,
+                                     "is-today" => day == Time.zone.today,
+                                     "is-selected" => day == @selected_date) do %>
+        <span class="vcal__num"><%= day.day %></span>
+        <span class="vcal__dots">
+          <% items.first(3).each do |appointment| %>
+            <span class="vcal__dot vcal__dot--<%= appointment.status %>"></span>
+          <% end %>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <p class="vcal__legend">
+    <span class="vcal__dot vcal__dot--confirmed"></span> Confirmed
+    <span class="vcal__dot vcal__dot--pending"></span> Pending
+  </p>
+
+  <div class="vcal__day-panel">
+    <h3><%= @selected_date.strftime("%A %-d %B") %></h3>
+    <% if @day_appointments.any? %>
+      <% @day_appointments.each do |appointment| %>
+        <%= render "vets/appointments/row", appointment: appointment %>
+      <% end %>
+    <% else %>
+      <p class="vet-empty">No appointments this day.</p>
+    <% end %>
+  </div>
+</section>

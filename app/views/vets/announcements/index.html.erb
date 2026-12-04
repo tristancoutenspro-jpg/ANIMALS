@@ -1,0 +1,56 @@
+<% content_for :title, "Alerts · Animals Clinic" %>
+
+<div class="vet-shell">
+  <div class="vet-page-head">
+    <h1>Alerts to clients</h1>
+  </div>
+
+  <div class="vet-columns">
+    <div class="vet-col">
+      <section class="vp-card" id="new-alert">
+        <h2>Send an alert</h2>
+        <p class="vet-muted">Shown on your clients' homepage for 30 days. Use it for outbreaks, closures or reminders.</p>
+
+        <% if @announcement.errors.any? %>
+          <div class="alert alert-danger">
+            <% @announcement.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
+          </div>
+        <% end %>
+
+        <%= simple_form_for [:vets, @announcement] do |f| %>
+          <%= f.input :title, placeholder: "Lice outbreak in dogs" %>
+          <%= f.input :body, as: :text, label: "Message", input_html: { rows: 5 } %>
+          <%= f.input :severity, collection: Announcement.severities.keys.map { |key| [key.capitalize, key] },
+                      include_blank: false, label: "Level" %>
+          <%= f.input :species, collection: Pet::SPECIES.map { |species| ["#{species.capitalize} owners only", species] },
+                      include_blank: "All clients", label: "Send to" %>
+          <%= f.button :submit, "Send alert", class: "vet-btn vet-btn--primary" %>
+        <% end %>
+      </section>
+    </div>
+
+    <div class="vet-col vet-col--wide">
+      <section class="vp-card">
+        <h2>Sent alerts</h2>
+        <% if @announcements.any? %>
+          <% @announcements.each do |announcement| %>
+            <article class="vet-alert vet-alert--<%= announcement.severity %>">
+              <div class="vet-alert__top">
+                <strong><%= announcement.title %></strong>
+                <span class="vet-badge"><%= announcement.species ? "#{announcement.species.capitalize} owners" : "All clients" %></span>
+              </div>
+              <div class="vet-alert__body"><%= simple_format(announcement.body) %></div>
+              <small class="vet-muted">
+                <%= announcement.severity.capitalize %> · Dr. <%= announcement.vet.full_name %> ·
+                <%= time_ago_in_words(announcement.created_at) %> ago
+                <%= "· no longer shown to clients" if announcement.created_at < 30.days.ago %>
+              </small>
+            </article>
+          <% end %>
+        <% else %>
+          <p class="vet-empty">No alerts sent yet.</p>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

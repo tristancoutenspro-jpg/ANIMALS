@@ -1,0 +1,19 @@
+<%# Approve / decline a client's request, or propose a follow-up after a visit. Local: appointment %>
+<div class="vet-actions">
+  <% if appointment.pending? && appointment.initiated_by_owner? %>
+    <%= button_to vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "confirmed" } }, class: "vet-btn vet-btn--approve" do %>
+      <i class="fa-solid fa-check"></i> Approve
+    <% end %>
+    <%= button_to vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "rejected" } }, class: "vet-btn vet-btn--decline" do %>
+      <i class="fa-solid fa-xmark"></i> Decline
+    <% end %>
+  <% elsif appointment.pending? %>
+    <span class="vet-badge vet-badge--muted">Waiting for the client</span>
+  <% end %>
+
+  <% if appointment.confirmed? && appointment.starts_at <= Time.current %>
+    <%= link_to new_vets_appointment_follow_up_path(appointment), class: "vet-btn vet-btn--ghost" do %>
+      <i class="fa-solid fa-rotate-right"></i> Propose follow-up
+    <% end %>
+  <% end %>
+</div>

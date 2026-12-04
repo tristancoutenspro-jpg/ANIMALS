@@ -1,0 +1,80 @@
+<% content_for :title, "Join a clinic · Animals" %>
+
+<div class="vet-shell vet-shell--medium">
+  <div class="vet-page-head">
+    <div>
+      <p class="vet-eyebrow"><%= current_vet.veterinarian? ? "Veterinarian" : "Clinic staff" %></p>
+      <h1>Welcome, <%= current_vet.first_name %></h1>
+      <p class="vet-muted mb-0">
+        <%= current_vet.veterinarian? ? "Create your clinic or ask to join an existing one." : "Ask to join your clinic, or accept an invitation." %>
+      </p>
+    </div>
+    <% if current_vet.veterinarian? %>
+      <%= link_to new_vets_clinic_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-plus"></i> Create a clinic
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @invitations.any? %>
+    <section class="vp-card mb-3">
+      <h2>Invitations</h2>
+      <% @invitations.each do |invitation| %>
+        <article class="vet-request">
+          <div class="vet-request__info">
+            <strong><%= invitation.clinic.name %></strong>
+            <span class="vet-request__meta">Invited by <%= invitation.invited_by.title_name %></span>
+          </div>
+          <div class="vet-actions">
+            <%= button_to "Accept", accept_vets_invitation_path(invitation), method: :patch, class: "vet-btn vet-btn--approve" %>
+            <%= button_to "Decline", decline_vets_invitation_path(invitation), method: :patch, class: "vet-btn vet-btn--decline" %>
+          </div>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% pending = @memberships.select(&:pending?) %>
+  <% if pending.any? %>
+    <section class="vp-card mb-3">
+      <h2>Your requests</h2>
+      <% pending.each do |membership| %>
+        <article class="vet-request">
+          <div class="vet-request__info">
+            <strong><%= membership.clinic.name %></strong>
+            <span class="vet-request__meta"><i class="fa-regular fa-hourglass-half"></i> Waiting for a clinic admin to approve</span>
+          </div>
+          <%= button_to "Cancel request", vets_clinic_membership_path(membership), method: :delete, class: "vet-btn vet-btn--ghost" %>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="vp-card">
+    <h2>Find your clinic</h2>
+    <%= form_with url: vets_onboarding_path, method: :get, class: "d-flex gap-2 mb-3" do %>
+      <%= search_field_tag :q, @query, placeholder: "Clinic name, address or specialty", class: "form-control" %>
+      <button class="vet-btn vet-btn--ghost" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+    <% end %>
+
+    <% if @clinics.any? %>
+      <% @clinics.each do |clinic| %>
+        <% membership = @membership_by_clinic[clinic.id] %>
+        <article class="vet-row">
+          <div class="vet-row__body">
+            <strong><%= clinic.name %></strong>
+            <span><%= [clinic.address, clinic.specialty].compact_blank.join(" · ") %></span>
+          </div>
+          <% if membership&.pending? %>
+            <span class="vet-badge vet-badge--pending">Requested</span>
+          <% else %>
+            <% if membership&.rejected? %><span class="vet-badge vet-badge--rejected">Rejected before</span><% end %>
+            <%= button_to "Ask to join", vets_clinic_memberships_path(clinic_id: clinic.id), method: :post, class: "vet-btn vet-btn--ghost" %>
+          <% end %>
+        </article>
+      <% end %>
+    <% else %>
+      <p class="vet-empty">No clinic matches "<%= @query %>".</p>
+    <% end %>
+  </section>
+</div>

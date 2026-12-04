@@ -1,0 +1,30 @@
+<main class="container my-4">
+  <%= link_to clinic_path(@clinic, vet_id: @vet.id), class: "d-inline-block mb-3" do %>
+    <i class="fa-solid fa-arrow-left"></i> Back to the schedule
+  <% end %>
+
+  <h1 class="h3">Request an appointment</h1>
+  <p class="text-secondary">
+    Dr. <%= @vet.full_name %> · <%= @clinic.name %><br>
+    <% if @appointment.starts_at %>
+      <strong><%= @appointment.starts_at.strftime("%A %-d %B, %H:%M") %></strong>
+    <% end %>
+  </p>
+
+  <% if @appointment.errors.any? %>
+    <div class="alert alert-danger">
+      <% @appointment.errors.full_messages.each do |message| %>
+        <div><%= message %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= simple_form_for @appointment, url: clinic_bookings_path(@clinic) do |f| %>
+    <%= f.input :vet_id, as: :hidden %>
+    <%= f.input :starts_at, as: :hidden, input_html: { value: @appointment.starts_at&.iso8601 } %>
+    <%= f.input :pet_id, collection: @pets.map { |pet| [pet.name, pet.id] }, include_blank: false, label: "Pet" %>
+    <%= f.input :reason, label: "Reason for the visit", required: true %>
+    <%= f.button :submit, "Request appointment", class: "btn btn-primary" %>
+  <% end %>
+  <p class="text-secondary small mt-3">The clinic will confirm or decline your request. Until then it shows as pending.</p>
+</main>

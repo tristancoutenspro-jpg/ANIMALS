@@ -1,0 +1,42 @@
+<% content_for :title, "Sign up · Animals" %>
+
+<div class="auth">
+  <div class="auth__card auth__card--wide">
+    <p class="auth__brand"><i class="fa-solid fa-paw"></i> Animals</p>
+
+    <% if @step == :choose %>
+      <h1>Create your account</h1>
+      <p class="auth__lead">Who are you?</p>
+      <div class="auth__choices">
+        <%= link_to new_user_registration_path, class: "auth__choice" do %>
+          <i class="fa-solid fa-dog"></i>
+          <strong>Pet owner</strong>
+          <span>Keep your pets' health in one place and book visits.</span>
+        <% end %>
+        <%= link_to signup_path(type: "professional"), class: "auth__choice" do %>
+          <i class="fa-solid fa-house-medical"></i>
+          <strong>Clinic professional</strong>
+          <span>Work with your clinic's patients and appointments.</span>
+        <% end %>
+      </div>
+    <% else %>
+      <%= link_to signup_path, class: "auth__back" do %><i class="fa-solid fa-arrow-left"></i> Back<% end %>
+      <h1>What's your role?</h1>
+      <p class="auth__lead">This can't be changed later.</p>
+      <div class="auth__choices">
+        <%= link_to new_vet_registration_path(role: "veterinarian"), class: "auth__choice" do %>
+          <i class="fa-solid fa-user-doctor"></i>
+          <strong>Veterinarian</strong>
+          <span>Create a clinic or join one. Add medical records, manage your appointments.</span>
+        <% end %>
+        <%= link_to new_vet_registration_path(role: "staff"), class: "auth__choice" do %>
+          <i class="fa-solid fa-clipboard-list"></i>
+          <strong>Clinic staff</strong>
+          <span>Join your clinic to handle appointment requests and see patient profiles.</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <p class="auth__foot">Already have an account? <%= link_to "Log in", login_path %></p>
+  </div>
+</div>

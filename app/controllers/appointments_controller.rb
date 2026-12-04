@@ -9,10 +9,10 @@ class AppointmentsController < ApplicationController
     skip_policy_scope
   end
 
+  # Booking now goes through a clinic's schedule, where free slots are listed.
   def new
-    @appointment = @pet.appointments.new
-    @vets = Vet.includes(:clinic).order(:last_name, :first_name)
     skip_authorization
+    redirect_to clinics_path, notice: "Pick a clinic and a free time to book for #{@pet.name}."
   end
 
   def create
@@ -20,10 +20,24 @@ class AppointmentsController < ApplicationController
     @vets = Vet.includes(:clinic).order(:last_name, :first_name)
     skip_authorization
 
-    if @appointment.save
+    if @appointment.save(context: :booking)
       redirect_to appointments_path, notice: "Appointment requested."
     else
       render :new, status: :unprocessable_entity
+    end
+  end
+
+  # The owner answers a follow-up proposed by the clinic.
+  def update
+    @appointment = Appointment.joins(:pet).where(pets: { user_id: current_user.id })
+                              .initiated_by_clinic.pending.find(params[:id])
+    skip_authorization
+    status = params.require(:appointment).permit(:status).fetch(:status)
+
+    if %w[confirmed rejected].include?(status) && @appointment.update(status: status)
+      redirect_to appointments_path, notice: status == "confirmed" ? "Follow-up confirmed." : "Follow-up declined."
+    else
+      redirect_to appointments_path, alert: "Choose a valid answer."
     end
   end
 
@@ -34,6 +48,6 @@ class AppointmentsController < ApplicationController
   end
 
   def appointment_params
-    params.require(:appointment).permit(:vet_id, :starts_at, :reason).merge(status: :pending)
+    params.require(:appointment).permit(:vet_id, :starts_at, :reason).merge(status: :pending, initiated_by: :owner)
   end
 end

@@ -13,6 +13,9 @@
     <%= render "shared/account_menu" %>
   </header>
 
+  <%# Alerts sent by the owner's clinic (outbreaks, closing days...) %>
+  <%= render "shared/clinic_alerts", alerts: @clinic_alerts %>
+
   <% if @featured_pet %>
     <%# FEATURED PET: the one that needs the most attention today %>
     <%= render "pages/featured_pet", pet: @featured_pet, status: @statuses[@featured_pet.id] %>

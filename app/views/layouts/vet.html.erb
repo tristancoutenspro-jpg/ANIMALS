@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Clinic · Animals" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="vet-body">
+    <%# Desktop navigation for clinic staff (owners use the mobile-style bottom bar) %>
+    <nav class="vet-nav" aria-label="Clinic navigation">
+      <%= link_to vets_dashboard_path, class: "vet-nav__brand" do %>
+        <i class="fa-solid fa-paw"></i> Animals <span>Clinic</span>
+      <% end %>
+
+      <div class="vet-nav__links">
+        <% [
+          ["Dashboard",    vets_dashboard_path,      "vets/dashboards",     "fa-house"],
+          ["Appointments", vets_appointments_path,   "vets/appointments",   "fa-calendar-check"],
+          ["Patients",     vets_patients_path,       "vets/patients",       "fa-paw"],
+          ["Alerts",       vets_announcements_path,  "vets/announcements",  "fa-bullhorn"],
+          ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"]
+        ].each do |label, path, area, icon| %>
+          <%= link_to path, class: class_names("vet-nav__link", "is-active" => controller_path == area) do %>
+            <i class="fa-solid <%= icon %>"></i> <%= label %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="vet-nav__user">
+        <span>Dr. <%= current_vet.full_name %> <small><%= current_vet.clinic.name %></small></span>
+        <%= button_to "Log out", destroy_vet_session_path, method: :delete, class: "vet-nav__logout" %>
+      </div>
+    </nav>
+
+    <%= render "shared/flashes" %>
+
+    <%= yield %>
+  </body>
+</html>

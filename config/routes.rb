@@ -1,23 +1,47 @@
 Rails.application.routes.draw do
   devise_for :users
-  devise_for :vets
+  devise_for :vets, controllers: { registrations: "vets/registrations" }
+
+  # One sign-up entry point and one sign-in page for every kind of account
+  get "signup", to: "signups#new", as: :signup
+  get "login", to: "logins#new", as: :login
+  post "login", to: "logins#create"
 
   authenticated :vet do
-    root to: "vets/appointments#index", as: :vet_root
+    root to: "vets/dashboards#show", as: :vet_root
   end
   root to: "pages#home"
 
   resources :pets, only: %i[new create show edit update] do
     resources :appointments, only: %i[new create]
   end
-  resources :appointments, only: :index
-  resources :clinics, only: %i[index show]
+  resources :appointments, only: %i[index update]
+  resources :clinics, only: %i[index show] do
+    resources :bookings, only: %i[new create]
+  end
   resource :calendar, only: :show
   get "pet_files/:pet_file_id/documents/:document_id", to: "pet_file_documents#show", as: :pet_file_document
   get "pets/:pet_id/photo", to: "pet_photos#show", as: :pet_photo
 
   namespace :vets do
-    resources :appointments, only: %i[index update]
+    resource :onboarding, only: :show
+    resource :clinic, only: %i[new create edit update]
+    resources :clinic_memberships, only: %i[create update destroy]
+    resources :invitations, only: :create do
+      member do
+        patch :accept
+        patch :decline
+      end
+    end
+    resources :members, only: :index
+    resource :dashboard, only: :show
+    resources :patients, only: :index
+    resources :announcements, only: %i[index create]
+    resources :proposals, only: %i[new create]
+    resources :appointments, only: %i[index update] do
+      resources :follow_ups, only: %i[new create]
+    end
+    resources :availabilities, only: %i[index create destroy]
     resources :pets, only: :show do
       resources :pet_files, only: %i[new create]
     end
