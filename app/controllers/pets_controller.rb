@@ -3,6 +3,8 @@ class PetsController < ApplicationController
     @pet = current_user.pets.find(params[:id])
     authorize @pet
     @pet_files = @pet.pet_files.recent_first.includes(vet: :clinic, documents_attachments: :blob).load
+    @pet = Pet.find(params[:id])
+    @chats = @pet.chats.where(user: current_user)
   end
 
   def new
