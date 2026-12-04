@@ -38,6 +38,15 @@ class PetsController < ApplicationController
     end
   end
 
+  # Removes the pet with its health records and appointments (dependent: :destroy on Pet).
+  # Goes back to the page the request came from (the profile), or home.
+  def destroy
+    @pet = current_user.pets.find(params[:id])
+    authorize @pet
+    @pet.destroy
+    redirect_back_or_to root_path, notice: "#{@pet.name} has been removed.", status: :see_other
+  end
+
   def index
     @pet = policy_scope(Pet)
   end
