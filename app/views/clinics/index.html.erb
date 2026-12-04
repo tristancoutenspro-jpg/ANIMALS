@@ -1,9 +1,32 @@
-<main class="container my-4">
-  <h1>Veterinary clinics</h1>
-  <% @clinics.each do |clinic| %>
-    <article class="card p-3 my-3">
-      <h2 class="h5"><%= link_to clinic.name, clinic_path(clinic) %></h2>
-      <p class="mb-0"><%= clinic.address %></p>
-    </article>
+<main class="clinic-page">
+  <header class="clinic-page__heading">
+    <p class="clinic-page__eyebrow"><i class="fa-solid fa-paw"></i> Care nearby</p>
+    <h1>Veterinary clinics</h1>
+    <p>Find a clinic and see its team and visiting information.</p>
+  </header>
+
+  <% if @clinics.any? %>
+    <div class="clinic-list">
+      <% @clinics.each do |clinic| %>
+        <%= link_to clinic_path(clinic), class: "clinic-card" do %>
+          <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
+          <span class="clinic-card__body">
+            <strong><%= clinic.name %></strong>
+            <% if clinic.specialty.present? %><span><%= clinic.specialty %></span><% end %>
+            <% if clinic.address.present? %><span class="clinic-card__muted"><i class="fa-solid fa-location-dot"></i> <%= clinic.address %></span><% end %>
+            <% if clinic.rating.present? %>
+              <span class="clinic-card__rating"><i class="fa-solid fa-star"></i> <%= clinic.rating %>/5<%= " · #{pluralize(clinic.reviews_count, 'review')}" if clinic.reviews_count.present? %></span>
+            <% end %>
+          </span>
+          <i class="fa-solid fa-chevron-right clinic-card__arrow" aria-hidden="true"></i>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <section class="clinic-page__empty">
+      <i class="fa-solid fa-house-medical"></i>
+      <h2>No clinics listed yet</h2>
+      <p>Clinics will appear here when they’re added.</p>
+    </section>
   <% end %>
 </main>

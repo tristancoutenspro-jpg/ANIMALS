@@ -5,10 +5,12 @@ module Vets
 
     def index
       @appointments = current_vet.appointments.includes(:pet, pet: :user).order(:starts_at)
+      skip_policy_scope
     end
 
     def update
       @appointment = current_vet.appointments.find(params[:id])
+      skip_authorization
       status = params.require(:appointment).permit(:status).fetch(:status)
 
       if %w[confirmed rejected].include?(status) && @appointment.update(status: status)

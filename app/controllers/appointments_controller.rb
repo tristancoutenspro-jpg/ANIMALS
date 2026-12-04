@@ -6,16 +6,19 @@ class AppointmentsController < ApplicationController
                                .where(pets: { user_id: current_user.id })
                                .includes(:pet, vet: :clinic)
                                .order(starts_at: :asc)
+    skip_policy_scope
   end
 
   def new
     @appointment = @pet.appointments.new
     @vets = Vet.includes(:clinic).order(:last_name, :first_name)
+    skip_authorization
   end
 
   def create
     @appointment = @pet.appointments.new(appointment_params)
     @vets = Vet.includes(:clinic).order(:last_name, :first_name)
+    skip_authorization
 
     if @appointment.save
       redirect_to appointments_path, notice: "Appointment requested."

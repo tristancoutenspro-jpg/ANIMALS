@@ -1,11 +1,81 @@
-<main class="container my-4">
-  <h1><%= @clinic.name %></h1>
-  <p><%= @clinic.address %></p>
-  <p><%= @clinic.specialty %></p>
-  <h2 class="h4">Veterinarians</h2>
-  <ul>
-    <% @clinic.vets.each do |vet| %>
-      <li>Dr. <%= vet.full_name %></li>
+<main class="clinic-page">
+  <%= link_to clinics_path, class: "clinic-page__back" do %>
+    <i class="fa-solid fa-arrow-left"></i> All clinics
+  <% end %>
+
+  <header class="clinic-hero">
+    <div class="clinic-hero__icon"><i class="fa-solid fa-house-medical"></i></div>
+    <p class="clinic-page__eyebrow">Veterinary clinic</p>
+    <h1><%= @clinic.name %></h1>
+    <% if @clinic.specialty.present? %><p class="clinic-hero__specialty"><%= @clinic.specialty %></p><% end %>
+    <% if @clinic.rating.present? %>
+      <p class="clinic-hero__rating">
+        <i class="fa-solid fa-star"></i>
+        <strong><%= @clinic.rating %>/5</strong>
+        <% if @clinic.reviews_count.present? %><span>· <%= pluralize(@clinic.reviews_count, "review") %></span><% end %>
+      </p>
     <% end %>
-  </ul>
+  </header>
+
+  <section class="clinic-info" aria-labelledby="clinic-info-title">
+    <h2 id="clinic-info-title">Plan your visit</h2>
+
+    <% if @clinic.address.present? %>
+      <div class="clinic-info__row">
+        <span class="clinic-info__icon"><i class="fa-solid fa-location-dot"></i></span>
+        <div>
+          <h3>Address</h3>
+          <p><%= @clinic.address %></p>
+          <div class="clinic-info__links">
+            <%= link_to "Google Maps", "https://maps.google.com/?q=#{ERB::Util.url_encode(@clinic.address)}",
+                        target: "_blank", rel: "noopener", class: "clinic-info__link" %>
+            <%= link_to "Apple Maps", "https://maps.apple.com/?q=#{ERB::Util.url_encode(@clinic.address)}",
+                        target: "_blank", rel: "noopener", class: "clinic-info__link" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @clinic.opening_hours.present? || @clinic.closing_hours.present? %>
+      <div class="clinic-info__row">
+        <span class="clinic-info__icon"><i class="fa-regular fa-clock"></i></span>
+        <div>
+          <h3>Opening hours</h3>
+          <p>
+            <% if @clinic.opening_hours.present? && @clinic.closing_hours.present? %>
+              <%= @clinic.opening_hours.strftime("%H:%M") %>–<%= @clinic.closing_hours.strftime("%H:%M") %>
+            <% else %>
+              <%= @clinic.opening_hours&.strftime("%H:%M") || @clinic.closing_hours&.strftime("%H:%M") %>
+            <% end %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="clinic-team" aria-labelledby="clinic-team-title">
+    <div class="clinic-team__heading">
+      <div>
+        <p class="clinic-page__eyebrow">Meet the care team</p>
+        <h2 id="clinic-team-title">Veterinarians</h2>
+      </div>
+      <span class="clinic-team__count"><%= pluralize(@vets.size, "vet") %></span>
+    </div>
+
+    <% if @vets.any? %>
+      <div class="clinic-team__list">
+        <% @vets.each do |vet| %>
+          <article class="vet-card">
+            <span class="vet-card__avatar"><i class="fa-solid fa-user-doctor"></i></span>
+            <div>
+              <h3>Dr. <%= vet.full_name %></h3>
+              <p><%= @clinic.name %></p>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="clinic-team__empty">No veterinarians are listed for this clinic yet.</p>
+    <% end %>
+  </section>
 </main>

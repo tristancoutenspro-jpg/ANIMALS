@@ -1,5 +1,6 @@
 class CalendarsController < ApplicationController
   def show
+    skip_authorization # Data is restricted to the signed-in user's pets below.
     @pets = current_user.pets.with_attached_photo.order(:name)
     @selected_pet = @pets.find_by(id: params[:pet_id]) if params[:pet_id].present?
     shown_pets = @selected_pet ? [@selected_pet] : @pets.to_a
