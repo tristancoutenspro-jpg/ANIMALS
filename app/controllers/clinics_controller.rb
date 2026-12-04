@@ -1,12 +1,15 @@
 class ClinicsController < ApplicationController
   def index
-    @clinics = Clinic.order(:name)
-    skip_policy_scope
+    @clinics = policy_scope(Clinic)
+
+    if params[:query].present?
+      @clinics = @clinics.search_by_name_address_and_specialty(params[:query])
+    end
   end
 
   def show
-    @clinic = Clinic.find(params[:id])
+    @clinic = Clinic.includes(:vets).find(params[:id])
     @vets = @clinic.vets.order(:last_name, :first_name)
-    skip_authorization
+    authorize @clinic
   end
 end

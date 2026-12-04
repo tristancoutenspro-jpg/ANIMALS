@@ -1,6 +1,6 @@
 module Calendar
-  # Grille d'un mois (semaines du dimanche au samedi, comme la maquette)
-  # avec les événements rangés par jour.
+  # A month grid (weeks from Sunday to Saturday, like the mockup)
+  # with events grouped by day.
   class Month
     WEEK_START = :sunday
 
@@ -40,9 +40,9 @@ module Calendar
       events.select { |e| e.treatment? && e.overlaps?(range) }
     end
 
-    # Une barre par traitement sous le numéro du jour. Chaque traitement garde sa
-    # "ligne" (lane) d'un jour à l'autre, pour former un trait continu.
-    # Renvoie un tableau de taille fixe : l'événement, ou nil si la ligne est vide ce jour-là.
+    # One bar per treatment under the day number. Each treatment keeps its
+    # lane from one day to the next, to form a continuous line.
+    # Returns a fixed-size array: the event, or nil if the lane is empty that day.
     MAX_LANES = 3
 
     def treatment_bars_on(date)
@@ -64,7 +64,7 @@ module Calendar
 
     private
 
-    # Attribue à chaque traitement la première ligne libre (les plus longs d'abord à date égale)
+    # Assigns each treatment the first free lane (longest first when start dates are equal)
     def treatment_lanes
       @treatment_lanes ||= begin
         lane_ends = []

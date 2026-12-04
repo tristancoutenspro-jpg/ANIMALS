@@ -7,4 +7,9 @@ class User < ApplicationRecord
   def display_name
     email.split("@").first.capitalize
   end
+
+  # "Jane Doe", or the display name when first/last names are missing
+  def full_name
+    [first_name, last_name].compact_blank.join(" ").presence || display_name
+  end
 end

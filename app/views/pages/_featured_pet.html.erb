@@ -1,4 +1,4 @@
-<%# Grande carte photo de l'animal à la une. Sans photo : fond à sa couleur + icône d'espèce. %>
+<%# Large photo card for the featured pet. No photo: background in its color + species icon. %>
 <%= link_to pet_path(pet), class: ["featured-pet", home_pet_color_class(pet, "featured-pet"), ("featured-pet--photo" if pet.photo.attached?)],
     aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
   <% if pet.photo.attached? %>

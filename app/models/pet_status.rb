@@ -1,16 +1,16 @@
-# État du jour d'un animal, affiché en une phrase sur la homepage :
+# A pet's status for today, shown as one sentence on the homepage:
 # "Treatment · day 3 of 6", "Vet on Sunday", "Turns 5 today", "All good"...
 #
-# Un seul état par animal, choisi par ordre d'importance :
-#   1. traitement en cours aujourd'hui
-#   2. rendez-vous véto dans les 7 prochains jours
-#   3. anniversaire dans les 7 prochains jours
-#   4. rien de spécial
+# One status per pet, picked by order of importance:
+#   1. treatment ongoing today
+#   2. vet appointment in the next 7 days
+#   3. birthday in the next 7 days
+#   4. nothing special
 #
-# Usage : statuses = PetStatus.for(pets)  # => { pet_id => PetStatus }
+# Usage: statuses = PetStatus.for(pets)  # => { pet_id => PetStatus }
 class PetStatus
-  KINDS = %i[treatment vet birthday ok].freeze # du plus au moins important
-  SOON = 7 # jours
+  KINDS = %i[treatment vet birthday ok].freeze # most to least important
+  SOON = 7 # days
 
   attr_reader :kind, :label
 
@@ -27,11 +27,11 @@ class PetStatus
     kind == :ok
   end
 
-  # Calcule l'état de tous les animaux avec 2 requêtes au total (pas une par animal)
+  # Computes the status of all pets with 2 queries in total (not one per pet)
   def self.for(pets, today: Date.current)
     pet_ids = pets.map(&:id)
     treatments = PetFile.during(today..today).where(pet_id: pet_ids).group_by(&:pet_id)
-    from = [Time.current, today.beginning_of_day].max # un rendez-vous déjà passé ne compte plus
+    from = [Time.current, today.beginning_of_day].max # an appointment that already happened no longer counts
     next_visits = Appointment.where(pet_id: pet_ids, status: [nil, :confirmed, :pending])
                              .where(starts_at: from..(today + SOON).end_of_day)
                              .order(:starts_at)
@@ -54,7 +54,7 @@ class PetStatus
     end
   end
 
-  # "Treatment · day 3 of 6", ou "2 treatments today" s'il y en a plusieurs
+  # "Treatment · day 3 of 6", or "2 treatments today" if there are several
   def self.treatment_label(treatments, today)
     return "#{treatments.size} treatments today" if treatments.size > 1
 
@@ -79,8 +79,8 @@ class PetStatus
     "Birthday in #{days} #{'day'.pluralize(days)}"
   end
 
-  # Nombre de jours avant le prochain anniversaire, compté depuis `today`
-  # (même calcul que Pet#days_until_birthday, mais pour n'importe quelle date)
+  # Number of days until the next birthday, counted from `today`
+  # (same computation as Pet#days_until_birthday, but for any date)
   def self.days_until_birthday(pet, today)
     return unless pet.birth_date && pet.birth_date <= today
 
