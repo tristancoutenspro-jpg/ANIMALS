@@ -1,0 +1,528 @@
+// ==========================================================================
+// PROFILE PAGE (/profile)
+// Same family as the homepage: cream background, single card radius ($home-radius),
+// Bricolage for names, colored pet squares, .pet-status badges, glass buttons.
+// Uses the home-* variables from _home.scss.
+// ==========================================================================
+
+$danger: #C2413B;
+
+body:has(.profile) { background: $home-bg; }
+
+.profile {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px;
+
+  &__section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 24px 4px 10px;
+
+    h2 { font-family: $home-display-font; font-weight: 600; font-size: 1.15rem; margin: 0; }
+  }
+
+  // "Edit" / "Done" next to a section title
+  &__section-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $muted;
+    font-size: 0.8rem;
+    font-weight: 700;
+    &:hover { color: $ink; }
+    &[aria-pressed="true"] { color: $forest; }
+  }
+}
+
+// --- Identity card: featured-pet family, photo in the middle ---
+.profile-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: $home-radius;
+  padding: 32px 20px 22px;
+  background: mix($mint, #fff, 55%);
+
+  &__bg-icon {
+    position: absolute;
+    bottom: -18px;
+    left: -14px;
+    font-size: 8rem;
+    color: $forest;
+    opacity: 0.12;
+    transform: rotate(-18deg);
+  }
+
+  // Glass pencil, same material and size as the back button
+  &__edit {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 0;
+    &:hover { transform: none; color: #fff; }
+  }
+
+  &__avatar {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid #fff;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__name {
+    position: relative;
+    margin: 16px 0 0;
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -1px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  &__email { position: relative; margin: 4px 0 14px; color: $muted; font-size: 0.9rem; overflow-wrap: anywhere; }
+
+  &__badges {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+// --- Companions: colored squares (colors from .pet-tile__photo--pet-N) ---
+.profile-companions {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 4px 4px; // room for the ✕ badges and the wiggle
+}
+
+.profile-companion {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: $ink;
+    text-decoration: none;
+
+    &:hover { color: $ink; }
+    &:hover .profile-companion__photo { transform: translateY(-2px); }
+  }
+
+  &__photo {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: transform 0.15s;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__name {
+    max-width: 100%;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ✕ badge, only visible in edit mode
+  &__remove {
+    position: absolute;
+    top: -7px;
+    left: -5px;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 2px solid $home-bg;
+    border-radius: 50%;
+    background: $danger;
+    color: #fff;
+    font-size: 0.7rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  &--add {
+    .profile-companion__photo { border: 2px dashed darken($home-bg, 14%); color: $muted; font-size: 1.1rem; }
+    .profile-companion__name { color: $muted; }
+  }
+}
+
+// Edit mode: the squares wiggle (each slightly out of step), the ✕ appears,
+// tapping a pet no longer opens it, and "Add" steps aside
+.is-editing {
+  .profile-companion__remove { display: flex; }
+  .profile-companion__link { pointer-events: none; }
+  .profile-companion--add { opacity: 0.35; }
+
+  .profile-companion:not(.profile-companion--add) .profile-companion__photo {
+    animation: companion-wiggle 0.32s ease-in-out infinite alternate;
+  }
+  .profile-companion:nth-child(2n) .profile-companion__photo { animation-delay: -0.16s; }
+  .profile-companion:nth-child(3n) .profile-companion__photo { animation-duration: 0.36s; }
+}
+
+@keyframes companion-wiggle {
+  from { transform: rotate(-2.5deg); }
+  to   { transform: rotate(2.5deg); }
+}
+
+// --- Account settings: white card with round icons ---
+.profile-settings {
+  background: #fff;
+  border-radius: $home-radius;
+  padding: 6px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 18px;
+    color: $ink;
+    text-decoration: none;
+    transition: background 0.15s;
+
+    & + & { margin-top: 2px; }
+    &:hover { color: $ink; background: $home-bg; }
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+
+    &--mint { background: $mint; color: $forest; }
+    &--vet { background: mix($home-vet, #fff, 18%); color: $home-vet; }
+  }
+
+  &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  &__label { font-weight: 600; font-size: 0.95rem; }
+  &__value { color: $muted; font-size: 0.8rem; }
+  &__chevron { color: darken($home-bg, 20%); font-size: 0.75rem; }
+}
+
+// --- Delete account: quiet and dashed like "Add a pet", never a loud red button ---
+.profile-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  margin-top: 14px;
+  background: none;
+  border: 2px dashed darken($home-bg, 12%);
+  border-radius: $home-radius;
+  color: $muted;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: border-color 0.15s, color 0.15s;
+
+  i { color: $danger; }
+  &:hover { border-color: $danger; color: $danger; }
+}
+
+// ==========================================================================
+// BOTTOM SHEET (reusable): <dialog class="sheet" data-controller="sheet">
+// Slides up from the bottom over a dimmed backdrop. Dark glass, the same material
+// as the bottom nav and the account menu, so every floating layer is one family.
+// .sheet--tall rises higher (most of the screen), for sheets holding a form.
+// ==========================================================================
+$sheet-glass: rgba($ink, 0.84); // a bit more opaque than the bars: it holds forms
+$sheet-surface: rgba(255, 255, 255, 0.08); // blocks and fields inside the sheet
+$sheet-line: 1px solid rgba(255, 255, 255, 0.12);
+
+.sheet {
+  // No padding on the dialog itself: content goes in .sheet__inner, so any click
+  // whose target is the dialog is a click on the backdrop (see sheet_controller.js)
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-top: $sheet-line;
+  border-radius: 32px 32px 0 0;
+  background: $sheet-glass;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  color: #fff;
+
+  &::backdrop { background: rgba(20, 14, 6, 0.35); }
+  &[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
+  // Swipe down (sheet_controller.js): follows the finger while dragging (.is-dragging),
+  // then glides back into place or out of the screen when released
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+  &.is-dragging { transition: none; }
+
+  // Unsaved changes: a short side-to-side "no" shake
+  &.is-shaking { animation: sheet-shake 0.4s ease-in-out; }
+
+  // "Unsaved changes" message, above the form
+  &__warning {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -6px 0 14px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba($orange, 0.18);
+    color: lighten($orange, 18%);
+    font-size: 0.82rem;
+    font-weight: 600;
+
+    &[hidden] { display: none; }
+    i { color: $orange; }
+  }
+
+  &--tall { min-height: 78vh; }
+  &--tall .sheet__inner { padding-top: 14px; }
+
+  &__inner { padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); }
+
+  &__grabber {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.3);
+    margin: 0 auto 16px;
+  }
+
+  &__head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-bottom: 18px;
+
+    h3 {
+      grid-column: 2;
+      font-family: $home-display-font;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+  }
+
+  &__cancel {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.9rem;
+    &:hover { color: #fff; }
+  }
+
+  // Secondary pill on glass ("Keep Milo"): light glass instead of white
+  &__ghost-button {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: $sheet-line !important;
+    &:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+  }
+
+  // Full-width pill button at the bottom of a sheet
+  &__wide-button {
+    width: 100%;
+    height: 54px;
+    justify-content: center;
+    border: 0;
+    font-size: 1rem;
+  }
+}
+
+@keyframes sheet-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-10px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-6px); }
+  80%      { transform: translateX(3px); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+// --- Edit name & photo sheet ---
+.profile-sheet {
+  &__errors {
+    background: rgba($danger, 0.2);
+    border-left: 4px solid $danger;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    color: #FFC2BC;
+    font-size: 0.85rem;
+    font-weight: 600;
+    p { margin: 0; }
+  }
+
+  &__photo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: $sheet-surface;
+    border: $sheet-line;
+    border-radius: $home-radius;
+    padding: 16px;
+    margin-bottom: 14px;
+
+    .pill { cursor: pointer; margin: 0; }
+    small { display: block; color: rgba(255, 255, 255, 0.6); font-size: 0.75rem; margin-top: 6px; }
+  }
+
+  &__avatar {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__field {
+    background: $sheet-surface;
+    border: $sheet-line;
+    border-radius: 18px;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    transition: box-shadow 0.15s;
+
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
+    input {
+      width: 100%;
+      padding: 2px 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    &:focus-within { box-shadow: 0 0 0 2px $mint; }
+  }
+
+  &__note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 4px 22px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    i { color: $mint; }
+  }
+}
+
+// Save button: quiet while nothing has changed, then darkens to forest green
+// with a small pop as soon as a field changes (.is-dirty, set by dirty_form_controller.js)
+.save-button {
+  opacity: 0.55;
+  transition: background 0.25s, color 0.25s, opacity 0.25s, box-shadow 0.25s;
+
+  .is-dirty & {
+    opacity: 1;
+    background: $forest;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba($forest, 0.45);
+    animation: save-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+
+    i { color: #fff; }
+  }
+
+  .is-dirty &:hover { background: darken($forest, 5%); color: #fff; }
+}
+
+@keyframes save-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+// --- "Say goodbye" sheet (remove a pet) ---
+.goodbye {
+  text-align: center;
+
+  &__photo {
+    width: 84px;
+    height: 84px;
+    margin: 4px auto 14px;
+    border-radius: 26px;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  h3 {
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 8px;
+  }
+
+  p { color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin: 0 auto 20px; max-width: 320px; }
+
+  &__actions { display: flex; flex-direction: column; gap: 10px; }
+  &__form { margin: 0; }
+
+  &__remove {
+    background: $danger;
+    color: #fff;
+    i { color: #fff; }
+    &:hover { background: darken($danger, 6%); color: #fff; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] { animation: none; }
+  .sheet { transition: none; }
+  .sheet.is-shaking { animation: none; }
+  .is-dirty .save-button { animation: none; }
+  .is-editing .profile-companion__photo { animation: none !important; }
+  .profile-companion__link:hover .profile-companion__photo { transform: none; }
+}

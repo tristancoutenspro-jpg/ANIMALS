@@ -1,12 +1,7 @@
-<% content_for :inline_account_menu, "true" %>
+<%# Back button to the clinic list, in the fixed top bar %>
+<%= render "shared/page_topbar", back_path: clinics_path, back_label: "All clinics" %>
 
 <main class="clinic-page">
-  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <%= link_to clinics_path, class: "clinic-page__back" do %>
-      <i class="fa-solid fa-arrow-left"></i> All clinics
-    <% end %>
-    <%= render "shared/account_menu" %>
-  </div>
 
   <header class="clinic-hero">
     <div class="clinic-hero__icon"><i class="fa-solid fa-house-medical"></i></div>

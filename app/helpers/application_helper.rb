@@ -1,2 +1,8 @@
 module ApplicationHelper
+  # The user's profile photo, or the placeholder portrait when they haven't added one.
+  # The photo URL changes with each new upload (v=blob id), so the browser never shows an old one.
+  def user_avatar_tag(user, **options)
+    src = user.photo.attached? ? profile_photo_path(v: user.photo.blob.id) : "Portrait_Placeholder.png"
+    image_tag src, alt: options.delete(:alt) || "", **options
+  end
 end
