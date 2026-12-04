@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_115901) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
     t.index ["vet_id"], name: "index_appointments_on_vet_id"
   end
 
+  create_table "chats", force: :cascade do |t|
+    t.string "title"
+    t.bigint "pet_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pet_id"], name: "index_chats_on_pet_id"
+    t.index ["user_id"], name: "index_chats_on_user_id"
+  end
+
   create_table "clinics", force: :cascade do |t|
     t.string "name"
     t.string "address"
@@ -66,6 +76,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
     t.time "closing_hours"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.string "role"
+    t.text "content"
+    t.bigint "chat_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_messages_on_chat_id"
   end
 
   create_table "pet_files", force: :cascade do |t|
@@ -138,6 +157,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "appointments", "pets"
   add_foreign_key "appointments", "vets"
+  add_foreign_key "chats", "pets"
+  add_foreign_key "chats", "users"
+  add_foreign_key "messages", "chats"
   add_foreign_key "pet_files", "appointments"
   add_foreign_key "pet_files", "pets"
   add_foreign_key "pet_files", "vets"

@@ -1,4 +1,5 @@
 class Pet < ApplicationRecord
+  has_many :chats, dependent: :destroy
   SPECIES = ["dog", "cat", "rabbit", "horse", "other"]
   SEXES = ["male", "female"]
   SPECIES_ICONS = {
