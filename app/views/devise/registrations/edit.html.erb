@@ -1,35 +1,93 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
-
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
-
-  <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
-
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
-
-    <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
-  </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
+<%# Account page: email and password (Devise asks for the current password to save).
+    Shared by owners (users) and vets. Owners get the fixed top bar back to their profile,
+    where their name, photo and account deletion live; vets keep "Delete my account" here. %>
+<% owner = resource_name == :user %>
+<% content_for :title, "Account · Animals" %>
+<% if owner %>
+  <%= render "shared/page_topbar", title: "Account", back_path: profile_path, back_label: "Back to my profile" %>
 <% end %>
 
-<h3>Cancel my account</h3>
+<div class="account">
+  <% unless owner %><h1 class="account__title">Account</h1><% end %>
+  <p class="account__intro">How you sign in. <%= "Your name and photo live on your profile." if owner %></p>
 
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
+  <%# dirty-form: Save lights up and the current-password card slides in as soon as something changes %>
+  <%= form_with model: resource, scope: resource_name, url: registration_path(resource_name), method: :put,
+      class: class_names("account__form", "is-dirty" => resource.errors.any?),
+      data: { controller: "dirty-form", action: "input->dirty-form#check change->dirty-form#check" } do |f| %>
 
-<%= link_to "Back", :back %>
+    <% if resource.errors.any? %>
+      <div class="account__errors" role="alert">
+        <% resource.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+      </div>
+    <% end %>
+
+    <%# EMAIL %>
+    <div class="account-card">
+      <div class="account-field">
+        <span class="account-field__icon"><i class="fa-regular fa-envelope"></i></span>
+        <div class="account-field__body">
+          <%= f.label :email %>
+          <%= f.email_field :email, autocomplete: "email", required: true %>
+        </div>
+      </div>
+    </div>
+
+    <%# PASSWORD: folded away until wanted; open again if it has errors %>
+    <%= tag.details class: "account-card account-password",
+        open: resource.errors.include?(:password) || resource.errors.include?(:password_confirmation) do %>
+      <summary class="account-field account-password__toggle">
+        <span class="account-field__icon"><i class="fa-solid fa-key"></i></span>
+        <span class="account-field__body">
+          <span class="account-password__title">Change password</span>
+          <span class="account-password__hint">Leave closed to keep your current one</span>
+        </span>
+        <i class="fa-solid fa-chevron-down account-password__chevron"></i>
+      </summary>
+
+      <% [[:password, "New password"], [:password_confirmation, "Confirm new password"]].each do |field, label| %>
+        <div class="account-field account-field--plain" data-controller="password-visibility">
+          <div class="account-field__body">
+            <%= f.label field, label %>
+            <%= f.password_field field, autocomplete: "new-password", data: { password_visibility_target: "input" } %>
+          </div>
+          <button type="button" class="account-field__eye" aria-label="Show password" aria-pressed="false"
+                  data-action="password-visibility#toggle">
+            <i class="fa-regular fa-eye" data-password-visibility-target="icon"></i>
+          </button>
+        </div>
+      <% end %>
+      <% if @minimum_password_length %>
+        <p class="account-password__rule"><%= @minimum_password_length %> characters minimum</p>
+      <% end %>
+    <% end %>
+
+    <%# CURRENT PASSWORD: only appears once something changed (that's when it's needed) %>
+    <div class="account-card account-confirm" data-controller="password-visibility">
+      <div class="account-field">
+        <span class="account-field__icon account-field__icon--lock"><i class="fa-solid fa-lock"></i></span>
+        <div class="account-field__body">
+          <%= f.label :current_password, "Current password, to confirm" %>
+          <%= f.password_field :current_password, autocomplete: "current-password",
+              data: { password_visibility_target: "input" } %>
+        </div>
+        <button type="button" class="account-field__eye" aria-label="Show password" aria-pressed="false"
+                data-action="password-visibility#toggle">
+          <i class="fa-regular fa-eye" data-password-visibility-target="icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <%# Same Save button as the profile sheet %>
+    <%= f.button class: "pill pill--green sheet__wide-button save-button" do %>
+      <i class="fa-solid fa-check"></i> Save changes
+    <% end %>
+  <% end %>
+
+  <% unless owner %>
+    <%= button_to registration_path(resource_name), method: :delete, class: "profile-delete",
+        form: { data: { turbo_confirm: "Delete your account? This cannot be undone." } } do %>
+      <i class="fa-regular fa-trash-can"></i> Delete my account
+    <% end %>
+  <% end %>
+</div>

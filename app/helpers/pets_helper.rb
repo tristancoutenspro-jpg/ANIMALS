@@ -22,4 +22,9 @@ module PetsHelper
   def sex_icon(pet)
     SEX_ICONS[pet.sex]
   end
+
+  # "His", "Her", or "Their" when the sex is not set
+  def pet_possessive(pet)
+    { "male" => "His", "female" => "Her" }.fetch(pet.sex, "Their")
+  end
 end

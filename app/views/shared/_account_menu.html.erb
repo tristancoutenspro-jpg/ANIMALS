@@ -1,12 +1,11 @@
-<%# Account menu (avatar). The layout shows it top right of every page, unless the page
-  places it itself (e.g. the homepage header) with content_for(:inline_account_menu).
+<%# Account menu (avatar), on the right of the fixed top bar (shared/_app_topbar), every page.
   Closed: a dark glass pill, same material as the bottom nav.
   Open: the pill grows into a panel with the user's info, profile link and log out. %>
 <details class="account-menu" data-controller="account-menu"
          data-action="click@document->account-menu#closeOnOutsideClick keydown@document->account-menu#closeOnEscape turbo:before-cache@document->account-menu#close">
   <summary class="account-menu__toggle" aria-label="Account menu">
     <span class="account-menu__avatar">
-      <%= image_tag "Portrait_Placeholder.png", alt: "" %>
+      <%= user_avatar_tag(current_user) %>
     </span>
     <i class="fa-solid fa-chevron-down account-menu__chevron"></i>
   </summary>
@@ -19,7 +18,7 @@
 
     <nav class="account-menu__links" aria-label="Account">
       <%# turbo_frame: "_top" so the links work even when the menu sits inside a Turbo Frame (calendar) %>
-      <%= link_to edit_user_registration_path, class: "account-menu__link", data: { turbo_frame: "_top" } do %>
+      <%= link_to profile_path, class: "account-menu__link", data: { turbo_frame: "_top" } do %>
         <i class="fa-regular fa-user"></i> My profile
       <% end %>
       <%= link_to destroy_user_session_path, class: "account-menu__link account-menu__link--logout",

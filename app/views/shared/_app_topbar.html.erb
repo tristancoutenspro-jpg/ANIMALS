@@ -1,0 +1,21 @@
+<%# Fixed top bar, rendered once by the layout for a signed-in owner (twin of the bottom nav):
+    the account menu is always at the same spot on the right. A page can add a back button
+    on the left and a centered title through shared/_page_topbar.
+    turbo_frame: "_top" so the back link leaves the page even from inside a Turbo Frame (calendar). %>
+<div class="app-topbar" data-controller="sticky-topbar">
+  <% if content_for?(:topbar_back_path) %>
+    <%= link_to content_for(:topbar_back_path), class: "glass-back",
+        aria: { label: content_for(:topbar_back_label) }, data: { turbo_frame: "_top" } do %>
+      <i class="fa-solid fa-arrow-left"></i>
+    <% end %>
+  <% end %>
+
+  <% if content_for?(:topbar_title) %>
+    <div class="app-topbar__title">
+      <h1><%= content_for(:topbar_title) %></h1>
+      <% if content_for?(:topbar_subtitle) %><p><%= content_for(:topbar_subtitle) %></p><% end %>
+    </div>
+  <% end %>
+
+  <%= render "shared/account_menu" %>
+</div>

@@ -1,0 +1,154 @@
+// ==========================================================================
+// ACCOUNT PAGE (devise/registrations/edit: email & password)
+// Same family as the profile: cream background, white cards with round mint icons,
+// the shared Save button (.save-button). The current-password card only appears
+// once the form has changes (.is-dirty, set by dirty_form_controller.js).
+// ==========================================================================
+
+body:has(.account) { background: $home-bg; }
+
+.account {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px;
+
+  &__title {
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 4px;
+  }
+
+  &__intro { color: $muted; font-size: 0.9rem; margin: 0 4px 18px; }
+
+  &__form { display: flex; flex-direction: column; gap: 12px; }
+
+  &__errors {
+    background: #fff;
+    border-left: 4px solid #C2413B;
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #C2413B;
+    font-size: 0.85rem;
+    font-weight: 600;
+    p { margin: 0; }
+  }
+}
+
+.account-card {
+  background: #fff;
+  border-radius: $home-radius;
+  padding: 6px;
+}
+
+// One row: round icon, label above the input, optional eye button
+.account-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  transition: box-shadow 0.15s;
+
+  &:focus-within { box-shadow: 0 0 0 2px $mint; }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $mint;
+    color: $forest;
+    font-size: 0.9rem;
+
+    &--lock { background: mix($orange, #fff, 30%); color: darken($orange, 22%); }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    label { font-size: 0.75rem; font-weight: 600; color: $muted; margin: 0; }
+    input {
+      width: 100%;
+      padding: 2px 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: $ink;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+  }
+
+  &__eye {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: $muted;
+    &:hover, &[aria-pressed="true"] { background: $home-bg; color: $ink; }
+  }
+
+  // Password inputs inside the folded card: no icon, a thin line between them
+  &--plain { margin: 0 6px; padding-left: 60px; }
+  &--plain + &--plain { border-top: 1px solid $home-bg; border-radius: 0 0 18px 18px; }
+}
+
+// --- Change password: a card that unfolds ---
+.account-password {
+  &__toggle {
+    cursor: pointer;
+    list-style: none; // no default <details> triangle
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { outline: 2px solid $mint; }
+  }
+
+  &__title { font-weight: 600; font-size: 0.95rem; color: $ink; }
+  &__hint { font-size: 0.8rem; color: $muted; }
+
+  &__chevron {
+    color: darken($home-bg, 20%);
+    font-size: 0.75rem;
+    transition: transform 0.25s;
+  }
+  &[open] &__chevron { transform: rotate(180deg); }
+  &[open] &__hint { visibility: hidden; }
+
+  &[open] > .account-field--plain { animation: account-reveal 0.25s ease-out; }
+
+  &__rule { margin: 2px 12px 8px 72px; color: $muted; font-size: 0.75rem; }
+}
+
+// --- Current password: hidden until something changed, then slides in ---
+.account-confirm {
+  display: none;
+  box-shadow: 0 0 0 2px rgba($orange, 0.35);
+
+  .is-dirty & {
+    display: block;
+    animation: account-reveal 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+
+.account__form .save-button { margin-top: 4px; }
+
+@keyframes account-reveal {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-password[open] > .account-field--plain,
+  .is-dirty .account-confirm { animation: none; }
+  .account-password__chevron { transition: none; }
+}
