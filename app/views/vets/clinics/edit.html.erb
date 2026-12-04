@@ -1,0 +1,8 @@
+<% content_for :title, "Clinic details · Animals Clinic" %>
+<div class="vet-shell vet-shell--narrow">
+  <%= link_to vets_members_path, class: "d-inline-block mb-3" do %><i class="fa-solid fa-arrow-left"></i> Clinic<% end %>
+  <div class="vet-page-head"><h1>Clinic details</h1></div>
+  <section class="vp-card">
+    <%= render "vets/clinics/form", clinic: @clinic, submit_label: "Save" %>
+  </section>
+</div>

@@ -61,6 +61,60 @@
     <% end %>
   </section>
 
+  <section class="clinic-schedule" aria-labelledby="clinic-schedule-title">
+    <p class="clinic-page__eyebrow">Book a visit</p>
+    <h2 id="clinic-schedule-title">Schedule</h2>
+
+    <% if @vet.nil? %>
+      <p class="clinic-team__empty">This clinic has no veterinarians to book with yet.</p>
+    <% else %>
+      <div class="schedule-vets" role="tablist" aria-label="Choose a veterinarian">
+        <% @vets.each do |vet| %>
+          <%= link_to "Dr. #{vet.full_name}", clinic_path(@clinic, vet_id: vet.id, pet_id: params[:pet_id]),
+                      class: class_names("schedule-vets__tab", "is-active" => vet == @vet) %>
+        <% end %>
+      </div>
+
+      <% days = @slots_by_day.keys %>
+      <% days_with_slots = @slots_by_day.select { |_day, slots| slots.any? } %>
+
+      <div class="schedule-grid" aria-label="Next 30 days">
+        <% %w[Mo Tu We Th Fr Sa Su].each do |label| %>
+          <span class="schedule-grid__head"><%= label %></span>
+        <% end %>
+        <% (days.first.cwday - 1).times do %><span></span><% end %>
+        <% days.each do |day| %>
+          <% free = @slots_by_day[day].size %>
+          <% if free.positive? %>
+            <a href="#day-<%= day.iso8601 %>" class="schedule-grid__day is-free" title="<%= pluralize(free, 'free slot') %>">
+              <%= day.day %>
+            </a>
+          <% else %>
+            <span class="schedule-grid__day"><%= day.day %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="schedule-legend"><span class="schedule-legend__dot"></span> Free slots available</p>
+
+      <% if days_with_slots.any? %>
+        <% days_with_slots.each do |day, slots| %>
+          <article class="schedule-day" id="day-<%= day.iso8601 %>">
+            <h3><%= day.strftime("%A %-d %B") %> <span><%= pluralize(slots.size, "free slot") %></span></h3>
+            <div class="schedule-day__slots">
+              <% slots.each do |slot| %>
+                <%= link_to slot.strftime("%H:%M"),
+                            new_clinic_booking_path(@clinic, vet_id: @vet.id, starts_at: slot.iso8601, pet_id: params[:pet_id]),
+                            class: "schedule-slot" %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      <% else %>
+        <p class="clinic-team__empty">Dr. <%= @vet.full_name %> has no free slots in the next 30 days.</p>
+      <% end %>
+    <% end %>
+  </section>
+
   <section class="clinic-team" aria-labelledby="clinic-team-title">
     <div class="clinic-team__heading">
       <div>

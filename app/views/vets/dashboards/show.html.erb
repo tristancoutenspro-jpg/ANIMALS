@@ -1,0 +1,80 @@
+<% content_for :title, "Dashboard · Animals Clinic" %>
+
+<div class="vet-shell">
+  <header class="vet-hero">
+    <div>
+      <h1>Hello, Dr. <%= current_vet.last_name.presence || current_vet.full_name %></h1>
+      <p class="vet-hero__clinic">
+        <i class="fa-solid fa-house-medical"></i> <strong><%= @clinic.name %></strong>
+        <% if @clinic.opening_hours && @clinic.closing_hours %>
+          · <%= @clinic.opening_hours.strftime("%H:%M") %>–<%= @clinic.closing_hours.strftime("%H:%M") %>
+        <% end %>
+      </p>
+    </div>
+    <div class="vet-hero__actions">
+      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% end %>
+      <%= link_to vets_announcements_path, class: "vet-btn vet-btn--ghost" do %>
+        <i class="fa-solid fa-bullhorn"></i> Send an alert
+      <% end %>
+    </div>
+  </header>
+
+  <div class="vet-stats">
+    <div class="vet-stat <%= "vet-stat--warn" if @stats[:pending].positive? %>">
+      <strong><%= @stats[:pending] %></strong><span>Requests to answer</span>
+    </div>
+    <div class="vet-stat"><strong><%= @stats[:today] %></strong><span>Visits today</span></div>
+    <%= link_to vets_patients_path, class: "vet-stat" do %>
+      <strong><%= @stats[:patients] %></strong><span>Patients</span>
+    <% end %>
+  </div>
+
+  <div class="vet-columns">
+    <%# LEFT: things to act on %>
+    <div class="vet-col">
+      <section class="vp-card">
+        <h2>Requests to answer</h2>
+        <% if @pending_requests.any? %>
+          <% @pending_requests.each do |appointment| %>
+            <article class="vet-request">
+              <div class="vet-request__info">
+                <strong><%= appointment.pet.name %></strong> · <%= appointment.reason %>
+                <span class="vet-request__meta">
+                  <%= appointment.starts_at.strftime("%a %-d %b, %H:%M") %> · <%= appointment.pet.user.display_name %>
+                </span>
+              </div>
+              <%= render "vets/appointments/actions", appointment: appointment %>
+            </article>
+          <% end %>
+        <% else %>
+          <p class="vet-empty"><i class="fa-solid fa-circle-check"></i> You're all caught up.</p>
+        <% end %>
+
+        <% if @awaiting_clients.any? %>
+          <p class="vet-muted vet-small mt-3 mb-0">
+            <i class="fa-regular fa-hourglass-half"></i>
+            <%= pluralize(@awaiting_clients.size, "proposal") %> waiting for the client's answer.
+          </p>
+        <% end %>
+      </section>
+
+      <section class="vp-card">
+        <h2>Today</h2>
+        <% if @today_appointments.any? %>
+          <% @today_appointments.each do |appointment| %>
+            <%= render "vets/appointments/row", appointment: appointment %>
+          <% end %>
+        <% else %>
+          <p class="vet-empty">No confirmed visits today.</p>
+        <% end %>
+      </section>
+    </div>
+
+    <%# RIGHT: calendar %>
+    <div class="vet-col">
+      <%= render "vets/dashboards/calendar" %>
+    </div>
+  </div>
+</div>

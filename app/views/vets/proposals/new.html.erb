@@ -1,0 +1,47 @@
+<% content_for :title, "Propose a visit · Animals Clinic" %>
+
+<div class="vet-shell vet-shell--narrow">
+  <div class="vet-page-head">
+    <h1>Propose a visit</h1>
+  </div>
+
+  <section class="vp-card">
+    <p class="vet-muted">The client gets a pending appointment and can accept or decline it.</p>
+
+    <% if @appointment.errors.any? %>
+      <div class="alert alert-danger">
+        <% @appointment.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
+      </div>
+    <% end %>
+
+    <% if @patients.none? %>
+      <p class="vet-empty">You have no patients yet.</p>
+    <% elsif @slots_by_day.empty? %>
+      <div class="alert alert-warning">
+        You have no free slots in the next 30 days. <%= link_to "Add availability", vets_availabilities_path %> first.
+      </div>
+    <% else %>
+      <%= form_with model: @appointment, scope: :appointment, url: vets_proposals_path, method: :post do |f| %>
+        <div class="mb-3">
+          <%= f.label :pet_id, "Patient", class: "form-label" %>
+          <%= f.select :pet_id, @patients.map { |pet| ["#{pet.name} (#{pet.species}) · #{pet.user.display_name}", pet.id] },
+                       { include_blank: "Choose a patient" }, class: "form-select" %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :starts_at, "Date and time", class: "form-label" %>
+          <%= f.select :starts_at,
+                       grouped_options_for_select(
+                         @slots_by_day.map { |day, slots| [day.strftime("%A %-d %B"), slots.map { |slot| [slot.strftime("%H:%M"), slot.iso8601] }] },
+                         @appointment.starts_at&.iso8601
+                       ),
+                       { include_blank: "Choose a free slot" }, class: "form-select" %>
+        </div>
+        <div class="mb-3">
+          <%= f.label :reason, "Reason", class: "form-label" %>
+          <%= f.text_field :reason, class: "form-control", placeholder: "Annual check-up, vaccine booster..." %>
+        </div>
+        <%= f.submit "Send proposal", class: "vet-btn vet-btn--primary" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "announcements", force: :cascade do |t|
+    t.bigint "clinic_id", null: false
+    t.bigint "vet_id", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.integer "severity", default: 0, null: false
+    t.string "species"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_id"], name: "index_announcements_on_clinic_id"
+    t.index ["vet_id"], name: "index_announcements_on_vet_id"
+  end
+
   create_table "appointments", force: :cascade do |t|
     t.datetime "starts_at"
     t.string "reason"
@@ -50,8 +63,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "vet_id"
+    t.integer "initiated_by", default: 0, null: false
+    t.bigint "follow_up_of_id"
+    t.index ["follow_up_of_id"], name: "index_appointments_on_follow_up_of_id"
     t.index ["pet_id"], name: "index_appointments_on_pet_id"
+    t.index ["vet_id", "starts_at"], name: "index_appointments_on_active_slot", unique: true, where: "(status = ANY (ARRAY[0, 2]))"
     t.index ["vet_id"], name: "index_appointments_on_vet_id"
+  end
+
+  create_table "availabilities", force: :cascade do |t|
+    t.bigint "vet_id", null: false
+    t.integer "weekday", null: false
+    t.time "start_time", null: false
+    t.time "end_time", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["vet_id", "weekday"], name: "index_availabilities_on_vet_id_and_weekday"
+    t.index ["vet_id"], name: "index_availabilities_on_vet_id"
   end
 
   create_table "clinics", force: :cascade do |t|
@@ -136,8 +164,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111120) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "announcements", "clinics"
+  add_foreign_key "announcements", "vets"
+  add_foreign_key "appointments", "appointments", column: "follow_up_of_id"
   add_foreign_key "appointments", "pets"
   add_foreign_key "appointments", "vets"
+  add_foreign_key "availabilities", "vets"
   add_foreign_key "pet_files", "appointments"
   add_foreign_key "pet_files", "pets"
   add_foreign_key "pet_files", "vets"

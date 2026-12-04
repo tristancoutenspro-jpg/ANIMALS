@@ -1,22 +1,30 @@
 module Vets
-  class AppointmentsController < ApplicationController
-    skip_before_action :authenticate_user!
-    before_action :authenticate_vet!
-
+  class AppointmentsController < BaseController
     def index
-      @appointments = current_vet.appointments.includes(:pet, pet: :user).order(:starts_at)
       skip_policy_scope
+      @tab = %w[requests upcoming waiting past].include?(params[:tab]) ? params[:tab] : "requests"
+      scope = appointment_scope.includes(:vet, pet: :user)
+      now = Time.current
+      @tabs = {
+        "requests" => scope.pending.initiated_by_owner.where(starts_at: now..).order(:starts_at),
+        "upcoming" => scope.confirmed.where(starts_at: now..).order(:starts_at),
+        "waiting"  => scope.pending.initiated_by_clinic.where(starts_at: now..).order(:starts_at),
+        "past"     => scope.where(starts_at: ...now).where.not(status: :pending).order(starts_at: :desc).limit(50)
+      }
+      @counts = @tabs.except("past").transform_values(&:count)
+      @appointments_by_day = @tabs[@tab].to_a.group_by { |appointment| appointment.starts_at.to_date }
     end
 
+    # Approve or decline a client's request (veterinarians: their own; staff: the clinic's).
     def update
-      @appointment = current_vet.appointments.find(params[:id])
-      skip_authorization
+      @appointment = appointment_scope.find(params[:id])
+      authorize [:vets, @appointment]
       status = params.require(:appointment).permit(:status).fetch(:status)
 
       if %w[confirmed rejected].include?(status) && @appointment.update(status: status)
-        redirect_to vets_appointments_path, notice: "Appointment updated."
+        redirect_back_or_to vets_appointments_path, notice: "Appointment updated."
       else
-        redirect_to vets_appointments_path, alert: "Choose a valid appointment status."
+        redirect_back_or_to vets_appointments_path, alert: "Choose a valid appointment status."
       end
     end
   end

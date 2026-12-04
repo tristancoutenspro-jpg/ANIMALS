@@ -10,6 +10,8 @@ class User < ApplicationRecord
 
   validate :photo_is_valid
 
+  validate :email_not_used_by_a_professional
+
   def display_name
     email.split("@").first.capitalize
   end
@@ -20,6 +22,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def email_not_used_by_a_professional
+    errors.add(:email, "is already used by a clinic account") if email.present? && Vet.exists?(email: email.downcase)
+  end
 
   def photo_is_valid
     return unless photo.attached?

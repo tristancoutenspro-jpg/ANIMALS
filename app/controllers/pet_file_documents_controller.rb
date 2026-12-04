@@ -31,9 +31,8 @@ class PetFileDocumentsController < ApplicationController
     allowed = if user_signed_in?
                 current_user.pets.exists?(id: @pet_file.pet_id)
               else
-                current_vet.pet_files.exists?(id: @pet_file.id) ||
-                  current_vet.pets.exists?(id: @pet_file.pet_id) ||
-                  current_vet.appointments.exists?(pet_id: @pet_file.pet_id)
+                # clinic members (veterinarians and staff) can read their clinic's patients' reports
+                current_vet.active_member? && current_vet.clinic.patients.exists?(id: @pet_file.pet_id)
               end
     head :not_found unless allowed
   end

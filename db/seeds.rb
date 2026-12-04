@@ -17,7 +17,7 @@ at  = ->(days, hour, min = 0) { (today + days).in_time_zone.change(hour: hour, m
 
 puts "Cleaning database..."
 # Children first, so foreign keys never complain.
-[Appointment, PetFile, Pet, Vet, Clinic, User].each(&:destroy_all)
+[Announcement, Appointment, PetFile, Availability, Pet, Vet, Clinic, User].each(&:destroy_all)
 
 # --------------------------------------------------------------------------
 # Clinics (Madrid coordinates: swap them if your demo city is elsewhere)
@@ -172,7 +172,36 @@ puts "Creating appointments..."
   )
 end
 
+# --------------------------------------------------------------------------
+# Weekly availability: what owners see as free slots on the clinic page.
+# Mon-Fri, a morning and an afternoon window per vet (Roca also works Saturday mornings).
+# --------------------------------------------------------------------------
+puts "Creating availabilities..."
+vets.each_value do |vet|
+  (1..5).each do |weekday|
+    Availability.create!(vet: vet, weekday: weekday, start_time: "09:00", end_time: "13:00")
+    Availability.create!(vet: vet, weekday: weekday, start_time: "16:00", end_time: "19:00")
+  end
+end
+Availability.create!(vet: vets[:roca], weekday: 6, start_time: "10:00", end_time: "13:00")
+
+# --------------------------------------------------------------------------
+# Clinic alerts, shown on the owners' homepage
+# --------------------------------------------------------------------------
+puts "Creating alerts..."
+Announcement.create!(
+  clinic: clinics[:central], vet: vets[:hardenberg], severity: :warning, species: "dog",
+  title: "Lice outbreak in dogs",
+  body: "We have seen several cases of lice in dogs this week. Check your dog's coat for itching or flaking " \
+        "and book a visit if you notice anything. Avoid shared grooming tools for now."
+)
+Announcement.create!(
+  clinic: clinics[:central], vet: vets[:okoye], severity: :info, species: nil,
+  title: "Christmas opening hours",
+  body: "We close on 25 December and 1 January. Emergencies are redirected to Night Owl Emergency Vet."
+)
+
 puts "Done: #{User.count} users, #{Vet.count} vets, #{Clinic.count} clinics, #{Pet.count} pets, " \
-     "#{PetFile.count} medical records, #{Appointment.count} appointments."
+     "#{PetFile.count} medical records, #{Appointment.count} appointments, #{Availability.count} availability windows."
 puts "Owners: tabatsi@animals.test (3 pets), sofia@animals.test (3 pets), daniel@animals.test (no pets). " \
      "Vet: august.hardenberg@animals.test. Password for all: #{password}"
