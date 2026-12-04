@@ -17,6 +17,15 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-delete", 0 # owners delete their account from the profile page
   end
 
+  test "Save is wired to the account-form check (current password + both new fields)" do
+    get edit_user_registration_path
+    assert_select "form[data-controller~='account-form'][data-account-form-min-length-value]"
+    assert_select "input[name='user[current_password]'][data-account-form-target='current']"
+    assert_select "input[name='user[password]'][data-account-form-target='password']"
+    assert_select "input[name='user[password_confirmation]'][data-account-form-target='confirmation']"
+    assert_select ".save-button[data-account-form-target='submit']"
+  end
+
   test "changes the email with the current password, then goes back to the profile" do
     put user_registration_path, params: { user: { email: "janet@example.com", current_password: "password" } }
     assert_redirected_to profile_path

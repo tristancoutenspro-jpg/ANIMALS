@@ -99,9 +99,14 @@ body:has(.account) { background: $home-bg; }
     &:hover, &[aria-pressed="true"] { background: $home-bg; color: $ink; }
   }
 
-  // Password inputs inside the folded card: no icon, a thin line between them
-  &--plain { margin: 0 6px; padding-left: 60px; }
-  &--plain + &--plain { border-top: 1px solid $home-bg; border-radius: 0 0 18px 18px; }
+  // Password inputs inside the unfolded card: a cream "well" so the field reads as typeable
+  &--filled {
+    background: $home-bg;
+    padding: 8px 8px 8px 16px;
+
+    .account-field__eye:hover,
+    .account-field__eye[aria-pressed="true"] { background: #fff; }
+  }
 }
 
 // --- Change password: a card that unfolds ---
@@ -122,11 +127,19 @@ body:has(.account) { background: $home-bg; }
     transition: transform 0.25s;
   }
   &[open] &__chevron { transform: rotate(180deg); }
-  &[open] &__hint { visibility: hidden; }
 
-  &[open] > .account-field--plain { animation: account-reveal 0.25s ease-out; }
+  // Swap the hint when open
+  &__hint--open { display: none; }
+  &[open] &__hint--closed { display: none; }
+  &[open] &__hint--open { display: inline; }
 
-  &__rule { margin: 2px 12px 8px 72px; color: $muted; font-size: 0.75rem; }
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px 6px 6px;
+  }
+  &[open] &__fields { animation: account-reveal 0.25s ease-out; }
 }
 
 // --- Current password: hidden until something changed, then slides in ---
@@ -142,13 +155,31 @@ body:has(.account) { background: $home-bg; }
 
 .account__form .save-button { margin-top: 4px; }
 
+// Account page only: changing something is not enough, Save stays quiet (and disabled)
+// until everything needed is filled correctly (.is-ready, set by account_form_controller.js).
+// When it becomes ready, the shared pop from .save-button plays.
+.account__form.is-dirty:not(.is-ready) .save-button {
+  opacity: 0.55;
+  background: $mint;
+  color: $forest;
+  box-shadow: none;
+  animation: none;
+  cursor: not-allowed;
+
+  i { color: $forest; }
+}
+
+// Live password hint: what's missing, a mismatch, or a match
+.account-password__hint[data-state="error"] { color: #C2413B; }
+.account-password__hint[data-state="ok"] { color: $forest; font-weight: 600; }
+
 @keyframes account-reveal {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-password[open] > .account-field--plain,
+  .account-password[open] .account-password__fields,
   .is-dirty .account-confirm { animation: none; }
   .account-password__chevron { transition: none; }
 }
