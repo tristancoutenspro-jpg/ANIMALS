@@ -28,7 +28,7 @@ class Clinic < ApplicationRecord
 
   # Vets clients can book with (staff are not bookable)
   def bookable_vets
-    vets.veterinarian
+    vets.veterinarian.where(id: clinic_memberships.active.select(:vet_id))
   end
 
   # Creates the clinic and makes the veterinarian its admin, all or nothing.

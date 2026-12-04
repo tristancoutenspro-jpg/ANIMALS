@@ -3,7 +3,7 @@
 <div class="vet-shell">
   <header class="vet-hero">
     <div>
-      <h1>Hello, Dr. <%= current_vet.last_name.presence || current_vet.full_name %></h1>
+      <h1>Hello, <%= current_vet.veterinarian? ? "Dr. #{current_vet.last_name}" : current_vet.first_name %></h1>
       <p class="vet-hero__clinic">
         <i class="fa-solid fa-house-medical"></i> <strong><%= @clinic.name %></strong>
         <% if @clinic.opening_hours && @clinic.closing_hours %>
@@ -12,14 +12,23 @@
       </p>
     </div>
     <div class="vet-hero__actions">
-      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
-        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% if current_vet.veterinarian? %>
+        <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+          <i class="fa-solid fa-paper-plane"></i> Propose a visit
+        <% end %>
       <% end %>
       <%= link_to vets_announcements_path, class: "vet-btn vet-btn--ghost" do %>
         <i class="fa-solid fa-bullhorn"></i> Send an alert
       <% end %>
     </div>
   </header>
+
+  <% if @stats[:join_requests].positive? %>
+    <%= link_to vets_members_path, class: "vet-notice" do %>
+      <i class="fa-solid fa-user-plus"></i>
+      <%= pluralize(@stats[:join_requests], "person") %> asked to join <%= @clinic.name %>. Review
+    <% end %>
+  <% end %>
 
   <div class="vet-stats">
     <div class="vet-stat <%= "vet-stat--warn" if @stats[:pending].positive? %>">

@@ -21,8 +21,7 @@ $home-vet: #6E62D6;                                            // everything vet
 $home-radius: 24px;                                            // single card radius
 $home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
 
-// Cream background on the homepage only (other pages keep $app-bg)
-body:has(.home) { background: $home-bg; }
+// The homepage uses the same light grey background as the other pages ($app-bg, set on body above)
 
 .home {
   max-width: 480px;
@@ -283,7 +282,8 @@ body:has(.home) { background: $home-bg; }
 // On iPhone, env(safe-area-inset-bottom) is 34px → 34 - 11 = 23px (like Instagram).
 // Elsewhere it is 0 → we keep at least 16px.
 // unquote: SassC must not compute this max() itself, the browser does it.
-$bottom-nav-offset: unquote("max(16px, calc(env(safe-area-inset-bottom) - 11px))");
+// Uppercase MAX: plain CSS max(), so Sass (and the CSS compressor) does not mistake it for its own max()
+$bottom-nav-offset: unquote("MAX(16px, calc(env(safe-area-inset-bottom) - 11px))");
 
 // Space at the bottom of the page so the bar never hides content
 body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

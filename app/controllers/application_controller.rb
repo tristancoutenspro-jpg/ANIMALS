@@ -8,8 +8,10 @@ class ApplicationController < ActionController::Base
   helper_method :home_path_for_vet
 
   # Pundit: allow-list approach
-  after_action :verify_authorized, except: :index, unless: :skip_pundit?
-  after_action :verify_policy_scoped, only: :index, unless: :skip_pundit?
+  # (checked by action name instead of only:/except:, which Rails raises on for
+  #  controllers that have no index action, e.g. LoginsController)
+  after_action :verify_authorized, unless: -> { action_name == "index" || skip_pundit? }
+  after_action :verify_policy_scoped, if: -> { action_name == "index" && !skip_pundit? }
 
   # Uncomment when you *really understand* Pundit!
   # rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized

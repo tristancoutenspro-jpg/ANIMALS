@@ -2,11 +2,15 @@ class AppointmentsController < ApplicationController
   before_action :set_pet, only: %i[new create]
 
   def index
-    @appointments = Appointment.joins(:pet)
-                               .where(pets: { user_id: current_user.id })
-                               .includes(:pet, vet: :clinic)
-                               .order(starts_at: :asc)
     skip_policy_scope
+    appointments = Appointment.joins(:pet)
+                              .where(pets: { user_id: current_user.id })
+                              .includes(:pet, vet: :clinic)
+                              .order(starts_at: :asc).to_a
+    now = Time.current
+    @to_answer = appointments.select { |a| a.pending? && a.initiated_by_clinic? && a.starts_at > now }
+    @upcoming = appointments.select { |a| a.starts_at > now && !a.rejected? } - @to_answer
+    @past = appointments.reject { |a| a.starts_at > now && !a.rejected? }.reverse.first(20)
   end
 
   # Booking now goes through a clinic's schedule, where free slots are listed.

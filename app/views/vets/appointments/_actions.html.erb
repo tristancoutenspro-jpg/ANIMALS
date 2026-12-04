@@ -11,7 +11,7 @@
     <span class="vet-badge vet-badge--muted">Waiting for the client</span>
   <% end %>
 
-  <% if appointment.confirmed? && appointment.starts_at <= Time.current %>
+  <% if current_vet.veterinarian? && appointment.vet_id == current_vet.id && appointment.confirmed? && appointment.starts_at <= Time.current %>
     <%= link_to new_vets_appointment_follow_up_path(appointment), class: "vet-btn vet-btn--ghost" do %>
       <i class="fa-solid fa-rotate-right"></i> Propose follow-up
     <% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_150000) do
     t.index ["vet_id"], name: "index_availabilities_on_vet_id"
   end
 
+  create_table "clinic_invitations", force: :cascade do |t|
+    t.bigint "clinic_id", null: false
+    t.bigint "invited_by_id", null: false
+    t.string "email", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_id", "email"], name: "index_clinic_invitations_one_open_per_email", unique: true, where: "(status = 0)"
+    t.index ["clinic_id"], name: "index_clinic_invitations_on_clinic_id"
+    t.index ["invited_by_id"], name: "index_clinic_invitations_on_invited_by_id"
+  end
+
+  create_table "clinic_memberships", force: :cascade do |t|
+    t.bigint "vet_id", null: false
+    t.bigint "clinic_id", null: false
+    t.integer "status", default: 0, null: false
+    t.boolean "admin", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_id"], name: "index_clinic_memberships_on_clinic_id"
+    t.index ["vet_id", "clinic_id"], name: "index_clinic_memberships_on_vet_id_and_clinic_id", unique: true
+    t.index ["vet_id"], name: "index_clinic_memberships_on_vet_id"
+    t.index ["vet_id"], name: "index_clinic_memberships_one_active_per_vet", unique: true, where: "(status = 1)"
+  end
+
   create_table "clinics", force: :cascade do |t|
     t.string "name"
     t.string "address"
@@ -151,12 +176,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_150000) do
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
     t.string "last_name"
-    t.bigint "clinic_id", null: false
+    t.bigint "clinic_id"
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 0, null: false
     t.index ["clinic_id"], name: "index_vets_on_clinic_id"
     t.index ["email"], name: "index_vets_on_email", unique: true
     t.index ["reset_password_token"], name: "index_vets_on_reset_password_token", unique: true
@@ -170,6 +196,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_150000) do
   add_foreign_key "appointments", "pets"
   add_foreign_key "appointments", "vets"
   add_foreign_key "availabilities", "vets"
+  add_foreign_key "clinic_invitations", "clinics"
+  add_foreign_key "clinic_invitations", "vets", column: "invited_by_id"
+  add_foreign_key "clinic_memberships", "clinics"
+  add_foreign_key "clinic_memberships", "vets"
   add_foreign_key "pet_files", "appointments"
   add_foreign_key "pet_files", "pets"
   add_foreign_key "pet_files", "vets"

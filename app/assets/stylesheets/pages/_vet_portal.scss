@@ -417,90 +417,99 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
 // ==========================================================================
 .clinic-alerts {
   display: grid;
-  gap: 10px;
-  margin: 0 0 18px;
+  gap: 6px;
+  margin: 0 0 14px;
 }
 
 .clinic-alert {
-  display: flex;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 20px;
+  border-radius: 14px;
   background: $light-blue;
   color: $ink;
+  font-size: 0.85rem;
 
   &--warning { background: #FFF1D6; }
   &--urgent { background: #FCE1E1; }
 
-  &__icon {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.7);
-  }
-
-  h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 800; }
-  p { margin: 0 0 4px; font-size: 0.88rem; }
-  small { color: $muted; font-size: 0.76rem; }
-}
-
-// Appointments page: tabs + list grouped by day
-.vet-shell--medium { max-width: 980px; }
-
-.vet-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-
-  &__tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 16px;
-    border: 1px solid $card-border;
-    border-radius: 999px;
-    background: $white;
-    color: $ink;
-    font-weight: 700;
-    text-decoration: none;
-
-    &:hover { border-color: $ink; color: $ink; }
-    &.is-active { border-color: $ink; background: $ink; color: $white; }
-  }
-
-  &__count {
-    display: inline-grid;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    place-items: center;
-    border-radius: 999px;
-    background: $powder;
-    color: $ink;
-    font-size: 0.75rem;
-
-    &--warn { background: #FDEBC8; color: #8A5A00; }
-  }
-}
-
-.vet-day {
-  & + & { margin-top: 18px; padding-top: 16px; border-top: 1px solid $card-border; }
-
-  &__title {
+  summary {
     display: flex;
-    justify-content: space-between;
-    margin: 0 0 6px !important;
-    color: $ink !important;
-    font-size: 1rem !important;
-    text-transform: none !important;
-    letter-spacing: 0 !important;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    cursor: pointer;
+    list-style: none;
 
-    span { color: $muted; font-size: 0.8rem; font-weight: 600; }
+    &::-webkit-details-marker { display: none; }
   }
 
-  .vet-row:first-of-type { border-top: 0; }
+  &__title { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  &__chevron { font-size: 0.7rem; opacity: 0.6; transition: transform 0.2s; }
+  &[open] &__chevron { transform: rotate(180deg); }
+
+  p { margin: 0; padding: 0 14px 4px 38px; }
+  small { display: block; padding: 0 14px 10px 38px; color: $muted; font-size: 0.75rem; }
+}
+
+// ==========================================================================
+// Sign-in / sign-up (owners and professionals)
+// ==========================================================================
+.auth {
+  display: grid;
+  min-height: 100vh;
+  padding: 32px 16px;
+  place-items: center;
+  background: $app-bg;
+
+  &__card {
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 28px;
+    border-radius: 28px;
+    background: $white;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+
+    &--wide { max-width: 640px; }
+    h1 { margin-bottom: 6px; font-size: 1.7rem; font-weight: 800; }
+  }
+
+  &__brand { margin-bottom: 18px; color: $forest; font-weight: 800; i { margin-right: 4px; } }
+  &__lead { margin-bottom: 22px; color: $muted; }
+  &__back { display: inline-block; margin-bottom: 10px; color: $forest; font-weight: 700; text-decoration: none; }
+
+  &__submit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: $mint-dark;
+    color: $white;
+    font-weight: 800;
+
+    &:hover { background: darken($mint-dark, 6%); }
+  }
+
+  &__choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 20px;
+    border: 2px solid $card-border;
+    border-radius: 22px;
+    color: $ink;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+
+    i { color: $forest; font-size: 1.6rem; }
+    strong { font-size: 1.1rem; }
+    span { color: $muted; font-size: 0.88rem; }
+    &:hover { border-color: $mint-dark; color: $ink; transform: translateY(-2px); }
+  }
+
+  &__foot { margin: 22px 0 0; color: $muted; font-size: 0.9rem; text-align: center; a { color: $forest; font-weight: 700; } }
 }

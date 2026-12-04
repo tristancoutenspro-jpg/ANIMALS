@@ -1,9 +1,5 @@
-<main class="container my-4">
-  <%= link_to vets_appointments_path, class: "d-inline-block mb-3" do %>
-    <i class="fa-solid fa-arrow-left"></i> Appointments
-  <% end %>
-
-  <h1 class="h3">Propose a follow-up</h1>
+<div class="vet-shell vet-shell--narrow">
+  <div class="vet-page-head"><h1>Propose a follow-up</h1></div>
   <p class="text-secondary">
     <%= @parent.pet.name %> · <%= @parent.pet.user.display_name %><br>
     After: <%= @parent.reason %> (<%= l(@parent.starts_at, format: :long) %>)
@@ -37,7 +33,7 @@
         <%= f.label :reason, "Reason", class: "form-label" %>
         <%= f.text_field :reason, class: "form-control" %>
       </div>
-      <%= f.submit "Send follow-up request", class: "btn btn-primary" %>
+      <%= f.submit "Send follow-up request", class: "vet-btn vet-btn--primary" %>
     <% end %>
   <% end %>
-</main>
+</div>
