@@ -9,6 +9,13 @@
   &__heading {
     margin-bottom: 20px;
 
+    // First thing on the page (clinic list): pulled up level with the account menu of the
+    // fixed top bar, like the homepage greeting (cancels the body's bar padding + our 24px)
+    &:first-child { margin-top: calc(-1 * (#{$topbar-height} + 24px)); }
+
+    // The eyebrow line sits beside the account pill: keep it clear of it
+    .clinic-page__eyebrow { padding-right: 92px; }
+
     h1 { margin-bottom: 5px; font-size: 1.8rem; }
     > p:last-child { margin-bottom: 0; color: $muted; }
   }

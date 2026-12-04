@@ -2,15 +2,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 
 <div class="home">
-  <%# HEADER: greeting on the left, account menu on the right (the date is kept for screen readers) %>
-  <% content_for :inline_account_menu, "true" %>
-  <header class="home__header" data-controller="sticky-topbar">
+  <%# HEADER: greeting, level with the account menu of the fixed top bar (the date is kept for screen readers) %>
+  <header class="home__header">
     <h1 class="home__title">
       <span class="visually-hidden"><%= Date.current.strftime("%A, %B %-d") %>.</span>
       <span class="home__greeting"><%= greeting %>,</span>
       <span class="home__name"><%= current_user.first_name.presence || current_user.display_name %></span>
     </h1>
-    <%= render "shared/account_menu" %>
   </header>
 
   <% if @featured_pet %>

@@ -21,22 +21,26 @@ $home-vet: #6E62D6;                                            // everything vet
 $home-radius: 24px;                                            // single card radius
 $home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
 
+// Fixed top bar (see TOP BAR below): distance from the top of the screen, and height
+$topbar-top: unquote("calc(12px + env(safe-area-inset-top))");
+$topbar-height: 44px;
+
 // Cream background on the homepage only (other pages keep $app-bg)
 body:has(.home) { background: $home-bg; }
 
 .home {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px; // room for the bottom-nav is handled by body:has(.bottom-nav)
+  padding: 0 20px 24px; // top: body:has(.app-topbar); bottom: body:has(.bottom-nav)
 
   // --- Header ---
   // Greeting and account menu on one row, centered on the same line
+  // Greeting at the same height as the fixed top bar: pulled up by the bar's height
+  // (the body is padded for it), with room on the right for the account pill
   &__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
+    min-height: $topbar-height;
+    margin: calc(-1 * #{$topbar-height}) 0 18px;
+    padding-right: 92px;
   }
 
   &__title {
@@ -282,16 +286,17 @@ body:has(.home) { background: $home-bg; }
 // 59px tall, 22px side margins, 23px from the bottom of the screen.
 // On iPhone, env(safe-area-inset-bottom) is 34px → 34 - 11 = 23px (like Instagram).
 // Elsewhere it is 0 → we keep at least 16px.
-// unquote: SassC must not compute this max() itself, the browser does it.
-$bottom-nav-offset: unquote("max(16px, calc(env(safe-area-inset-bottom) - 11px))");
+// The max() lives in a CSS custom property: SassC (and the Sass compressor used in
+// test/production) would otherwise try to compute it and fail on env(). The browser does it.
 
 // Space at the bottom of the page so the bar never hides content
 body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 .bottom-nav {
+  --bottom-nav-offset: max(16px, calc(env(safe-area-inset-bottom) - 11px));
   position: fixed;
   left: 50%;
-  bottom: $bottom-nav-offset;
+  bottom: var(--bottom-nav-offset);
   transform: translateX(-50%);
   width: calc(100% - 44px);
   max-width: 420px;
@@ -335,44 +340,61 @@ body:has(.bottom-nav) { padding-bottom: calc(96px + env(safe-area-inset-bottom))
 }
 
 // ==========================================================================
-// ACCOUNT MENU + BACK BUTTON (top of every page)
+// TOP BAR (every page of a signed-in owner, rendered once by the layout)
+// The twin of the bottom nav: FIXED to the screen, so the account menu (right) and the
+// optional back button (left) sit at exactly the same spot on every page.
+// Pages fill it through shared/_page_topbar (back button, centered title).
 // Same glass material as the bottom nav, so all the floating controls read as one family.
 // Account menu, closed: a small pill (avatar + chevron). Open: the pill grows into a
 // panel anchored on the same corner, with the user's info, profile and log out.
-// Pages place it on their title row; the layout's .app-topbar is the fallback.
 // ==========================================================================
 $glass-bg: rgba($ink, 0.68);
 $glass-border: 1px solid rgba(255, 255, 255, 0.16);
 
-// Fallback row, for pages that don't place the account menu themselves
-.app-topbar {
-  max-width: 480px; // same column as the homepage and the calendar
-  margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 20px 0;
-  display: flex;
-  justify-content: flex-end;
-}
+// Room at the top of the page so content starts below the bar
+body:has(.app-topbar) { padding-top: calc(#{$topbar-height} + 12px + env(safe-area-inset-top)); }
 
-// Inner pages (pet profile, pet forms, calendar): back button left, account menu right,
-// optional title in the middle. Equal side columns keep the title truly centered
-// even though the account pill is wider than the back button.
-.page-topbar {
+.app-topbar {
+  position: fixed;
+  top: $topbar-top;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px); // same side margins as the homepage content
+  max-width: 440px;         // = the 480px app column minus its 20px paddings
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto 1fr; // equal sides keep the title truly centered
+  // The row is ALWAYS exactly one button tall, so the back button and the account pill
+  // sit at the same spot on every page. A taller title (title + subtitle, on the calendar)
+  // stays centered on that row and overflows a little above and below, instead of
+  // making the row taller and pushing the buttons down.
+  grid-template-rows: $topbar-height;
+  height: $topbar-height;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  z-index: 1040;            // above page content and the bottom nav
+  pointer-events: none;     // the empty parts of the bar let taps through...
 
-  .glass-back { justify-self: start; }
+  > * { pointer-events: auto; } // ...only its buttons and title catch them
+
+  .glass-back { justify-self: start; grid-column: 1; }
   .account-menu { justify-self: end; grid-column: 3; }
 
   &__title {
     grid-column: 2;
-    text-align: center;
     min-width: 0;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.2s;
 
     h1 { font-size: 1.6rem; margin: 0; line-height: 1.1; }
     p { color: $muted; font-size: 0.8rem; margin: 2px 0 0; }
+  }
+
+  // Once the page is scrolled (.is-stuck, set by the sticky-topbar Stimulus controller),
+  // the title fades out so only the floating glass buttons stay over the content
+  &.is-stuck .app-topbar__title {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
   }
 }
 
@@ -381,8 +403,8 @@ $glass-border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: $topbar-height;
+  height: $topbar-height;
   flex-shrink: 0;
   border-radius: 50%;
   background: $glass-bg;
@@ -399,38 +421,9 @@ $glass-border: 1px solid rgba(255, 255, 255, 0.16);
   &:focus-visible { outline: 2px solid $mint; outline-offset: 2px; }
 }
 
-// Sticky top bars (homepage header + inner pages): they follow the scroll.
-// Once stuck (.is-stuck, set by the sticky-topbar Stimulus controller), the title
-// fades out so only the floating glass buttons stay over the content.
-// The bar itself lets clicks through; only its buttons catch them.
-.home__header,
-.page-topbar {
-  position: sticky;
-  top: calc(10px + env(safe-area-inset-top));
-  z-index: 1040; // above page content and the bottom nav
-  pointer-events: none;
-
-  > * { pointer-events: auto; }
-}
-
-.home__title,
-.page-topbar__title {
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.is-stuck {
-  .home__title,
-  .page-topbar__title {
-    opacity: 0;
-    transform: translateY(-6px);
-    pointer-events: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .glass-back:hover { transform: none; }
-  .home__title,
-  .page-topbar__title { transition: none; }
+  .app-topbar__title { transition: none; }
 }
 
 .account-menu {

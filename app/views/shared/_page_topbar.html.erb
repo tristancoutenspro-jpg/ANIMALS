@@ -1,22 +1,9 @@
-<%# Top row of an inner page: a glass back button to the homepage on the left, the account menu
-    on the right, and an optional centered title (+ subtitle).
+<%# Fills the fixed top bar (shared/_app_topbar, rendered by the layout) for an inner page:
+    a back button on the left and an optional centered title (+ subtitle). Renders nothing here.
     Usage: render "shared/page_topbar"                                         (pet profile, pet forms)
            render "shared/page_topbar", title: "Calendar", subtitle: "..."   (calendar)
-    turbo_frame: "_top" so the back link leaves the page even inside a Turbo Frame (calendar). %>
-<% title = local_assigns[:title] %>
-<% subtitle = local_assigns[:subtitle] %>
-<% content_for :inline_account_menu, "true" %>
-<div class="page-topbar" data-controller="sticky-topbar">
-  <%= link_to root_path, class: "glass-back", aria: { label: "Back to my pets" }, data: { turbo_frame: "_top" } do %>
-    <i class="fa-solid fa-arrow-left"></i>
-  <% end %>
-
-  <% if title %>
-    <div class="page-topbar__title">
-      <h1><%= title %></h1>
-      <% if subtitle %><p><%= subtitle %></p><% end %>
-    </div>
-  <% end %>
-
-  <%= render "shared/account_menu" %>
-</div>
+           render "shared/page_topbar", back_path: clinics_path, back_label: "All clinics" %>
+<% content_for :topbar_back_path, local_assigns.fetch(:back_path, root_path) %>
+<% content_for :topbar_back_label, local_assigns.fetch(:back_label, "Back to my pets") %>
+<% content_for :topbar_title, local_assigns[:title] if local_assigns[:title] %>
+<% content_for :topbar_subtitle, local_assigns[:subtitle] if local_assigns[:subtitle] %>
