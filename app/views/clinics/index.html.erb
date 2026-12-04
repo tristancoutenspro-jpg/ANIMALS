@@ -1,29 +1,49 @@
-<main class="container my-4">
-  <%# Title on the left, account menu on the right (same row, like the homepage) %>
-  <% content_for :inline_account_menu, "true" %>
-  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="mb-0">Veterinary clinics</h1>
-    <%= render "shared/account_menu" %>
-  </div>
+<main class="clinic-page">
+  <header class="clinic-page__heading">
+    <p class="clinic-page__eyebrow"><i class="fa-solid fa-paw"></i> Care nearby</p>
+    <h1>Veterinary clinics</h1>
+    <p>Find a clinic and see its team and visiting information.</p>
+  </header>
 
-  <div class="row justify-content-center">
-    <div class="col-sm-8 my-3">
-      <%= form_with url: clinics_path, method: :get, class: "d-flex" do %>
-        <%= label_tag :query, "Search clinics", class: "visually-hidden" %>
-        <%= text_field_tag :query,
-              params[:query],
-              class: "form-control",
-              placeholder: "Type a keyword"
-          %>
-        <%= submit_tag "Search", name: "", class: "btn btn-primary" %>
+  <%= form_with url: clinics_path, method: :get, class: "d-flex gap-2 mb-4" do %>
+    <%= label_tag :query, "Search clinics", class: "visually-hidden" %>
+    <%= text_field_tag :query, params[:query],
+        class: "form-control",
+        placeholder: "Search name, address, or specialty" %>
+    <%= submit_tag "Search", name: nil, class: "btn btn-primary" %>
+  <% end %>
+
+  <% if @clinics.any? %>
+    <div class="clinic-list">
+      <% @clinics.each do |clinic| %>
+        <%= link_to clinic_path(clinic), class: "clinic-card" do %>
+          <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
+          <span class="clinic-card__body">
+            <strong><%= clinic.name %></strong>
+            <% if clinic.specialty.present? %>
+              <span><%= clinic.specialty %></span>
+            <% end %>
+            <% if clinic.address.present? %>
+              <span class="clinic-card__muted">
+                <i class="fa-solid fa-location-dot"></i> <%= clinic.address %>
+              </span>
+            <% end %>
+            <% if clinic.rating.present? %>
+              <span class="clinic-card__rating">
+                <i class="fa-solid fa-star"></i> <%= clinic.rating %>/5
+                <%= " · #{pluralize(clinic.reviews_count, 'review')}" if clinic.reviews_count.present? %>
+              </span>
+            <% end %>
+          </span>
+          <i class="fa-solid fa-chevron-right clinic-card__arrow" aria-hidden="true"></i>
+        <% end %>
       <% end %>
     </div>
-  </div>
-
-  <% @clinics.each do |clinic| %>
-    <article class="card p-3 my-3">
-      <h2 class="h5"><%= link_to clinic.name, clinic_path(clinic) %></h2>
-      <p class="mb-0"><%= clinic.address %></p>
-    </article>
+  <% else %>
+    <section class="clinic-page__empty">
+      <i class="fa-solid fa-house-medical"></i>
+      <h2><%= params[:query].present? ? "No clinics found" : "No clinics listed yet" %></h2>
+      <p><%= params[:query].present? ? "Try another search." : "Clinics will appear here when they’re added." %></p>
+    </section>
   <% end %>
 </main>

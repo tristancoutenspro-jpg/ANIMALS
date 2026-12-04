@@ -6,6 +6,7 @@ class PetFileDocumentsController < ApplicationController
   before_action :authorize_access!
 
   def show
+    skip_authorization # Access was checked by authorize_access! before this action.
     blob = @document.blob
     send_data blob.download,
               filename: blob.filename.to_s,

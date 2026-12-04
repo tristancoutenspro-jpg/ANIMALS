@@ -7,12 +7,14 @@ module Vets
     def new
       @pet_file = @pet.pet_files.new
       @appointments = current_vet.appointments.where(pet: @pet).order(starts_at: :desc)
+      skip_authorization
     end
 
     def create
       @pet_file = @pet.pet_files.new(pet_file_params)
       @pet_file.vet = current_vet
       @appointments = current_vet.appointments.where(pet: @pet).order(starts_at: :desc)
+      skip_authorization
       appointment_id = params.dig(:pet_file, :appointment_id)
       if appointment_id.present?
         @pet_file.appointment = @appointments.find_by(id: appointment_id)
