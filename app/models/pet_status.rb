@@ -12,11 +12,14 @@ class PetStatus
   KINDS = %i[treatment vet birthday ok].freeze # most to least important
   SOON = 7 # days
 
-  attr_reader :kind, :label
+  # date: day of the event (today for a treatment, the visit's day, the birthday), nil when all good.
+  # The homepage badge links to that day in the calendar.
+  attr_reader :kind, :label, :date
 
-  def initialize(kind, label)
+  def initialize(kind, label, date = nil)
     @kind = kind
     @label = label
+    @date = date
   end
 
   def priority
@@ -44,11 +47,11 @@ class PetStatus
 
   def self.build(pet, treatments, next_visit, today)
     if treatments.any?
-      new(:treatment, treatment_label(treatments, today))
+      new(:treatment, treatment_label(treatments, today), today)
     elsif next_visit
-      new(:vet, vet_label(next_visit.starts_at, today))
-    elsif days_until_birthday(pet, today)&.<=(SOON)
-      new(:birthday, birthday_label(pet, today))
+      new(:vet, vet_label(next_visit.starts_at, today), next_visit.starts_at.to_date)
+    elsif (days = days_until_birthday(pet, today))&.<=(SOON)
+      new(:birthday, birthday_label(pet, today), today + days)
     else
       new(:ok, "All good")
     end

@@ -1,42 +1,90 @@
-<main class="clinic-page">
+<main class="clinic-page clinic-page--cream">
+  <%# Header + search, pulled up under the fixed top bar %>
+  <div class="clinic-band">
+  <%# Header in the homepage style: small muted line + big title %>
   <header class="clinic-page__heading">
-    <p class="clinic-page__eyebrow"><i class="fa-solid fa-paw"></i> Care nearby</p>
-    <h1>Veterinary clinics</h1>
-    <p>Find a clinic and see its team and visiting information.</p>
+    <h1 class="clinic-page__title">
+      <span class="clinic-page__kicker">Care nearby</span>
+      <span class="clinic-page__name">Clinics</span>
+    </h1>
   </header>
 
-  <%= form_with url: clinics_path, method: :get, class: "d-flex gap-2 mb-4" do %>
+  <%# Pill search field, submitted with Enter (no visible button) %>
+  <%= form_with url: clinics_path, method: :get, class: "clinic-search", role: "search" do %>
+    <i class="fa-solid fa-magnifying-glass clinic-search__icon" aria-hidden="true"></i>
     <%= label_tag :query, "Search clinics", class: "visually-hidden" %>
-    <%= text_field_tag :query, params[:query],
-        class: "form-control",
-        placeholder: "Search name, address, or specialty" %>
-    <%= submit_tag "Search", name: nil, class: "btn btn-primary" %>
+    <%= search_field_tag :query, params[:query],
+        class: "clinic-search__input",
+        placeholder: "Name, address or specialty",
+        enterkeyhint: "search" %>
+    <% if params[:query].present? %>
+      <%= link_to clinics_path, class: "clinic-search__clear", aria: { label: "Clear search" } do %>
+        <i class="fa-solid fa-xmark"></i>
+      <% end %>
+    <% end %>
   <% end %>
+  </div>
 
   <% if @clinics.any? %>
+    <div class="clinic-intro">
+      <h2 class="clinic-intro__title">Choose a clinic</h2>
+      <p class="clinic-intro__text">Vets near you, with their free times. Tap a time to book.</p>
+    </div>
+
     <div class="clinic-list">
       <% @clinics.each do |clinic| %>
-        <%= link_to clinic_path(clinic), class: "clinic-card" do %>
-          <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
-          <span class="clinic-card__body">
-            <strong><%= clinic.name %></strong>
-            <% if clinic.specialty.present? %>
-              <span><%= clinic.specialty %></span>
+        <article class="clinic-card">
+          <%# Cover: the clinic's photo, or a soft banner with the clinic icon when it has none %>
+          <%= link_to clinic_path(clinic), class: "clinic-card__cover", tabindex: -1, aria: { hidden: true } do %>
+            <% if clinic.photo.attached? %>
+              <%= image_tag photo_path_for(clinic), alt: "", loading: "lazy", class: "clinic-card__photo" %>
+            <% else %>
+              <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
             <% end %>
+          <% end %>
+
+          <div class="clinic-card__body">
+            <h3 class="clinic-card__name"><%= link_to clinic.name, clinic_path(clinic) %></h3>
             <% if clinic.address.present? %>
-              <span class="clinic-card__muted">
-                <i class="fa-solid fa-location-dot"></i> <%= clinic.address %>
-              </span>
+              <p class="clinic-card__line"><i class="fa-solid fa-location-dot"></i> <%= clinic.address %></p>
             <% end %>
-            <% if clinic.rating.present? %>
-              <span class="clinic-card__rating">
-                <i class="fa-solid fa-star"></i> <%= clinic.rating %>/5
-                <%= " · #{pluralize(clinic.reviews_count, 'review')}" if clinic.reviews_count.present? %>
-              </span>
+            <% open_now = clinic.open_now? %>
+            <% if clinic.rating.present? || !open_now.nil? %>
+              <p class="clinic-card__line">
+                <% if clinic.rating.present? %>
+                  <span class="clinic-card__rating"><i class="fa-solid fa-star"></i> <%= clinic.rating %>/5</span>
+                  <%= "(#{pluralize(clinic.reviews_count, 'review')})" if clinic.reviews_count.present? %>
+                <% end %>
+                <% unless open_now.nil? %>
+                  <%= "·" if clinic.rating.present? %>
+                  <span class="<%= open_now ? 'clinic-card__open' : 'clinic-card__closed' %>"><%= open_now ? "Open now" : "Closed" %></span>
+                <% end %>
+              </p>
             <% end %>
-          </span>
-          <i class="fa-solid fa-chevron-right clinic-card__arrow" aria-hidden="true"></i>
-        <% end %>
+
+            <%# Availability: morning / afternoon for the next 3 days, tap a free one to book %>
+            <% availability = @availability_by_clinic[clinic] %>
+            <div class="clinic-slots" role="table" aria-label="Free times at <%= clinic.name %>">
+              <% { morning: "Morning", afternoon: "Afternoon" }.each do |half, label| %>
+                <div class="clinic-slots__row" role="row">
+                  <span class="clinic-slots__label" role="rowheader"><%= label %></span>
+                  <% availability.each do |date, halves| %>
+                    <% day_label = date == Date.current ? "Today" : date.strftime("%a %d") %>
+                    <% if (vet = halves[half]) %>
+                      <%= link_to day_label, clinic_path(clinic, vet_id: vet.id, date: date.iso8601, anchor: "booking"),
+                                  class: "clinic-slots__day", role: "cell",
+                                  aria: { label: "#{label} #{date.strftime('%A %-d %B')}: free, book" } %>
+                    <% else %>
+                      <span class="clinic-slots__day is-full" role="cell" aria-label="<%= "#{label} #{date.strftime('%A %-d %B')}: full" %>"><%= day_label %></span>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+
+            <%= link_to "More info", clinic_path(clinic), class: "clinic-card__more" %>
+          </div>
+        </article>
       <% end %>
     </div>
   <% else %>

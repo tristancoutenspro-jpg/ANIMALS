@@ -1,0 +1,26 @@
+<% content_for :title, "My profile · Animals Clinic" %>
+<div class="vet-shell vet-shell--narrow">
+  <div class="vet-page-head"><h1>My profile</h1></div>
+  <section class="vp-card">
+    <% if @vet.errors.any? %>
+      <div class="alert alert-danger">
+        <% @vet.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
+      </div>
+    <% end %>
+
+    <%= simple_form_for @vet, url: vets_profile_path, method: :patch do |f| %>
+      <%# Portrait shown to pet owners when they choose who to book with %>
+      <%= render "vets/shared/photo_field", f: f, record: @vet, shape: "round",
+                 preview_path: photo_path_for(current_vet),
+                 label: "Profile photo",
+                 hint: "Pet owners see it when they book with you. A friendly face works best. JPG or PNG, max 5 MB." %>
+      <div class="row g-2">
+        <div class="col"><%= f.input :first_name, required: true %></div>
+        <div class="col"><%= f.input :last_name, required: true %></div>
+      </div>
+      <%= f.input :specialty, required: false, placeholder: "e.g. Surgery, Cats, Dermatology",
+                  hint: "Shown to pet owners under your name." %>
+      <%= f.button :submit, "Save", class: "vet-btn vet-btn--primary" %>
+    <% end %>
+  </section>
+</div>

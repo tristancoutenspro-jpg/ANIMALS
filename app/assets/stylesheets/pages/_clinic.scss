@@ -7,17 +7,35 @@
   h1, h2, h3, p { margin-top: 0; }
 
   &__heading {
-    margin-bottom: 20px;
+    min-height: $topbar-height;
+    margin-bottom: 18px;
 
-    // First thing on the page (clinic list): pulled up level with the account menu of the
-    // fixed top bar, like the homepage greeting (cancels the body's bar padding + our 24px)
-    &:first-child { margin-top: calc(-1 * (#{$topbar-height} + 24px)); }
+    // Room on the right for the account pill of the fixed top bar
+    padding-right: 92px;
+  }
 
-    // The eyebrow line sits beside the account pill: keep it clear of it
-    .clinic-page__eyebrow { padding-right: 92px; }
+  // Homepage-style title: small muted line + big display name
+  &__title {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.05;
+  }
 
-    h1 { margin-bottom: 5px; font-size: 1.8rem; }
-    > p:last-child { margin-bottom: 0; color: $muted; }
+  &__kicker {
+    margin-bottom: 2px;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: $muted;
+  }
+
+  &__name {
+    font-family: $home-display-font;
+    font-weight: 800;
+    font-size: 2.3rem;
+    letter-spacing: -1px;
+    color: $ink;
   }
 
   &__eyebrow {
@@ -54,354 +72,609 @@
   }
 }
 
-.clinic-list { display: grid; gap: 12px; }
+// Clinic pages palette (list + clinic page), inspired by the booking request page and an
+// editorial vet-clinic site: warm cream page, ink for selections, forest green for actions.
+$clinic-bg: $app-bg;                            // same light grey as the other tabs (My pets, Calendar)
+$clinic-accent: $mint-dark;                     // icon square, action buttons, links
+$clinic-accent-soft: mix($mint, #fff, 40%);     // unselected avatars, vet portraits
+$clinic-chip: $app-bg;                         // neutral chips (badges, unavailable days) on white
+$clinic-rule: rgba($ink, 0.14);
+$clinic-card-bg: $white;                        // clinic list cards (cream was tried and rejected)
 
-.clinic-card {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 13px;
-  padding: 16px;
-  border: 1px solid $card-border;
-  border-radius: 22px;
-  background: $white;
-  color: $ink;
-  text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+// Page background on the clinic pages (kept in line with the rest of the app)
+body:has(.clinic-page--cream) { background: $clinic-bg; }
 
-  &:hover {
-    color: $ink;
-    box-shadow: 0 8px 22px rgba($ink, 0.08);
-    transform: translateY(-2px);
-  }
+// --- Top of the clinic list: header + search ---
+// Pulled up level with the account menu of the fixed top bar, like the homepage greeting
+// (cancels the body's bar padding + the page's 24px)
+.clinic-band {
+  margin: calc(-1 * (#{$topbar-height} + 24px)) 0 24px;
 
-  &__icon, &__arrow { color: $forest; }
-
-  &__icon {
-    display: grid;
-    width: 48px;
-    height: 48px;
-    place-items: center;
-    border-radius: 16px;
-    background: $mint;
-    font-size: 1.2rem;
-  }
-
-  &__body { display: grid; gap: 3px; min-width: 0; }
-  &__body strong { font-size: 1rem; }
-  &__body > span { color: $muted; font-size: 0.88rem; }
-  &__body .clinic-card__muted { overflow-wrap: anywhere; }
-  &__rating { color: $ink !important; font-weight: 700; }
-  &__rating i { color: #D99A22; }
-  &__arrow { font-size: 0.8rem; }
+  .clinic-page__heading { margin-bottom: 16px; }
 }
 
-.clinic-hero {
-  margin-bottom: 16px;
-  padding: 24px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle, rgba(#fff, 0.55) 5px, transparent 6px) 0 0 / 30px 30px,
-    $cream;
+// --- Search: white pill, magnifier inside, submitted with Enter ---
+.clinic-search {
+  position: relative;
 
-  h1 { margin-bottom: 5px; font-size: 1.9rem; }
+  &__icon {
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    height: 50px;
+    padding: 0 46px;
+    border: 0;
+    border-radius: 999px;
+    background: $white;
+    color: $ink;
+    font-size: 1rem; // 16px: keeps iOS from zooming in on focus
+    box-shadow: 0 4px 14px rgba($ink, 0.05);
+    appearance: none;
+
+    &::placeholder { color: $muted; }
+    &::-webkit-search-cancel-button { display: none; } // we show our own clear button
+    &:focus { outline: none; box-shadow: 0 0 0 3px rgba($clinic-accent, 0.3); }
+  }
+
+  &__clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: $clinic-chip;
+    color: $ink;
+    transform: translateY(-50%);
+    text-decoration: none;
+
+    &:hover { color: $ink; }
+  }
+}
+
+.clinic-list { display: grid; gap: 16px; }
+
+// --- Clinic card (list), inspired by booking marketplaces: cover, name, address,
+// rating, then a morning/afternoon availability grid you can tap to book ---
+.clinic-intro {
+  margin-bottom: 16px;
+
+  &__title {
+    margin: 0 0 4px;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.35rem;
+  }
+
+  &__text { margin: 0; color: $muted; font-size: 0.9rem; }
+}
+
+.clinic-card {
+  overflow: hidden;
+  border-radius: $home-radius;
+  background: $clinic-card-bg;
+  color: $ink;
+  box-shadow: 0 1px 2px rgba($ink, 0.04), 0 10px 28px rgba($ink, 0.06);
+
+  // Cover: soft mint banner with the clinic icon (until clinics have photos)
+  &__cover {
+    display: grid;
+    aspect-ratio: 16 / 9; // photo-friendly banner (was a fixed 120px)
+    place-items: center;
+    overflow: hidden;
+    background: $clinic-accent-soft;
+  }
+
+  // Clinic photo fills the whole banner
+  &__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   &__icon {
     display: grid;
     width: 58px;
     height: 58px;
-    margin-bottom: 14px;
     place-items: center;
-    border-radius: 20px;
-    background: $white;
-    color: $forest;
-    font-size: 1.5rem;
-    box-shadow: 0 6px 16px rgba($ink, 0.08);
+    border-radius: 18px;
+    background: $clinic-accent;
+    color: #fff;
+    font-size: 1.4rem;
   }
 
-  &__specialty { margin-bottom: 12px; color: $muted; }
+  &__body { padding: 16px 18px 18px; }
 
-  &__rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: $white;
+  &__name {
+    margin: 0 0 6px;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.2;
+
+    a { color: $ink; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  }
+
+  &__line {
+    margin: 0 0 3px;
+    color: $muted;
+    font-size: 0.88rem;
+
+    > i { width: 16px; margin-right: 4px; text-align: center; }
+  }
+
+  &__rating { color: $ink; font-weight: 600; i { color: #D99A22; font-size: 0.8rem; } }
+  &__open { color: #2A9D5F; font-weight: 600; }
+  &__closed { color: $muted; }
+
+  &__more {
+    display: inline-block;
+    margin-top: 14px;
     color: $ink;
     font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba($ink, 0.3);
+    text-underline-offset: 4px;
 
-    i { color: #D99A22; }
-    span { color: $muted; }
+    &:hover { color: $clinic-accent; }
   }
 }
 
-.clinic-info, .clinic-team {
-  margin-top: 16px;
-  padding: 20px;
-  border: 1px solid $card-border;
-  border-radius: 24px;
-  background: $white;
-
-  > h2, &__heading h2 { margin-bottom: 14px; font-size: 1.15rem; }
-}
-
-.clinic-info {
-  &__row {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    padding: 14px 0;
-    border-top: 1px solid $card-border;
-
-    &:first-of-type { border-top: 0; }
-    h3 { margin-bottom: 4px; font-size: 0.95rem; }
-    p { margin-bottom: 4px; color: $muted; }
-  }
-
-  &__icon {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
-    place-items: center;
-    border-radius: 13px;
-    background: $light-blue;
-    color: $forest;
-  }
-
-  &__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-
-  &__link {
-    display: inline-flex;
-    align-items: center;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: $mint;
-    color: $forest;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none;
-
-    &:hover { background: darken($mint, 5%); color: $forest; }
-  }
-}
-
-.clinic-team {
-  &__heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-
-    .clinic-page__eyebrow { margin-bottom: 3px; }
-    h2 { margin-bottom: 0; }
-  }
-
-  &__count {
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: $lavender;
-    color: $ink;
-    font-size: 0.8rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  &__list { display: grid; gap: 10px; }
-  &__empty { margin: 0; color: $muted; }
-}
-
-.vet-card {
+// Badges row (open/closed + rating), used on the clinic page hero
+.clinic-card__badges {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 18px;
-  background: #F7F5FC;
+  flex-wrap: wrap;
+  gap: 8px;
 
-  &__avatar {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    place-items: center;
-    border-radius: 50%;
-    background: $lavender;
-    color: #5B49A8;
-    font-size: 1.05rem;
-  }
-
-  h3 { margin-bottom: 2px; font-size: 0.95rem; }
-  p { margin-bottom: 0; color: $muted; font-size: 0.82rem; }
+  .pet-status { background: $clinic-chip; }
+  .clinic-card__rating i { color: #D99A22; }
 }
 
+.clinic-card__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $muted;
+}
+
+.clinic-card__status.is-open .clinic-card__dot {
+  background: #2FB36D;
+  box-shadow: 0 0 0 3px rgba(#2FB36D, 0.2);
+}
+.clinic-card__status.is-closed { color: $muted; }
+
+// Availability grid: label column + 3 days; free = green outline (tap to book), full = grey
+.clinic-slots {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 84px repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__label {
+    color: $ink;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__day {
+    padding: 7px 0;
+    border: 1.5px solid $clinic-accent;
+    border-radius: 10px;
+    color: $clinic-accent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover { background: $clinic-accent; color: #fff; }
+
+    &.is-full {
+      border-color: transparent;
+      background: $clinic-chip;
+      color: rgba($ink, 0.3);
+    }
+  }
+}
+
+
 // ==========================================================================
-// Booking (clinic page): vet -> day -> time, then the request form
+// Clinic page (clinics/show): cream page, centered editorial layout,
+// sections separated by thin rules; the booking is the only white card.
+// Ink = selected vet/day, forest green = actions (Book), like the booking request page.
 // ==========================================================================
+
+.clinic-show {
+  // Small uppercase label above each title
+  &__eyebrow {
+    margin: 0 0 8px;
+    color: $ink;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  // Centered section title
+  &__title {
+    margin: 0 0 22px;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.9rem;
+    letter-spacing: -0.6px;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  // --- Hero: centered, no card ---
+  &__hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 32px;
+    text-align: center;
+
+    > .clinic-card__icon { align-self: center; margin-bottom: 18px; }
+
+    // Clinic photo on top of the hero (wide, rounded like the cards)
+    > .clinic-show__photo {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin-bottom: 22px;
+      border-radius: $home-radius;
+      object-fit: cover;
+    }
+    .clinic-card__badges { justify-content: center; }
+    .clinic-card__badges .pet-status { background: $white; }
+  }
+
+  &__name {
+    margin: 0 0 18px;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 2.6rem;
+    letter-spacing: -1.2px;
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+  }
+
+  // Sections: separated by a thin full-width rule
+  &__section {
+    padding: 36px 0 8px;
+    border-top: 1px solid $clinic-rule;
+  }
+}
+
+// --- Booking ---
 .booking {
-  margin-top: 28px;
-  padding: 22px 20px;
-  border: 1px solid $card-border;
-  border-radius: 24px;
-  background: $white;
   scroll-margin-top: 80px;
 
-  &__title { margin-bottom: 4px; font-size: 1.3rem; font-weight: 800; }
-
-  &__step {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 22px 0 12px;
-    font-size: 0.95rem;
-    font-weight: 800;
-
-    span {
-      display: grid;
-      width: 24px;
-      height: 24px;
-      place-items: center;
-      border-radius: 50%;
-      background: $ink;
-      color: $white;
-      font-size: 0.75rem;
-    }
-
-    em { margin-left: auto; color: $muted; font-size: 0.82rem; font-style: normal; font-weight: 600; }
+  &__card {
+    padding: 22px 20px;
+    border-radius: $home-radius;
+    background: $white;
   }
+
+  &__selected {
+    margin: 12px 0 22px;
+    font-size: 0.9rem;
+    text-align: center;
+
+    strong { font-weight: 700; }
+    span { color: $muted; }
+  }
+
+  &__day-label { margin: 22px 0 12px; font-weight: 700; font-size: 0.95rem; }
 
   &__empty {
     margin-top: 14px;
     padding: 18px;
     border-radius: 16px;
-    background: $app-bg;
+    background: $clinic-chip;
     color: $muted;
     font-size: 0.9rem;
     text-align: center;
   }
 
-  &__note { margin: 16px 0 0; color: $muted; font-size: 0.8rem; i { margin-right: 4px; } }
+  &__note { margin: 18px 0 0; color: $muted; font-size: 0.8rem; text-align: center; i { margin-right: 4px; } }
 }
 
-.booking-vets { display: grid; gap: 8px; }
+// 1. Vets: centered row of round avatars, the selected one is solid ink with a ring
+.booking-vets {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: -6px -6px 6px; // room for the ring (an overflowing row would clip it)
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 
 .booking-vet {
   display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1.5px solid $card-border;
-  border-radius: 16px;
-  color: $ink;
+  gap: 6px;
+  color: $muted;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s, background 0.15s;
 
-  &:hover { border-color: $ink; color: $ink; }
-  &.is-active { border-color: $mint-dark; background: #F3FBF7; }
+  &:hover { color: $ink; }
 
   &__avatar {
     display: grid;
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
     place-items: center;
     border-radius: 50%;
-    background: $lavender;
-    color: #4B3A96;
-    font-size: 0.85rem;
+    background: $clinic-accent-soft;
+    color: $clinic-accent;
+    font-size: 0.95rem;
     font-weight: 800;
+    overflow: hidden;
+    transition: box-shadow 0.15s, background 0.15s, color 0.15s;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
   }
 
-  &__text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
+  &__name { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    strong { font-size: 0.95rem; }
-    small { color: $muted; font-size: 0.78rem; }
+  &.is-active {
+    color: $ink;
+
+    .booking-vet__avatar {
+      background: $ink;
+      color: #fff;
+      box-shadow: 0 0 0 3px $white, 0 0 0 4px $ink;
+    }
   }
-
-  &__check { color: $mint-dark; font-size: 1.1rem; }
 }
 
-.booking-days {
+// 2a. Week pill: "Dec 7 – Dec 13" between two round arrows
+.booking-week {
   display: flex;
-  gap: 8px;
-  margin: 0 -20px;
-  padding: 2px 20px 8px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 5px;
+  border: 1px solid $clinic-rule;
+  border-radius: 999px;
+
+  &__range { font-size: 0.95rem; font-weight: 700; }
+
+  &__arrow {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: $ink;
+    color: #fff;
+    font-size: 0.8rem;
+    text-decoration: none;
+
+    &:hover { background: lighten($ink, 12%); color: #fff; }
+
+    &.is-disabled { background: $clinic-chip; color: rgba($ink, 0.3); }
+  }
+}
+
+// 2b. Days of the week: thin outlined tiles, the selected day is solid ink
+.booking-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 22px; // spacing lives here: .clinic-page p resets the label's margin-top
 }
 
 .booking-day {
   display: flex;
-  flex: 0 0 58px;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  padding: 9px 4px;
-  border: 1.5px solid $card-border;
-  border-radius: 14px;
+  gap: 2px;
+  padding: 9px 0;
+  border: 1px solid $clinic-rule;
+  border-radius: 12px;
   color: $ink;
   text-decoration: none;
-  scroll-snap-align: start;
+  transition: border-color 0.15s, background 0.15s;
 
-  small { color: $muted; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
-  strong { font-size: 1.15rem; line-height: 1.2; }
+  small { font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  strong { font-size: 1.05rem; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
 
   &:hover { border-color: $ink; color: $ink; }
 
   &.is-active {
     border-color: $ink;
     background: $ink;
-    color: $white;
-    small { color: rgba(255, 255, 255, 0.7); }
+    color: #fff;
   }
 
   &.is-disabled {
-    border-style: dashed;
-    color: #C4C4C4;
-    small { color: #C4C4C4; }
+    border-color: transparent;
+    background: $clinic-chip;
+    color: rgba($ink, 0.3);
   }
 }
 
+// 3. Times: outlined pills grouped by part of the day, ink on hover
 .booking-times {
   display: grid;
   gap: 14px;
 
-  &__group p { margin: 0 0 8px; color: $muted; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  &__group p { margin: 0 0 8px; color: $muted; font-size: 0.78rem; font-weight: 600; }
 
   &__slots {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
 }
 
 .booking-time {
-  padding: 10px 0;
-  border: 1.5px solid $card-border;
-  border-radius: 12px;
+  padding: 8px 0;
+  border: 1px solid $clinic-rule;
+  border-radius: 999px;
   color: $ink;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.86rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   text-decoration: none;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 
-  &:hover, &:focus-visible { border-color: $mint-dark; background: $mint-dark; color: $white; }
+  &:hover, &:focus-visible { border-color: $ink; background: $ink; color: #fff; }
+}
+
+// --- Visit: rows straight on the cream page, centered ---
+.clinic-visit {
+  &__row {
+    padding: 18px 0;
+    border-top: 1px solid $clinic-rule;
+    text-align: center;
+
+    &:first-of-type { border-top: 0; padding-top: 0; }
+    p { margin: 0; font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 6px;
+    color: $muted;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__links {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 10px;
+  }
+
+  &__link {
+    color: $clinic-accent;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover { color: $ink; }
+  }
+}
+
+// --- The team: big cards in a horizontal carousel (full-bleed on phones) ---
+.clinic-team__empty { margin: 0; color: $muted; text-align: center; }
+
+.vet-cards {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 0 16px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+
+.vet-card {
+  display: flex;
+  flex: 0 0 74%;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: $home-radius;
+  background: $white;
+  scroll-snap-align: start;
+
+  // Mint banner: the vet's photo fills it, big initials when there is no photo
+  &__portrait {
+    display: grid;
+    height: 215px; // tall enough to show the whole face (trust)
+    place-items: center;
+    overflow: hidden;
+    background: $clinic-accent-soft;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 3.6rem;
+    letter-spacing: -2px;
+    color: $clinic-accent;
+
+    // With a photo: plain block, so the image really is 170px tall and gets cropped by object-fit
+    &.has-photo { display: block; }
+
+    // Faces sit in the upper part of portraits: keep them in the frame
+    img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  }
+
+  // Small green pill under the name
+  &__specialty {
+    margin: 2px 0 2px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: $clinic-accent-soft;
+    color: $clinic-accent;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 16px 18px 18px;
+
+    h3 { margin: 0; font-family: $home-display-font; font-weight: 600; font-size: 1.25rem; line-height: 1.15; }
+    p { margin: 0 0 12px; color: $muted; font-size: 0.82rem; }
+  }
+
+  &__book {
+    margin-top: auto;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: $clinic-accent;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { background: darken($clinic-accent, 6%); color: #fff; }
+  }
 }
 
 // Request form
 .booking-summary {
   display: flex;
   align-items: center;
+  justify-content: center; // date tile + details centered in the card
   gap: 16px;
-  margin-bottom: 18px;
+  margin: 8px 0 18px;
   padding: 16px;
   border-radius: 22px;
   background: $ink;
@@ -449,7 +722,7 @@
 
   &__group { margin: 0 0 18px; padding: 0; border: 0; }
 
-  legend, &__label { display: block; margin-bottom: 10px; font-size: 0.95rem; font-weight: 800; }
+  legend, &__label { display: block; margin-bottom: 12px; font-size: 0.95rem; font-weight: 800; text-align: center; }
 
   &__input {
     width: 100%;
@@ -463,13 +736,16 @@
   }
 }
 
+// Two pets per row; a last pet alone on its row is centered
 .booking-pets {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 
 .booking-pet {
+  flex: 0 0 calc(50% - 4px);
   margin: 0;
   cursor: pointer;
 
@@ -478,9 +754,11 @@
   &__card {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 2px;
     height: 100%;
-    padding: 12px;
+    padding: 14px 10px;
+    text-align: center;
     border: 1.5px solid $card-border;
     border-radius: 16px;
     transition: border-color 0.15s, background 0.15s;

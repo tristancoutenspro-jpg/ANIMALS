@@ -30,6 +30,7 @@ module Vets
       authorize [:vets, @clinic]
 
       if @clinic.update(clinic_params)
+        @clinic.photo.purge_later if remove_photo?(clinic_params) # only once the rest is saved
         redirect_to vets_members_path, notice: "Clinic details saved."
       else
         render :edit, status: :unprocessable_entity
@@ -39,7 +40,7 @@ module Vets
     private
 
     def clinic_params
-      params.require(:clinic).permit(:name, :address, :specialty, :opening_hours, :closing_hours)
+      params.require(:clinic).permit(:name, :address, :specialty, :opening_hours, :closing_hours, :photo)
     end
   end
 end

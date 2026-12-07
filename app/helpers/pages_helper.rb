@@ -16,10 +16,17 @@ module PagesHelper
   end
 
   # Small "icon + sentence" badge for today's status (see PetStatus)
+  # With a date (treatment, vet visit, birthday) the badge is a link to that day in the calendar,
+  # scrolled to the month so both the date and the event list are in view.
   def pet_status_badge(status)
-    tag.span(class: "pet-status pet-status--#{status.kind}") do
-      safe_join([tag.i(class: "fa-solid #{STATUS_ICONS.fetch(status.kind)}"), status.label], " ")
-    end
+    icon = tag.i(class: "fa-solid #{STATUS_ICONS.fetch(status.kind)}")
+    content = safe_join([icon, status.label], " ")
+    classes = "pet-status pet-status--#{status.kind}"
+    return tag.span(content, class: classes) unless status.date
+
+    date = status.date
+    link_to content, calendar_path(year: date.year, month: date.month, day: date.iso8601, anchor: "plan"),
+            class: "#{classes} pet-status--link", aria: { label: "#{status.label}: see it in the calendar" }
   end
 
   # A pet's identity color on the homepage: its position in @pets (sorted by name).

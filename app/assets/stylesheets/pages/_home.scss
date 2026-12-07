@@ -12,14 +12,14 @@ h1, h2 { font-family: $headers-font; font-weight: 700; }
 // Style rules: one grid (20px margin, 12px gap), a single card radius,
 // color is used for recognition (pet, vet).
 // All variables are prefixed "home-": they are only used here.
-// The Bricolage Grotesque font is loaded by pages/home.html.erb.
+// The display font (Fraunces) is loaded app-wide by config/_fonts.scss.
 // ==========================================================================
 
 $home-bg: #F5F0E8;                                             // warm cream background
 $home-pet-colors: (#7C8BDB, #E09A3E, #3EA889, #D0457A, #9C6B3F); // 1 color per pet (order of @pets)
 $home-vet: #6E62D6;                                            // everything vet-related
 $home-radius: 24px;                                            // single card radius
-$home-display-font: "Bricolage Grotesque", "Helvetica", "sans-serif";
+$home-display-font: "Fraunces", "Georgia", "serif"; // loaded app-wide by config/_fonts.scss
 
 // Fixed top bar (see TOP BAR below): distance from the top of the screen, and height
 $topbar-top: unquote("calc(12px + env(safe-area-inset-top))");
@@ -180,12 +180,28 @@ $topbar-height: 44px;
       inset: 0;
       background: linear-gradient(180deg, transparent 45%, rgba(20, 14, 6, 0.72));
     }
-    .featured-pet__body { z-index: 1; }
   }
+}
+
+// --- Card link: covers the whole pet card (opens the profile). The card's content lets
+// clicks through to it, except the status badge, which is its own link (to the calendar).
+.home-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+.featured-pet, .pet-tile {
+  > *:not(.home-card-link) { pointer-events: none; }
+  // Above the card link, so the badge inside can be tapped (clicks elsewhere pass through)
+  .featured-pet__body { z-index: 3; }
+  .pet-status--link { position: relative; z-index: 3; pointer-events: auto; }
 }
 
 // --- Small card for another pet ---
 .pet-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -246,6 +262,15 @@ $topbar-height: 44px;
   white-space: nowrap;
 
   i { font-size: 0.8rem; }
+
+  // Link to the calendar: small arrow, lifts on hover
+  &--link {
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+
+    &::after { content: "›"; margin-left: 2px; font-size: 1rem; line-height: 1; opacity: 0.6; }
+    &:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba($ink, 0.12); }
+  }
 
   &--treatment i { color: $forest; }
   &--vet { color: $home-vet; }

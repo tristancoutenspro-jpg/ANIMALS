@@ -13,6 +13,20 @@ class AppointmentsController < ApplicationController
     @past = appointments.reject { |a| a.starts_at > now && !a.rejected? }.reverse.first(20)
   end
 
+  # .ics file of one of the owner's appointments, to add it to the phone's calendar
+  def show
+    appointment = Appointment.joins(:pet).where(pets: { user_id: current_user.id })
+                             .includes(:pet, vet: :clinic).find(params[:id])
+    skip_authorization
+
+    respond_to do |format|
+      format.ics do
+        send_data appointment.to_ics, type: "text/calendar", disposition: "attachment",
+                                      filename: "vet-visit-#{appointment.starts_at.to_date.iso8601}.ics"
+      end
+    end
+  end
+
   # Booking now goes through a clinic's schedule, where free slots are listed.
   def new
     skip_authorization

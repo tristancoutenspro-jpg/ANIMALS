@@ -1,5 +1,7 @@
-<%# Small pet card: photo (or icon), name, breed · age, today's status %>
-<%= link_to pet_path(pet), class: "pet-tile", aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
+<%# Small pet card: photo (or icon), name, breed · age, today's status.
+    The whole card opens the profile (link stretched over it); the status badge opens the calendar. %>
+<article class="pet-tile">
+  <%= link_to "", pet_path(pet), class: "home-card-link", aria: { label: "#{pet.name}, #{status.label}. See profile" } %>
   <span class="pet-tile__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
     <% if pet.photo.attached? %>
       <%= image_tag pet_photo_path(pet), alt: "" %>
@@ -10,4 +12,4 @@
   <span class="pet-tile__name"><%= pet.name %></span>
   <span class="pet-tile__meta"><i class="fa-solid <%= pet.species_icon %>"></i> <%= pet_summary(pet) %></span>
   <%= pet_status_badge(status) %>
-<% end %>
+</article>

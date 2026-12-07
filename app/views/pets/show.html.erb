@@ -34,7 +34,8 @@
       <% end %>
     </h1>
     <p class="text-secondary mb-0">
-      <%= [@pet.breed.presence, @pet.age].compact.join(" · ").presence || species_tagline(@pet) %>
+      <%# Breed only: the age is in the stat boxes just below %>
+      <%= @pet.breed.presence || species_tagline(@pet) %>
     </p>
   </div>
 
@@ -62,15 +63,16 @@
       <div class="pet-profile__stat pet-profile__stat--mint h-100 d-flex flex-column gap-1 p-3">
         <i class="fa-solid <%= sex_icon(@pet) || 'fa-paw' %> d-flex align-items-center justify-content-center rounded-circle mb-1"></i>
         <strong><%= @pet.sex.present? ? @pet.sex.capitalize : "—" %></strong>
-        <span class="small">Gender</span>
       </div>
     </div>
 
     <div class="col-4">
       <div class="pet-profile__stat pet-profile__stat--lavender h-100 d-flex flex-column gap-1 p-3">
         <i class="fa-solid fa-hourglass-half d-flex align-items-center justify-content-center rounded-circle mb-1"></i>
-        <strong><%= @pet.age || "—" %></strong>
-        <span class="small">Age</span>
+        <%# "5" + "years old", or "8" + "months old" for a young pet %>
+        <% number, unit = @pet.age_label&.split(" ", 2) %>
+        <strong><%= number || "—" %></strong>
+        <% if unit %><span class="small"><%= unit %> old</span><% end %>
       </div>
     </div>
 
@@ -85,7 +87,6 @@
         <% end %>
 
         <strong><%= @pet.weight ? "#{@pet.weight} kg" : "—" %></strong>
-        <span class="small">Weight</span>
       </div>
     </div>
 

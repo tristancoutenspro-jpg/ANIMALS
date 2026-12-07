@@ -43,6 +43,11 @@ module Vets
       end
     end
 
+    # "Remove this photo" ticked and no new photo chosen (clinic form, profile form)
+    def remove_photo?(record_params)
+      params[:remove_photo] == "1" && record_params[:photo].blank?
+    end
+
     def not_allowed
       redirect_to (current_vet.active_member? ? vets_dashboard_path : vets_onboarding_path),
                   alert: "You don't have permission to do that."
