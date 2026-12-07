@@ -1,0 +1,182 @@
+<% content_for :title, "Profile · Animals" %>
+<div class="profile">
+  <%= render "shared/page_topbar", title: "Profile" %>
+
+  <%# IDENTITY: same card family as the featured pet, with the photo in the middle %>
+  <section class="profile-card">
+    <i class="fa-solid fa-paw profile-card__bg-icon" aria-hidden="true"></i>
+
+    <button type="button" class="glass-back profile-card__edit" aria-label="Edit name and photo"
+            data-controller="sheet-opener" data-sheet-opener-id-value="edit-profile-sheet" data-action="sheet-opener#open">
+      <i class="fa-solid fa-pen"></i>
+    </button>
+
+    <span class="profile-card__avatar"><%= user_avatar_tag(current_user) %></span>
+    <h2 class="profile-card__name"><%= current_user.full_name %></h2>
+    <p class="profile-card__email"><%= current_user.email %></p>
+
+    <%# Same badges as the pet cards' "today's status" %>
+    <div class="profile-card__badges">
+      <span class="pet-status pet-status--treatment">
+        <i class="fa-solid fa-paw"></i> <%= pluralize(@pets.size, "companion") %>
+      </span>
+      <span class="pet-status pet-status--ok">
+        <i class="fa-solid fa-heart"></i> Since <%= current_user.created_at.year %>
+      </span>
+    </div>
+  </section>
+
+  <%# COMPANIONS: tap a pet to open it; "Edit" makes them wiggle with a ✕ to remove one %>
+  <div data-controller="companions">
+    <div class="profile__section-title">
+      <h2>My companions</h2>
+      <% if @pets.any? %>
+        <button type="button" class="profile__section-action" aria-pressed="false"
+                data-companions-target="toggle" data-action="companions#toggle">Edit</button>
+      <% end %>
+    </div>
+
+    <div class="profile-companions">
+      <% @pets.each do |pet| %>
+        <div class="profile-companion">
+          <%= link_to pet_path(pet), class: "profile-companion__link" do %>
+            <span class="profile-companion__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
+              <% if pet.photo.attached? %>
+                <%= image_tag photo_path_for(pet, size: :thumb), alt: "" %>
+              <% else %>
+                <i class="fa-solid <%= pet.species_icon %>"></i>
+              <% end %>
+            </span>
+            <span class="profile-companion__name"><%= pet.name %></span>
+          <% end %>
+          <button type="button" class="profile-companion__remove" aria-label="Remove <%= pet.name %>"
+                  data-controller="sheet-opener" data-sheet-opener-id-value="remove-pet-<%= pet.id %>"
+                  data-action="sheet-opener#open">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      <% end %>
+
+      <div class="profile-companion profile-companion--add">
+        <%= link_to new_pet_path, class: "profile-companion__link" do %>
+          <span class="profile-companion__photo"><i class="fa-solid fa-plus"></i></span>
+          <span class="profile-companion__name">Add</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# ACCOUNT: email/password (Devise page, asks for the current password) and log out %>
+  <div class="profile__section-title"><h2>Account</h2></div>
+  <div class="profile-settings">
+    <%= link_to edit_user_registration_path, class: "profile-settings__row" do %>
+      <span class="profile-settings__icon profile-settings__icon--mint"><i class="fa-solid fa-lock"></i></span>
+      <span class="profile-settings__body">
+        <span class="profile-settings__label">Email &amp; password</span>
+        <span class="profile-settings__value">Asks for your current password</span>
+      </span>
+      <i class="fa-solid fa-chevron-right profile-settings__chevron"></i>
+    <% end %>
+    <%= link_to destroy_user_session_path, class: "profile-settings__row", data: { turbo_method: :delete } do %>
+      <span class="profile-settings__icon profile-settings__icon--vet"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+      <span class="profile-settings__body"><span class="profile-settings__label">Log out</span></span>
+    <% end %>
+  </div>
+
+  <%# DELETE: quiet and dashed, never a loud red button; asks for confirmation first %>
+  <%= button_to user_registration_path, method: :delete, class: "profile-delete",
+      form: { data: { turbo_confirm: "Delete your account and all your pets? This cannot be undone." } } do %>
+    <i class="fa-regular fa-trash-can"></i> Delete my account
+  <% end %>
+
+  <%# SHEET: edit name & photo, no password needed %>
+  <dialog id="edit-profile-sheet" class="sheet sheet--tall" aria-labelledby="edit-profile-sheet-title"
+          data-controller="sheet" data-sheet-open-value="<%= @open_edit_sheet.present? %>"
+          data-action="click->sheet#closeOnBackdrop">
+    <div class="sheet__inner">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <button type="button" class="sheet__cancel" data-action="sheet#close">Cancel</button>
+        <h3 id="edit-profile-sheet-title">You</h3>
+      </div>
+
+      <%# Shown by the sheet controller when someone tries to swipe away unsaved changes %>
+      <p class="sheet__warning" role="alert" data-sheet-target="warning" hidden>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Unsaved changes. Swipe down again or tap Cancel to discard them.
+      </p>
+
+      <%# dirty-form: the Save button lights up as soon as something changes %>
+      <%= form_with model: @user, url: profile_path, method: :patch,
+          data: { controller: "dirty-form", action: "input->dirty-form#check change->dirty-form#check" } do |f| %>
+        <% if @user.errors.any? %>
+          <div class="profile-sheet__errors" role="alert">
+            <% @user.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+          </div>
+        <% end %>
+
+        <div class="profile-sheet__photo">
+          <span class="profile-sheet__avatar">
+            <%= user_avatar_tag(current_user, data: { sheet_target: "preview" }) %>
+          </span>
+          <div>
+            <%= f.label :photo, class: "pill pill--white" do %>
+              <i class="fa-solid fa-camera"></i> Choose a photo
+            <% end %>
+            <%= f.file_field :photo, accept: "image/jpeg,image/png", class: "visually-hidden",
+                data: { action: "change->sheet#preview" } %>
+            <small>JPG or PNG, up to 5 MB. No photo? We keep the default portrait.</small>
+          </div>
+        </div>
+
+        <div class="profile-sheet__field">
+          <%= f.label :first_name %>
+          <%= f.text_field :first_name, autocomplete: "given-name" %>
+        </div>
+        <div class="profile-sheet__field">
+          <%= f.label :last_name %>
+          <%= f.text_field :last_name, autocomplete: "family-name" %>
+        </div>
+
+        <p class="profile-sheet__note">
+          <i class="fa-solid fa-sun"></i> Your homepage greets you by your first name.
+        </p>
+
+        <%= f.button class: "pill pill--green sheet__wide-button save-button" do %>
+          <i class="fa-solid fa-check"></i> Save
+        <% end %>
+      <% end %>
+    </div>
+  </dialog>
+
+  <%# SHEETS: one "say goodbye" confirmation per pet, opened by its ✕ in edit mode %>
+  <% @pets.each do |pet| %>
+    <dialog id="remove-pet-<%= pet.id %>" class="sheet" aria-labelledby="remove-pet-<%= pet.id %>-title"
+            data-controller="sheet" data-action="click->sheet#closeOnBackdrop">
+      <div class="sheet__inner goodbye">
+        <div class="sheet__grabber" aria-hidden="true"></div>
+        <span class="goodbye__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
+          <% if pet.photo.attached? %>
+            <%= image_tag photo_path_for(pet, size: :thumb), alt: "" %>
+          <% else %>
+            <i class="fa-solid <%= pet.species_icon %>"></i>
+          <% end %>
+        </span>
+        <h3 id="remove-pet-<%= pet.id %>-title">Say goodbye to <%= pet.name %>?</h3>
+        <p>
+          <%= pet_possessive(pet) %> health records, treatments and appointments will be deleted too.
+          This cannot be undone.
+        </p>
+        <div class="goodbye__actions">
+          <button type="button" class="pill sheet__ghost-button sheet__wide-button" data-action="sheet#close">
+            Keep <%= pet.name %>
+          </button>
+          <%= button_to pet_path(pet), method: :delete, class: "pill goodbye__remove sheet__wide-button",
+              form_class: "goodbye__form" do %>
+            <i class="fa-regular fa-trash-can"></i> Remove
+          <% end %>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
+</div>

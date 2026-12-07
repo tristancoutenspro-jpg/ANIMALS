@@ -1,0 +1,45 @@
+<div class="vet-shell vet-shell--narrow">
+  <div class="vet-page-head"><h1>My availability</h1></div>
+  <p class="text-secondary">Your weekly hours. Clients can book 30-minute slots inside them for the next 30 days.</p>
+
+  <% @windows_by_weekday.each do |weekday, windows| %>
+    <div class="vp-card mb-2">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <strong><%= Availability::WEEKDAYS[weekday] %></strong>
+        <div class="text-end">
+          <% if windows.any? %>
+            <% windows.each do |window| %>
+              <div class="d-flex align-items-center justify-content-end gap-2 mb-1">
+                <span><%= window.start_label %> – <%= window.end_label %></span>
+                <%= button_to vets_availability_path(window), method: :delete, class: "btn btn-sm btn-outline-danger",
+                              form: { data: { turbo_confirm: "Remove this time window?" } }, aria: { label: "Remove" } do %>
+                  <i class="fa-solid fa-trash"></i>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <span class="text-secondary">Closed</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <h2 class="h5 mt-4 fw-bold">Add a time window</h2>
+
+  <% if @availability.errors.any? %>
+    <div class="alert alert-danger">
+      <% @availability.errors.full_messages.each do |message| %>
+        <div><%= message %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= simple_form_for [:vets, @availability] do |f| %>
+    <%= f.input :weekday, collection: Availability::DISPLAY_ORDER.map { |day| [Availability::WEEKDAYS[day], day] },
+                include_blank: false, label: "Day" %>
+    <%= f.input :start_time, as: :time, html5: true, label: "From" %>
+    <%= f.input :end_time, as: :time, html5: true, label: "To" %>
+    <%= f.button :submit, "Add", class: "vet-btn vet-btn--primary" %>
+  <% end %>
+</div>

@@ -1,0 +1,75 @@
+<% content_for :title, "Clinic · Animals Clinic" %>
+
+<div class="vet-shell">
+  <div class="vet-page-head">
+    <div>
+      <h1><%= @clinic.name %></h1>
+      <p class="vet-muted mb-0"><%= [@clinic.address, @clinic.specialty].compact_blank.join(" · ") %></p>
+    </div>
+    <%= link_to edit_vets_clinic_path, class: "vet-btn vet-btn--ghost" do %>
+      <i class="fa-solid fa-pen"></i> Edit clinic details
+    <% end %>
+  </div>
+
+  <div class="vet-columns">
+    <div class="vet-col">
+      <section class="vp-card">
+        <h2>Join requests</h2>
+        <% if @requests.any? %>
+          <% @requests.each do |membership| %>
+            <article class="vet-request">
+              <div class="vet-request__info">
+                <strong><%= membership.vet.full_name %></strong>
+                <span class="vet-badge"><%= membership.vet.role.humanize %></span>
+                <span class="vet-request__meta"><%= membership.vet.email %> · asked <%= time_ago_in_words(membership.created_at) %> ago</span>
+              </div>
+              <div class="vet-actions">
+                <%= button_to vets_clinic_membership_path(membership), method: :patch, params: { decision: "approve" }, class: "vet-btn vet-btn--approve" do %>
+                  <i class="fa-solid fa-check"></i> Approve
+                <% end %>
+                <%= button_to vets_clinic_membership_path(membership), method: :patch, params: { decision: "reject" }, class: "vet-btn vet-btn--decline" do %>
+                  <i class="fa-solid fa-xmark"></i> Reject
+                <% end %>
+              </div>
+            </article>
+          <% end %>
+        <% else %>
+          <p class="vet-empty"><i class="fa-solid fa-circle-check"></i> No requests waiting.</p>
+        <% end %>
+      </section>
+
+      <section class="vp-card">
+        <h2>Invite someone</h2>
+        <p class="vet-muted vet-small">They'll see the invitation after signing up or logging in with this email.</p>
+        <%= form_with model: @invitation, url: vets_invitations_path, class: "d-flex gap-2" do |f| %>
+          <%= f.email_field :email, placeholder: "name@clinic.com", required: true, class: "form-control" %>
+          <%= f.submit "Invite", class: "vet-btn vet-btn--primary" %>
+        <% end %>
+        <% if @invitations.any? %>
+          <h3>Pending invitations</h3>
+          <% @invitations.each do |invitation| %>
+            <div class="vet-row">
+              <div class="vet-row__body"><strong><%= invitation.email %></strong><span>sent <%= time_ago_in_words(invitation.created_at) %> ago</span></div>
+            </div>
+          <% end %>
+        <% end %>
+      </section>
+    </div>
+
+    <div class="vet-col">
+      <section class="vp-card">
+        <h2>Team</h2>
+        <% @members.each do |membership| %>
+          <div class="vet-row">
+            <div class="vet-row__body">
+              <strong><%= membership.vet.title_name %></strong>
+              <span><%= membership.vet.email %></span>
+            </div>
+            <span class="vet-badge"><%= membership.vet.role.humanize %></span>
+            <% if membership.admin? %><span class="vet-badge vet-badge--confirmed">Admin</span><% end %>
+          </div>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

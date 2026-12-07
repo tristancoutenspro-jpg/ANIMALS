@@ -1,6 +1,6 @@
 .welcome-card {
   background: $cream;
-  border-radius: 28px;
+  border-radius: $radius-card;
   padding: 28px 24px;
   display: flex;
   flex-direction: column;

@@ -1,0 +1,38 @@
+<% content_for :title, "Patients · Animals Clinic" %>
+
+<div class="vet-shell">
+  <div class="vet-page-head">
+    <h1>Patients</h1>
+    <% if current_vet.veterinarian? %>
+      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% end %>
+    <% end %>
+  </div>
+
+  <section class="vp-card">
+    <% if @patients.any? %>
+      <table class="vet-table">
+        <thead>
+          <tr><th>Pet</th><th>Species</th><th>Owner</th><th>Last visit</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% @patients.each do |pet| %>
+            <tr>
+              <td><strong><%= link_to pet.name, vets_pet_path(pet) %></strong></td>
+              <td><%= [pet.species&.capitalize, pet.breed].compact_blank.join(" · ") %></td>
+              <td><%= pet.user.full_name %><br><small><%= pet.user.email %></small></td>
+              <td><%= @last_visits[pet.id] ? @last_visits[pet.id].strftime("%-d %b %Y") : "—" %></td>
+              <td class="vet-table__actions">
+                <%= link_to "Medical history", vets_pet_path(pet), class: "vet-btn vet-btn--ghost" %>
+                <%= link_to "Propose a visit", new_vets_proposal_path(pet_id: pet.id), class: "vet-btn vet-btn--ghost" if current_vet.veterinarian? %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="vet-empty">No patients yet. Pets show up here once they book with you.</p>
+    <% end %>
+  </section>
+</div>

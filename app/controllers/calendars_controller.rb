@@ -1,25 +1,35 @@
 class CalendarsController < ApplicationController
   def show
-    authorize :calendar, :show?
-    @pets = current_user.pets.with_attached_photo.order(:name)
-    @selected_pet = @pets.find_by(id: params[:pet_id]) if params[:pet_id].present?
-    shown_pets = @selected_pet ? [@selected_pet] : @pets.to_a
+    skip_authorization # Data is restricted to the signed-in user's pets below.
+    # Array (not a relation): helpers use the position of each pet for its color
+    @pets = current_user.pets.with_attached_photo.order(:name).to_a
+    @selected_pet = @pets.find { |pet| pet.id == params[:pet_id].to_i } if params[:pet_id].present?
 
-    @calendar = Calendar::Month.new(selected_month, pets: shown_pets)
+    # Top of the page: every pet's day, whatever the calendar filter
+    load_today(@pets)
+    # "Up next": the nearest coming vet visit, of the selected pet only when one is picked
+    @next_appointment = next_appointment(@selected_pet ? [@selected_pet] : @pets)
+
+    # Bottom of the page: the month, filtered on one pet if asked
+    @calendar = Calendar::Month.new(selected_month, pets: @selected_pet ? [@selected_pet] : @pets)
     @selected_day = selected_day
-    @next_appointment = Appointment.where(pet: shown_pets, status: [nil, :confirmed, :pending])
-                                   .where(starts_at: Time.current..)
-                                   .includes(:pet).order(:starts_at).first
-    load_today_summary(shown_pets)
   end
 
   private
 
-  # Today's summary (independent of the displayed month)
-  def load_today_summary(pets)
+  # Today's events grouped by pet (pet cards) and the totals line
+  def load_today(pets)
     today = Date.current
-    @today_treatments = Calendar::Feed.new(pets).events(today..today).select(&:treatment?)
-    @next_birthday_pet = pets.select(&:days_until_birthday).min_by(&:days_until_birthday)
+    events = Calendar::Feed.new(pets).events(today..today)
+    @today_events_by_pet = events.group_by(&:pet)
+    @today_counts = events.group_by(&:kind).transform_values(&:size)
+  end
+
+  # Closest vet visit still to come (later today included), not rejected
+  def next_appointment(pets)
+    Appointment.where(pet: pets, status: [nil, :confirmed, :pending])
+               .where(starts_at: Time.current..)
+               .includes(:pet, vet: :clinic).order(:starts_at).first
   end
 
   def selected_month
@@ -29,10 +39,10 @@ class CalendarsController < ApplicationController
     Date.current
   end
 
-  # Clicked day, otherwise today if it is in the displayed month
+  # Tapped day only: today's events are already on the pet cards at the top
   def selected_day
     Date.iso8601(params[:day].to_s)
   rescue Date::Error
-    Date.current if @calendar.in_month?(Date.current)
+    nil
   end
 end

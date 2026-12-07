@@ -25,11 +25,9 @@
   </head>
 
   <body>
-    <%# Account menu (avatar, top right): on every page, for a signed-in owner,
-        unless the page already placed it in its own header %>
-    <% if user_signed_in? && !content_for?(:inline_account_menu) %>
-      <div class="app-topbar"><%= render "shared/account_menu" %></div>
-    <% end %>
+    <%# Fixed top bar (account menu, optional back button and title): on every page,
+        for a signed-in owner. Pages fill it with shared/_page_topbar. %>
+    <%= render "shared/app_topbar" if user_signed_in? %>
     <%= render "shared/flashes" %>
 
     <%= yield %>

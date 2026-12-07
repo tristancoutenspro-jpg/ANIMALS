@@ -1,0 +1,6 @@
+// Corner radius scale (the app used to be "too round": pills and 24px cards everywhere).
+// One small scale for every page; photos/avatars stay round (50%) and the floating
+// glass bars (bottom nav, account pill) keep their pill shape.
+$radius-card: 12px;    // cards, panels, sheets, photo frames
+$radius-control: 8px;  // buttons, inputs, tiles, icon squares, slim banners
+$radius-chip: 6px;     // small badges (status, rating, counts)

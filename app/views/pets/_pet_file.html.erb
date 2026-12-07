@@ -26,7 +26,7 @@
 
   <% pet_file.documents.each do |document| %>
     <%= link_to pet_file_document_path(pet_file, document),
-                class: "btn btn-outline-dark btn-sm rounded-pill me-1 mb-1",
+                class: "btn btn-outline-dark btn-sm me-1 mb-1",
                 data: { turbo: false } do %>
       <i class="fa-solid fa-file-arrow-down me-1"></i><%= document.filename %>
     <% end %>

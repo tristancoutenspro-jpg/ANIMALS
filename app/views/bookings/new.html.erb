@@ -1,0 +1,68 @@
+<% content_for :title, "Request an appointment · Animals" %>
+
+<%# Top bar back button: to the clinic page, on the same vet and day (the bar defaults to the homepage) %>
+<% clinic_booking_path = clinic_path(@clinic, vet_id: @vet.id, date: @appointment.starts_at&.to_date&.iso8601,
+                                     pet_id: params[:pet_id], anchor: "booking") %>
+
+<main class="clinic-page">
+  <%= render "shared/page_topbar", title: "Request a visit", subtitle: @clinic.name,
+             back_path: clinic_booking_path, back_label: "Back to #{@clinic.name}" %>
+
+
+  <section class="booking-summary" aria-label="Appointment summary">
+    <div class="booking-summary__date">
+      <% if @appointment.starts_at %>
+        <span><%= @appointment.starts_at.strftime("%b") %></span>
+        <strong><%= @appointment.starts_at.day %></strong>
+        <span><%= @appointment.starts_at.strftime("%a") %></span>
+      <% end %>
+    </div>
+    <div class="booking-summary__body">
+      <strong><%= @appointment.starts_at&.strftime("%H:%M") %> – <%= (@appointment.starts_at + 30.minutes).strftime("%H:%M") if @appointment.starts_at %></strong>
+      <span><i class="fa-solid fa-user-doctor"></i> Dr. <%= @vet.full_name %></span>
+      <span><i class="fa-solid fa-location-dot"></i> <%= @clinic.name %></span>
+    </div>
+  </section>
+
+  <% if @appointment.errors.any? %>
+    <div class="booking-error" role="alert">
+      <% @appointment.errors.full_messages.each do |message| %>
+        <div><i class="fa-solid fa-circle-exclamation"></i> <%= message %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @appointment, url: clinic_bookings_path(@clinic), class: "booking-form" do |f| %>
+    <%= f.hidden_field :vet_id %>
+    <%= f.hidden_field :starts_at, value: @appointment.starts_at&.iso8601 %>
+
+    <fieldset class="booking-form__group">
+      <legend>Which pet?</legend>
+      <div class="booking-pets">
+        <% @pets.each do |pet| %>
+          <label class="booking-pet">
+            <%= f.radio_button :pet_id, pet.id, checked: @appointment.pet_id == pet.id %>
+            <span class="booking-pet__card">
+              <i class="fa-solid <%= pet.species_icon %>"></i>
+              <strong><%= pet.name %></strong>
+              <small><%= pet.breed.presence || pet.species.capitalize %></small>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="booking-form__group">
+      <%= f.label :reason, "Reason for the visit", class: "booking-form__label" %>
+      <%= f.text_area :reason, rows: 3, required: true, class: "booking-form__input",
+                      placeholder: "e.g. Annual check-up, limping since yesterday, vaccine booster…" %>
+    </div>
+
+    <%= f.button type: "submit", class: "booking-submit" do %>
+      <i class="fa-solid fa-paper-plane"></i> Send request
+    <% end %>
+    <p class="booking__note text-center">
+      Your request stays <strong>pending</strong> until <%= @clinic.name %> confirms it. You'll see it in Appointments.
+    </p>
+  <% end %>
+</main>

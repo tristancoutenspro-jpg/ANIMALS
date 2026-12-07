@@ -10,7 +10,7 @@ class Pet < ApplicationRecord
   belongs_to :vet, optional: true
   has_many :pet_files, dependent: :destroy
   has_many :appointments, dependent: :destroy
-  has_one_attached :photo
+  has_one_attached(:photo) { |attachable| PhotoSizes.define(attachable) } # light cropped versions
 
   validates :name, presence: true
   validates :species, presence: true, inclusion: { in: SPECIES }
@@ -35,11 +35,11 @@ class Pet < ApplicationRecord
   def age_label
     return unless birth_date
 
-    days = (Date.today - birth_date).to_i
-    years = (days / 365.25).floor
+    # Whole years from #age (same as the birthday banner); months only for a pet under 1
+    years = age
     return "#{years} #{'year'.pluralize(years)}" if years.positive?
 
-    months = days / 30
+    months = (Date.current - birth_date).to_i / 30
     "#{months} #{'month'.pluralize(months)}"
   end
 

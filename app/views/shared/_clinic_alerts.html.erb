@@ -1,0 +1,17 @@
+<%# Alerts from the owner's clinic(s), shown as a compact strip above the pets.
+    Tap one to read the full message. Local: alerts %>
+<% if alerts.any? %>
+  <div class="clinic-alerts" aria-label="Alerts from your clinic">
+    <% alerts.each do |alert| %>
+      <details class="clinic-alert clinic-alert--<%= alert.severity %>">
+        <summary>
+          <i class="fa-solid <%= alert.severity_info? ? "fa-bullhorn" : "fa-triangle-exclamation" %>"></i>
+          <span class="clinic-alert__title"><%= alert.title %></span>
+          <i class="fa-solid fa-chevron-down clinic-alert__chevron"></i>
+        </summary>
+        <p><%= alert.body %></p>
+        <small><%= alert.clinic.name %> · <%= time_ago_in_words(alert.created_at) %> ago</small>
+      </details>
+    <% end %>
+  </div>
+<% end %>

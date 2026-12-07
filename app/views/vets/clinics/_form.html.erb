@@ -1,0 +1,20 @@
+<% if clinic.errors.any? %>
+  <div class="alert alert-danger">
+    <% clinic.errors.full_messages.each do |message| %><div><%= message %></div><% end %>
+  </div>
+<% end %>
+
+<%= simple_form_for clinic, url: vets_clinic_path, method: (clinic.persisted? ? :patch : :post) do |f| %>
+  <%# Cover photo shown to pet owners on the clinic list and page %>
+  <%= render "vets/shared/photo_field", f: f, record: clinic, shape: "wide",
+             preview_path: (photo_path_for(clinic, size: :cover) if clinic.persisted? && clinic.photo.persisted?),
+             label: "Clinic photo", hint: "Shown to pet owners. A wide photo of the front or the waiting room works best. JPG or PNG, max 5 MB." %>
+  <%= f.input :name, required: true %>
+  <%= f.input :address, required: true %>
+  <%= f.input :specialty, placeholder: "General veterinary care" %>
+  <div class="row g-2">
+    <div class="col"><%= f.input :opening_hours, as: :time, html5: true, label: "Opens at" %></div>
+    <div class="col"><%= f.input :closing_hours, as: :time, html5: true, label: "Closes at" %></div>
+  </div>
+  <%= f.button :submit, submit_label, class: "vet-btn vet-btn--primary" %>
+<% end %>

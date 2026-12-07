@@ -1,21 +1,47 @@
-<main class="container my-4">
-  <h1>Appointments</h1>
-  <% if @appointments.any? %>
-    <% @appointments.each do |appointment| %>
-      <article class="card p-3 my-3">
-        <h2 class="h5"><%= appointment.pet.name %> · <%= appointment.reason %></h2>
-        <p><%= appointment.starts_at ? l(appointment.starts_at, format: :long) : "Date not set" %> · <%= appointment.pet.user.display_name %></p>
-        <p>Status: <%= appointment.status %></p>
-        <% if appointment.pending? %>
-          <div class="d-flex gap-2">
-            <%= button_to "Confirm", vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "confirmed" } }, class: "btn btn-success" %>
-            <%= button_to "Reject", vets_appointment_path(appointment), method: :patch, params: { appointment: { status: "rejected" } }, class: "btn btn-outline-danger" %>
-          </div>
-        <% end %>
-        <%= link_to "View pet and medical history", vets_pet_path(appointment.pet), class: "mt-2" %>
-      </article>
+<% content_for :title, "Appointments · Animals Clinic" %>
+
+<div class="vet-shell vet-shell--medium">
+  <div class="vet-page-head">
+    <h1>Appointments</h1>
+    <% if current_vet.veterinarian? %>
+      <%= link_to new_vets_proposal_path, class: "vet-btn vet-btn--primary" do %>
+        <i class="fa-solid fa-paper-plane"></i> Propose a visit
+      <% end %>
     <% end %>
-  <% else %>
-    <p>No appointments yet.</p>
-  <% end %>
-</main>
+  </div>
+
+  <nav class="vet-tabs" aria-label="Filter appointments">
+    <% { "requests" => "Requests", "upcoming" => "Upcoming", "waiting" => "Waiting for client", "past" => "Past" }.each do |key, label| %>
+      <%= link_to vets_appointments_path(tab: key), class: class_names("vet-tabs__tab", "is-active" => @tab == key) do %>
+        <%= label %>
+        <% if @counts[key]&.positive? %>
+          <span class="vet-tabs__count <%= "vet-tabs__count--warn" if key == "requests" %>"><%= @counts[key] %></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <section class="vp-card">
+    <% if @appointments_by_day.any? %>
+      <% @appointments_by_day.each do |day, appointments| %>
+        <div class="vet-day">
+          <h3 class="vet-day__title">
+            <%= day == Time.zone.today ? "Today" : day.strftime("%A %-d %B") %>
+            <span><%= pluralize(appointments.size, "appointment") %></span>
+          </h3>
+          <% appointments.each do |appointment| %>
+            <%= render "vets/appointments/row", appointment: appointment %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="vet-empty">
+        <% if @tab == "requests" %><i class="fa-solid fa-circle-check"></i> No requests to answer. You're all caught up.
+        <% elsif @tab == "upcoming" %>No confirmed appointments coming up.
+        <% elsif @tab == "waiting" %>No proposals waiting for a client's answer.
+        <% else %>No past appointments yet.
+        <% end %>
+      </p>
+    <% end %>
+  </section>
+</div>

@@ -1,8 +1,10 @@
-<%# Large photo card for the featured pet. No photo: background in its color + species icon. %>
-<%= link_to pet_path(pet), class: ["featured-pet", home_pet_color_class(pet, "featured-pet"), ("featured-pet--photo" if pet.photo.attached?)],
-    aria: { label: "#{pet.name}, #{status.label}. See profile" } do %>
+<%# Large photo card for the featured pet. No photo: background in its color + species icon.
+    The whole card opens the profile (link stretched over it); the status badge opens the calendar. %>
+<article class="<%= class_names("featured-pet", home_pet_color_class(pet, "featured-pet"), "featured-pet--photo" => pet.photo.attached?) %>"
+         <%= birthday_confetti_attributes(pet, status) %>>
+  <%= link_to "", pet_path(pet), class: "home-card-link", aria: { label: "#{pet.name}, #{status.label}. See profile" } %>
   <% if pet.photo.attached? %>
-    <%= image_tag pet_photo_path(pet), alt: "", class: "featured-pet__photo" %>
+    <%= image_tag photo_path_for(pet, size: :large), alt: "", style: photo_focus_style(pet), class: "featured-pet__photo" %>
   <% else %>
     <i class="fa-solid <%= pet.species_icon %> featured-pet__icon"></i>
   <% end %>
@@ -12,6 +14,6 @@
     <span class="featured-pet__meta">
       <i class="fa-solid <%= pet.species_icon %>"></i> <%= pet_summary(pet) %>
     </span>
-    <%= pet_status_badge(status) %>
+    <%= render "pages/pet_badges", status: status %>
   </div>
-<% end %>
+</article>

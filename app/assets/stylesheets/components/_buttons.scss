@@ -1,0 +1,54 @@
+// Bootstrap buttons restyled to match the app: rounded pills, forest green, bold.
+// (Covers .btn-primary / .btn-success / outline buttons used across forms and search bars.)
+.btn-primary,
+.btn-success {
+  --bs-btn-color: #{$white};
+  --bs-btn-bg: #{$mint-dark};
+  --bs-btn-border-color: #{$mint-dark};
+  --bs-btn-hover-color: #{$white};
+  --bs-btn-hover-bg: #{darken($mint-dark, 6%)};
+  --bs-btn-hover-border-color: #{darken($mint-dark, 6%)};
+  --bs-btn-active-color: #{$white};
+  --bs-btn-active-bg: #{darken($mint-dark, 10%)};
+  --bs-btn-active-border-color: #{darken($mint-dark, 10%)};
+  --bs-btn-disabled-color: #{$white};
+  --bs-btn-disabled-bg: #{$mint-dark};
+  --bs-btn-disabled-border-color: #{$mint-dark};
+  --bs-btn-focus-shadow-rgb: 47, 125, 85;
+}
+
+.btn-outline-primary,
+.btn-outline-danger,
+.btn-outline-dark {
+  --bs-btn-bg: #{$white};
+  --bs-btn-border-color: #{$card-border};
+  --bs-btn-hover-bg: #{$white};
+  --bs-btn-active-bg: #{$white};
+}
+
+.btn-outline-primary { --bs-btn-color: #{$ink}; --bs-btn-hover-color: #{$ink}; --bs-btn-hover-border-color: #{$ink}; --bs-btn-active-color: #{$ink}; --bs-btn-active-border-color: #{$ink}; }
+.btn-outline-danger { --bs-btn-color: #B23B3B; --bs-btn-hover-color: #B23B3B; --bs-btn-hover-bg: #FBE9E9; --bs-btn-hover-border-color: #F1B5B5; --bs-btn-active-color: #B23B3B; --bs-btn-active-border-color: #F1B5B5; }
+.btn-outline-dark { --bs-btn-color: #{$ink}; --bs-btn-hover-color: #{$ink}; --bs-btn-hover-border-color: #{$ink}; --bs-btn-active-color: #{$ink}; --bs-btn-active-border-color: #{$ink}; }
+
+.btn-primary,
+.btn-success,
+.btn-outline-primary,
+.btn-outline-danger,
+.btn-outline-dark {
+  --bs-btn-padding-x: 1.2rem;
+  --bs-btn-padding-y: 0.55rem;
+  --bs-btn-font-weight: 700;
+  --bs-btn-border-radius: $radius-control;
+  --bs-btn-border-width: 1.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  --bs-btn-padding-x: 0.85rem;
+  --bs-btn-padding-y: 0.35rem;
+  --bs-btn-border-radius: $radius-control;
+}

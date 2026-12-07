@@ -1,16 +1,216 @@
-<main class="container my-4">
-  <%# Title on the left, account menu on the right (same row, like the homepage) %>
-  <% content_for :inline_account_menu, "true" %>
-  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="mb-0"><%= @clinic.name %></h1>
-    <%= render "shared/account_menu" %>
-  </div>
-  <p><%= @clinic.address %></p>
-  <p><%= @clinic.specialty %></p>
-  <h2 class="h4">Veterinarians</h2>
-  <ul>
-    <% @clinic.vets.each do |vet| %>
-      <li>Dr. <%= vet.full_name %></li>
+<%# Back button to the clinic list, in the fixed top bar %>
+<%= render "shared/page_topbar", back_path: clinics_path, back_label: "All clinics" %>
+
+<%
+  open_now = @clinic.open_now?
+  eyebrow = [@clinic.city, @clinic.specialty.presence].compact.join(" · ")
+  # Keeps the chosen vet / pet when moving between weeks and days
+  booking_params = { vet_id: @vet&.id, pet_id: params[:pet_id], anchor: "booking" }
+%>
+
+<%# Cream page, centered editorial layout, sections separated by thin rules %>
+<main class="clinic-page clinic-page--cream clinic-show">
+
+  <%# ---- Hero: centered, no card ---- %>
+  <header class="clinic-show__hero">
+    <%# Clinic photo when there is one, otherwise the same icon as on the clinic cards %>
+    <% if @clinic.photo.attached? %>
+      <%= image_tag photo_path_for(@clinic, size: :cover), alt: "", class: "clinic-show__photo" %>
+    <% else %>
+      <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
     <% end %>
-  </ul>
+    <% if eyebrow.present? %>
+      <p class="clinic-show__eyebrow"><%= eyebrow %></p>
+    <% end %>
+    <h1 class="clinic-show__name"><%= @clinic.name %></h1>
+
+    <% if !open_now.nil? || @clinic.rating.present? %>
+      <div class="clinic-card__badges">
+        <% unless open_now.nil? %>
+          <span class="pet-status clinic-card__status <%= open_now ? 'is-open' : 'is-closed' %>">
+            <span class="clinic-card__dot" aria-hidden="true"></span>
+            <%= open_now ? "Open now" : "Closed · opens #{@clinic.opening_hours.strftime('%H:%M')}" %>
+          </span>
+        <% end %>
+        <% if @clinic.rating.present? %>
+          <span class="pet-status clinic-card__rating">
+            <i class="fa-solid fa-star"></i> <%= @clinic.rating %>/5
+            <%= " · #{pluralize(@clinic.reviews_count, 'review')}" if @clinic.reviews_count.present? %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
+
+  <%# ---- Booking: the only white card of the page (main action) ---- %>
+  <section class="clinic-show__section booking" id="booking" aria-labelledby="booking-title">
+    <p class="clinic-show__eyebrow">Book a visit</p>
+    <h2 id="booking-title" class="clinic-show__title">Choose a time</h2>
+
+    <div class="booking__card">
+      <% if @vet.nil? %>
+        <div class="booking__empty">This clinic has no veterinarians to book with yet.</div>
+      <% else %>
+        <%# 1. Veterinarian: round avatars, the selected one is solid ink %>
+        <div class="booking-vets" role="list">
+          <% @vets.each do |vet| %>
+            <%= link_to clinic_path(@clinic, booking_params.merge(vet_id: vet.id)),
+                        class: class_names("booking-vet", "is-active" => vet == @vet),
+                        role: "listitem",
+                        aria: { current: (vet == @vet ? "true" : nil), label: "Dr. #{vet.full_name}" } do %>
+              <%= vet_avatar(vet, css_class: "booking-vet__avatar") %>
+              <span class="booking-vet__name"><%= vet.last_name %></span>
+            <% end %>
+          <% end %>
+        </div>
+        <p class="booking__selected">
+          <strong>Dr. <%= @vet.full_name %></strong>
+          <% if (next_slot = @next_slot_by_vet[@vet]) %>
+            <span>· Next: <%= next_slot.strftime("%a %-d %b, %H:%M") %></span>
+          <% end %>
+        </p>
+
+        <% if @next_slot_by_vet[@vet].nil? %>
+          <div class="booking__empty">Dr. <%= @vet.full_name %> has no free time in the next 30 days. Try another veterinarian.</div>
+        <% else %>
+          <%# 2. Week pill with arrows, then the days of that week %>
+          <div class="booking-week">
+            <% if @week_index.positive? %>
+              <%= link_to clinic_path(@clinic, booking_params.merge(week: @week_index - 1)),
+                          class: "booking-week__arrow", aria: { label: "Previous week" } do %>
+                <i class="fa-solid fa-arrow-left"></i>
+              <% end %>
+            <% else %>
+              <span class="booking-week__arrow is-disabled" aria-hidden="true"><i class="fa-solid fa-arrow-left"></i></span>
+            <% end %>
+
+            <strong class="booking-week__range">
+              <%= @week_days.first.strftime("%b %-d") %> – <%= @week_days.last.strftime("%b %-d") %>
+            </strong>
+
+            <% if @week_index < @weeks.size - 1 %>
+              <%= link_to clinic_path(@clinic, booking_params.merge(week: @week_index + 1)),
+                          class: "booking-week__arrow", aria: { label: "Next week" } do %>
+                <i class="fa-solid fa-arrow-right"></i>
+              <% end %>
+            <% else %>
+              <span class="booking-week__arrow is-disabled" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            <% end %>
+          </div>
+
+          <div class="booking-days" role="list">
+            <% @week_days.each do |day| %>
+              <% if @slots_by_day[day].any? %>
+                <%= link_to clinic_path(@clinic, booking_params.merge(week: @week_index, date: day.iso8601)),
+                            class: class_names("booking-day", "is-active" => day == @selected_day), role: "listitem" do %>
+                  <small><%= day == Time.zone.today ? "Today" : day.strftime("%a") %></small>
+                  <strong><%= day.strftime("%d") %></strong>
+                <% end %>
+              <% else %>
+                <span class="booking-day is-disabled" role="listitem" aria-label="<%= day.strftime('%A %-d %B') %>: unavailable">
+                  <small><%= day.strftime("%a") %></small>
+                  <strong><%= day.strftime("%d") %></strong>
+                </span>
+              <% end %>
+            <% end %>
+          </div>
+
+          <% if @selected_day.nil? %>
+            <div class="booking__empty">No free time this week. Try the next one.</div>
+          <% else %>
+            <%# 3. Time: pills grouped by part of the day %>
+            <p class="booking__day-label"><%= @selected_day.strftime("%A %-d %B") %></p>
+            <% periods = { "Morning" => 0...12, "Afternoon" => 12...17, "Evening" => 17..23 } %>
+            <div class="booking-times">
+              <% periods.each do |label, hours| %>
+                <% slots = @day_slots.select { |slot| hours.cover?(slot.hour) } %>
+                <% next if slots.empty? %>
+                <div class="booking-times__group">
+                  <p><%= label %></p>
+                  <div class="booking-times__slots">
+                    <% slots.each do |slot| %>
+                      <%= link_to slot.strftime("%H:%M"),
+                                  new_clinic_booking_path(@clinic, vet_id: @vet.id, starts_at: slot.iso8601, pet_id: params[:pet_id]),
+                                  class: "booking-time" %>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+          <p class="booking__note"><i class="fa-regular fa-clock"></i> 30-minute visits · the clinic confirms your request</p>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# ---- Visit: rows on the cream page, separated by thin rules ---- %>
+  <% if @clinic.address.present? || @clinic.opening_hours.present? || @clinic.closing_hours.present? %>
+    <section class="clinic-show__section clinic-visit" aria-labelledby="clinic-visit-title">
+      <p class="clinic-show__eyebrow">Visit</p>
+      <h2 id="clinic-visit-title" class="clinic-show__title">Find us</h2>
+
+      <% if @clinic.address.present? %>
+        <div class="clinic-visit__row">
+          <span class="clinic-visit__label">Address</span>
+          <p><%= @clinic.address %></p>
+          <div class="clinic-visit__links">
+            <%= link_to "Google Maps",
+                "https://maps.google.com/?q=#{ERB::Util.url_encode(@clinic.address)}",
+                target: "_blank", rel: "noopener", class: "clinic-visit__link" %>
+            <%= link_to "Apple Maps",
+                "https://maps.apple.com/?q=#{ERB::Util.url_encode(@clinic.address)}",
+                target: "_blank", rel: "noopener", class: "clinic-visit__link" %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @clinic.opening_hours.present? || @clinic.closing_hours.present? %>
+        <div class="clinic-visit__row">
+          <span class="clinic-visit__label">Hours</span>
+          <p>
+            <% if @clinic.opening_hours.present? && @clinic.closing_hours.present? %>
+              <%= @clinic.opening_hours.strftime("%H:%M") %> – <%= @clinic.closing_hours.strftime("%H:%M") %>
+            <% else %>
+              <%= @clinic.opening_hours&.strftime("%H:%M") || @clinic.closing_hours&.strftime("%H:%M") %>
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%# ---- The team: big cards in a horizontal carousel ---- %>
+  <section class="clinic-show__section clinic-team" aria-labelledby="clinic-team-title">
+    <p class="clinic-show__eyebrow">Meet the veterinarians</p>
+    <h2 id="clinic-team-title" class="clinic-show__title">The team</h2>
+
+    <% if @vets.any? %>
+      <div class="vet-cards">
+        <% @vets.each do |vet| %>
+          <article class="vet-card">
+            <%# Mint banner filled by the vet's photo (big initials when there is none) %>
+            <%= vet_avatar(vet, css_class: "vet-card__portrait", size: :portrait) %>
+            <div class="vet-card__body">
+              <h3>Dr. <%= vet.full_name %></h3>
+              <% if vet.specialty.present? %>
+                <span class="vet-card__specialty"><%= vet.specialty %></span>
+              <% end %>
+              <p>
+                <% if (next_slot = @next_slot_by_vet[vet]) %>
+                  Next: <%= next_slot.strftime("%a %-d %b, %H:%M") %>
+                <% else %>
+                  No availability this month
+                <% end %>
+              </p>
+              <%= link_to "Book", clinic_path(@clinic, vet_id: vet.id, pet_id: params[:pet_id], anchor: "booking"),
+                          class: "vet-card__book" %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="clinic-team__empty">No veterinarians are listed for this clinic yet.</p>
+    <% end %>
+  </section>
 </main>

@@ -1,19 +1,33 @@
-<main class="container my-4">
-  <%# Title on the left, account menu on the right (same row, like the homepage) %>
-  <% content_for :inline_account_menu, "true" %>
-  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="mb-0">Your appointments</h1>
-    <%= render "shared/account_menu" %>
-  </div>
-  <% if @appointments.any? %>
-    <% @appointments.each do |appointment| %>
-      <article class="card p-3 my-3">
-        <h2 class="h5"><%= appointment.pet.name %> · <%= appointment.reason %></h2>
-        <p class="mb-1"><%= appointment.starts_at ? l(appointment.starts_at, format: :long) : "Date not set" %></p>
-        <p class="mb-0"><%= appointment.vet.full_name %> · <%= appointment.vet.clinic.name %> · <%= appointment.status %></p>
-      </article>
-    <% end %>
+<% content_for :title, "Appointments · Animals" %>
+
+<main class="clinic-page">
+  <%= render "shared/page_topbar", title: "Appointments", subtitle: "Your visits and requests" %>
+
+  <% if @to_answer.empty? && @upcoming.empty? && @past.empty? %>
+    <div class="clinic-page__empty">
+      <i class="fa-regular fa-calendar"></i>
+      <h2>No appointments yet</h2>
+      <p>Pick a clinic and a free time to request your first visit.</p>
+      <%= link_to "Find a clinic", clinics_path, class: "booking-submit d-inline-flex w-auto mt-3 px-4" %>
+    </div>
   <% else %>
-    <p>No appointments yet.</p>
+    <% if @to_answer.any? %>
+      <h2 class="appt-heading">Needs your answer <span><%= @to_answer.size %></span></h2>
+      <%= render partial: "appointments/appointment", collection: @to_answer %>
+    <% end %>
+
+    <h2 class="appt-heading">Upcoming</h2>
+    <% if @upcoming.any? %>
+      <%= render partial: "appointments/appointment", collection: @upcoming %>
+    <% else %>
+      <p class="appt-empty">Nothing planned. <%= link_to "Book a visit", clinics_path %></p>
+    <% end %>
+
+    <% if @past.any? %>
+      <h2 class="appt-heading">Past & declined</h2>
+      <div class="appt-past">
+        <%= render partial: "appointments/appointment", collection: @past %>
+      </div>
+    <% end %>
   <% end %>
 </main>

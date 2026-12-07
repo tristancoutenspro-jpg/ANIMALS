@@ -15,6 +15,9 @@ class PetsControllerTest < ActionDispatch::IntegrationTest
     get pet_path(@pet)
     assert_response :success
     assert_match "Max", response.body
+    # The account menu lives in the fixed top bar, once, like on every page
+    assert_select ".app-topbar .account-menu", 1
+    assert_select ".app-topbar .glass-back"
   end
 
   test "owner can update the weight" do
@@ -29,6 +32,22 @@ class PetsControllerTest < ActionDispatch::IntegrationTest
     patch pet_path(@pet), params: { pet: { weight: 12 } }
     assert_response :not_found
     assert_equal 10, @pet.reload.weight
+  end
+
+  test "owner can remove their pet and goes back to where they came from" do
+    sign_in @owner
+    assert_difference -> { Pet.count }, -1 do
+      delete pet_path(@pet), headers: { "HTTP_REFERER" => profile_url }
+    end
+    assert_redirected_to profile_url
+  end
+
+  test "another user cannot remove the pet" do
+    sign_in @other
+    assert_no_difference -> { Pet.count } do
+      delete pet_path(@pet)
+    end
+    assert_response :not_found
   end
 
   test "another user gets a 404" do

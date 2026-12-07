@@ -9,22 +9,37 @@
 #
 # Usage: statuses = PetStatus.for(pets)  # => { pet_id => PetStatus }
 class PetStatus
-  KINDS = %i[treatment vet birthday ok].freeze # most to least important
   SOON = 7 # days
 
-  attr_reader :kind, :label
+  # date: day of the event (today for a treatment, the visit's day, the birthday), nil when all good.
+  # The homepage badge links to that day in the calendar.
+  attr_reader :kind, :label, :date
 
-  def initialize(kind, label)
+  # Set by .for:
+  # - care: [day, 0 for a vet visit / 1 for a treatment] of the pet's nearest care, vet visit
+  #   (within SOON days) or ongoing treatment (today), nil when none; see #featured_key
+  # - birthday: a :birthday status when it's the pet's birthday today (badge + confetti), else nil
+  attr_accessor :care, :birthday
+
+  def initialize(kind, label, date = nil)
     @kind = kind
     @label = label
-  end
-
-  def priority
-    KINDS.index(kind)
+    @date = date
   end
 
   def ok?
     kind == :ok
+  end
+
+  # Sort key for the large homepage card:
+  #   1. the nearest care (same day: a vet visit, a set time not to miss, before a treatment)
+  #   2. otherwise, the pet whose birthday is today
+  #   3. otherwise, nothing special (the page picks a "pet of the day")
+  def featured_key
+    return [0, *care] if care
+    return [1] if birthday
+
+    [2]
   end
 
   # Computes the status of all pets with 2 queries in total (not one per pet)
@@ -38,17 +53,33 @@ class PetStatus
                              .group_by(&:pet_id)
 
     pets.to_h do |pet|
-      [pet.id, build(pet, treatments.fetch(pet.id, []), next_visits[pet.id]&.first, today)]
+      [pet.id, status_for(pet, treatments.fetch(pet.id, []), next_visits[pet.id]&.first, today)]
     end
+  end
+
+  # The badge status, plus the nearest care (large card) and today's birthday (confetti)
+  def self.status_for(pet, treatments, next_visit, today)
+    status = build(pet, treatments, next_visit, today)
+    status.care = nearest_care(treatments, next_visit, today)
+    status.birthday = new(:birthday, birthday_label(pet, today), today) if days_until_birthday(pet, today)&.zero?
+    status
+  end
+
+  # [day, rank] of the pet's nearest care (same day: the vet visit, rank 0, first), nil when none
+  def self.nearest_care(treatments, next_visit, today)
+    cares = []
+    cares << [next_visit.starts_at.to_date, 0] if next_visit
+    cares << [today, 1] if treatments.any?
+    cares.min
   end
 
   def self.build(pet, treatments, next_visit, today)
     if treatments.any?
-      new(:treatment, treatment_label(treatments, today))
+      new(:treatment, treatment_label(treatments, today), today)
     elsif next_visit
-      new(:vet, vet_label(next_visit.starts_at, today))
-    elsif days_until_birthday(pet, today)&.<=(SOON)
-      new(:birthday, birthday_label(pet, today))
+      new(:vet, vet_label(next_visit.starts_at, today), next_visit.starts_at.to_date)
+    elsif (days = days_until_birthday(pet, today))&.<=(SOON)
+      new(:birthday, birthday_label(pet, today), today + days)
     else
       new(:ok, "All good")
     end
@@ -89,5 +120,6 @@ class PetStatus
     (birthday - today).to_i
   end
 
-  private_class_method :build, :treatment_label, :vet_label, :birthday_label, :days_until_birthday
+  private_class_method :status_for, :build, :nearest_care, :treatment_label,
+                       :vet_label, :birthday_label, :days_until_birthday
 end

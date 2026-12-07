@@ -1,0 +1,25 @@
+# Base for photos any signed-in account may see (clinic covers, vet portraits).
+# Active Storage routes are disabled in this app, so photos are streamed from here.
+# Subclasses define #photo_record.
+class PublicPhotosController < ApplicationController
+  include SendsPhotos
+
+  skip_before_action :authenticate_user!
+  skip_after_action :verify_authorized
+  before_action :authenticate_account!
+
+  def show
+    photo = photo_record.photo
+    return head :not_found unless photo.attached?
+
+    send_photo photo
+  end
+
+  private
+
+  def authenticate_account!
+    return if user_signed_in? || vet_signed_in?
+
+    redirect_to new_user_session_path
+  end
+end

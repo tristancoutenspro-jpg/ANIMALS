@@ -1,18 +1,20 @@
 module Vets
-  class PetFilesController < ApplicationController
-    skip_before_action :authenticate_user!
-    before_action :authenticate_vet!
+  # Veterinarians add medical records (notes, treatment, reports) to a clinic patient.
+  class PetFilesController < BaseController
     before_action :set_pet
 
     def new
-      @pet_file = @pet.pet_files.new
-      @appointments = current_vet.appointments.where(pet: @pet).order(starts_at: :desc)
+      @pet_file = @pet.pet_files.new(start_date: Date.current)
+      authorize [:vets, @pet_file]
+      load_appointments
     end
 
     def create
       @pet_file = @pet.pet_files.new(pet_file_params)
       @pet_file.vet = current_vet
-      @appointments = current_vet.appointments.where(pet: @pet).order(starts_at: :desc)
+      authorize [:vets, @pet_file]
+      load_appointments
+
       appointment_id = params.dig(:pet_file, :appointment_id)
       if appointment_id.present?
         @pet_file.appointment = @appointments.find_by(id: appointment_id)
@@ -29,9 +31,11 @@ module Vets
     private
 
     def set_pet
-      @pet = Pet.where(vet: current_vet)
-                .or(Pet.where(id: current_vet.appointments.select(:pet_id)))
-                .find(params[:pet_id])
+      @pet = current_clinic.patients.find(params[:pet_id])
+    end
+
+    def load_appointments
+      @appointments = current_vet.appointments.where(pet: @pet).order(starts_at: :desc)
     end
 
     def pet_file_params

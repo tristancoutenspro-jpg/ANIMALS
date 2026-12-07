@@ -1,15 +1,15 @@
 class PetPhotosController < ApplicationController
+  include SendsPhotos
+
   skip_before_action :authenticate_user!
+  skip_after_action :verify_authorized
   before_action :authenticate_account!
   before_action :set_pet
   before_action :authorize_access!
 
   def show
-    blob = @pet.photo.blob
-    send_data blob.download,
-              filename: blob.filename.to_s,
-              type: blob.content_type || "application/octet-stream",
-              disposition: "inline"
+    skip_authorization # Access was checked by authorize_access! before this action.
+    send_photo @pet.photo
   end
 
   private
@@ -29,8 +29,7 @@ class PetPhotosController < ApplicationController
     allowed = if user_signed_in?
                 current_user.pets.exists?(id: @pet.id)
               else
-                current_vet.pets.exists?(id: @pet.id) ||
-                  current_vet.appointments.exists?(pet_id: @pet.id)
+                current_vet.active_member? && current_vet.clinic.patients.exists?(id: @pet.id)
               end
     head :not_found unless allowed
   end

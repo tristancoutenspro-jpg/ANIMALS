@@ -1,0 +1,25 @@
+<%# Shared sign-in form (owners and clinic professionals). Local: email %>
+<div class="auth">
+  <div class="auth__card">
+    <p class="auth__brand"><i class="fa-solid fa-paw"></i> Animals</p>
+    <h1>Log in</h1>
+    <p class="auth__lead">Pet owners and clinic teams use the same page.</p>
+
+    <%= form_with scope: :login, url: login_path, method: :post, data: { turbo: false } do |f| %>
+      <div class="mb-3">
+        <%= f.label :email, "Email", class: "form-label" %>
+        <%= f.email_field :email, value: local_assigns[:email], autofocus: true, autocomplete: "email", required: true, class: "form-control" %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :password, "Password", class: "form-label" %>
+        <%= f.password_field :password, autocomplete: "current-password", required: true, class: "form-control" %>
+      </div>
+      <%= f.submit "Log in", class: "auth__submit" %>
+    <% end %>
+
+    <p class="auth__foot">
+      New here? <%= link_to "Create an account", signup_path %><br>
+      <%= link_to "Forgot your password?", new_user_password_path %>
+    </p>
+  </div>
+</div>

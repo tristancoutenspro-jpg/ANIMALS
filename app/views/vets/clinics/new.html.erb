@@ -1,0 +1,9 @@
+<% content_for :title, "Create a clinic · Animals" %>
+<div class="vet-shell vet-shell--narrow">
+  <%= link_to vets_onboarding_path, class: "d-inline-block mb-3" do %><i class="fa-solid fa-arrow-left"></i> Back<% end %>
+  <div class="vet-page-head"><h1>Create your clinic</h1></div>
+  <section class="vp-card">
+    <p class="vet-muted">You'll be its admin: you can edit its details and approve the vets and staff who ask to join.</p>
+    <%= render "vets/clinics/form", clinic: @clinic, submit_label: "Create clinic" %>
+  </section>
+</div>

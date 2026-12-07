@@ -10,7 +10,7 @@
 
 .pet-profile__hero {
   height: 260px;
-  border-radius: 28px;
+  border-radius: $radius-card;
   background: $peach;
   box-shadow: 0 10px 30px rgba($charcoal, 0.08);
 }
@@ -83,7 +83,7 @@
 /* BIRTHDAY */
 
 .pet-profile__birthday {
-  border-radius: 16px;
+  border-radius: $radius-control;
   background: rgba($orange, 0.15);
 
   i {
@@ -102,7 +102,11 @@
 /* STATS */
 
 .pet-profile__stat {
-  border-radius: 20px;
+  // Centered; icons and values on the same rows in the 3 boxes
+  // (the age box just has one more small line: "years old")
+  align-items: center;
+  text-align: center;
+  border-radius: $radius-card;
   transition: transform 0.2s;
 
   &:hover {
@@ -162,7 +166,7 @@
 
 .pet-profile__card {
   border: 1px solid $border;
-  border-radius: 22px;
+  border-radius: $radius-card;
 }
 
 .pet-profile__card-title {
@@ -187,7 +191,7 @@
 .pet-profile__notes {
   background: $light-blue;
   border-left: 4px solid #4A7BD0;
-  border-radius: 12px;
+  border-radius: $radius-control;
   line-height: 1.6;
   color: $charcoal;
 
@@ -198,7 +202,7 @@
 
 .pet-profile__empty {
   background: $peach;
-  border-radius: 14px;
+  border-radius: $radius-control;
 
   i {
     color: $mint-dark;
@@ -274,3 +278,8 @@
     font-size: 15px;
   }
 }
+
+// Corners from the shared scale (these used Bootstrap's .rounded-pill before)
+.pet-profile__sticker { border-radius: $radius-control; }
+.pet-profile__badge,
+.pet-profile__pill { border-radius: $radius-chip; }
