@@ -1,0 +1,9 @@
+<%# app/views/shared/_paw_button.html.erb %>
+<% unless controller_name == "chats" %>
+  <% pet_id = (@pet.id if @pet.is_a?(Pet) && @pet.persisted? && @pet.user_id == current_user.id) %>
+  <%= button_to chats_path, params: { pet_id: pet_id }.compact, class: "paw-button",
+      form: { class: "paw-button__form", data: { turbo_frame: "_top" } },
+      title: "Chat with Paw", aria: { label: "Chat with Paw" } do %>
+    <i class="fa-solid fa-paw"></i>
+  <% end %>
+<% end %>

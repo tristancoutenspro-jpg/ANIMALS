@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_115901) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,7 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_115901) do
 
   create_table "chats", force: :cascade do |t|
     t.string "title"
-    t.bigint "pet_id", null: false
+    t.bigint "pet_id"
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_115901) do
     t.bigint "vet_id"
     t.text "medical_summary"
     t.datetime "medical_summary_generated_at"
+    t.text "system_prompt"
     t.index ["user_id"], name: "index_pets_on_user_id"
     t.index ["vet_id"], name: "index_pets_on_vet_id"
   end

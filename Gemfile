@@ -52,6 +52,11 @@ gem "font-awesome-sass", "~> 6.1"
 gem "simple_form", github: "heartcombo/simple_form"
 gem "sassc-rails"
 
+gem "ruby_llm", "~> 2.2"
+gem "kramdown"
+gem "kramdown-parser-gfm"
+gem "rouge"
+
 group :development, :test do
   gem "dotenv-rails"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

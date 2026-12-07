@@ -1,16 +1,44 @@
 class MessagesController < ApplicationController
-  SYSTEM_PROMPT = "You are a Pet Care Assistant.\n\nI am an owner of one or more pets.\n\nHelp me .\n\nAnswer concisely in Markdown."
+  # app/controllers/messages_controller.rb
+  SYSTEM_PROMPT = <<~PROMPT
+    You are Paw, the friendly pet care assistant of the Animals app.
+    I am an owner of one or more pets.
+    Help me keep my pets healthy: work with me on possible diagnoses, help me find care,
+    and give me advice and useful information about my pets.
+    For anything urgent or serious, tell me to contact a vet straight away.
+    Answer concisely in Markdown.
+  PROMPT
 
   def create
     @chat = current_user.chats.find(params[:chat_id])
-    @challenge = @chat.challenge
+    authorize @chat, :show?
+    @pet = @chat.pet
 
-    @message = Message.new(message_params)
-    @message.chat = @chat
-    @message.role = "user"
+    @message = @chat.messages.new(message_params.merge(role: "user"))
 
     if @message.save
-      # ...
+      response = RubyLLM.chat.with_instructions(instructions).ask(@message.content)
+      @chat.messages.create!(role: "assistant", content: response.content)
+      redirect_to chat_path(@chat)
+    else
+      render "chats/show", status: :unprocessable_entity
     end
+  end
+
+  private
+
+  def message_params
+    params.require(:message).permit(:content)
+  end
+
+  def pet_context
+    pets = @pet ? [@pet] : current_user.pets
+    return "The owner hasn't added any pets yet." if pets.empty?
+
+    "Here is the context of the owner's pet(s):\n\n" + pets.map(&:paw_context).join("\n\n")
+  end
+
+  def instructions
+    [SYSTEM_PROMPT, pet_context].join("\n\n")
   end
 end
