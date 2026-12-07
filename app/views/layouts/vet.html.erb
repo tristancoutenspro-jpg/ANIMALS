@@ -42,13 +42,17 @@
       </div>
 
       <div class="vet-nav__user">
-        <span>
-          <%= current_vet.title_name %>
-          <small>
-            <%= current_vet.active_member? ? current_vet.clinic.name : "No clinic yet" %>
-            · <%= current_vet.clinic_admin? ? "Admin" : current_vet.role.humanize %>
-          </small>
-        </span>
+        <%# Avatar + name open the vet's own profile (name and photo) %>
+        <%= link_to edit_vets_profile_path, class: "vet-nav__me", aria: { label: "My profile" } do %>
+          <%= vet_avatar(current_vet, css_class: "vet-nav__avatar") %>
+          <span>
+            <%= current_vet.title_name %>
+            <small>
+              <%= current_vet.active_member? ? current_vet.clinic.name : "No clinic yet" %>
+              · <%= current_vet.clinic_admin? ? "Admin" : current_vet.role.humanize %>
+            </small>
+          </span>
+        <% end %>
         <%= button_to "Log out", destroy_vet_session_path, method: :delete, class: "vet-nav__logout" %>
       </div>
     </nav>

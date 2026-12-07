@@ -4,6 +4,8 @@ class Vet < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  include HasPhoto # profile photo shown to owners when they book
+
   enum :role, { veterinarian: 0, staff: 1 }, validate: true
   attr_readonly :role
 
@@ -18,6 +20,11 @@ class Vet < ApplicationRecord
 
   validates :first_name, :last_name, presence: true
   validate :email_not_used_by_an_owner
+
+  # "AH" for August Hardenberg: shown when there is no photo
+  def initials
+    "#{first_name.to_s.first}#{last_name.to_s.first}".upcase
+  end
 
   def active_membership
     return nil if clinic_id.blank?

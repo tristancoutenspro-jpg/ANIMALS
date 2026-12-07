@@ -1,0 +1,25 @@
+<%# Photo upload with a preview of the current one and a "remove" option.
+    Locals: f (form builder), record (Clinic or Vet), preview_path (nil when no photo),
+    label, hint, shape ("wide" for a clinic cover, "round" for a portrait) %>
+<div class="vet-photo-field">
+  <span class="<%= "vet-photo-field__preview vet-photo-field__preview--#{shape}" %>">
+    <% if preview_path %>
+      <%= image_tag preview_path, alt: "" %>
+    <% else %>
+      <i class="fa-solid fa-camera"></i>
+    <% end %>
+  </span>
+  <div class="vet-photo-field__body">
+    <%= f.label :photo, label, class: "form-label fw-semibold mb-1" %>
+    <%= f.file_field :photo, accept: "image/jpeg,image/png", class: "form-control" %>
+    <small class="vet-muted"><%= hint %></small>
+    <% if record.errors[:photo].any? %>
+      <div class="invalid-feedback d-block"><%= record.errors.full_messages_for(:photo).to_sentence %></div>
+    <% end %>
+    <% if preview_path %>
+      <label class="vet-photo-field__remove">
+        <%= check_box_tag :remove_photo, "1", false %> Remove this photo
+      </label>
+    <% end %>
+  </div>
+</div>

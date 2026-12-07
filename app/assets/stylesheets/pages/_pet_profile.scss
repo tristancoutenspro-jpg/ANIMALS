@@ -102,6 +102,10 @@
 /* STATS */
 
 .pet-profile__stat {
+  // Centered; icons and values on the same rows in the 3 boxes
+  // (the age box just has one more small line: "years old")
+  align-items: center;
+  text-align: center;
   border-radius: 20px;
   transition: transform 0.2s;
 

@@ -15,7 +15,7 @@ Rails.application.routes.draw do
   resources :pets, only: %i[new create show edit update destroy] do
     resources :appointments, only: %i[new create]
   end
-  resources :appointments, only: %i[index update]
+  resources :appointments, only: %i[index show update] # show = .ics file (add to calendar)
   resources :clinics, only: %i[index show] do
     resources :bookings, only: %i[new create]
   end
@@ -24,8 +24,11 @@ Rails.application.routes.draw do
   get "profile/photo", to: "profile_photos#show", as: :profile_photo
   get "pet_files/:pet_file_id/documents/:document_id", to: "pet_file_documents#show", as: :pet_file_document
   get "pets/:pet_id/photo", to: "pet_photos#show", as: :pet_photo
+  get "clinics/:clinic_id/photo", to: "clinic_photos#show", as: :clinic_photo
+  get "veterinarians/:vet_id/photo", to: "vet_photos#show", as: :vet_photo
 
   namespace :vets do
+    resource :profile, only: %i[edit update] # own name + photo
     resource :onboarding, only: :show
     resource :clinic, only: %i[new create edit update]
     resources :clinic_memberships, only: %i[create update destroy]

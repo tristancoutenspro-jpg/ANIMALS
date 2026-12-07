@@ -27,7 +27,12 @@ module Animals
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Clinics are in Madrid: times are shown and slots computed in Madrid time
+    # (stored in UTC in the database, as usual).
+    config.time_zone = "Madrid"
+    # "time" columns (clinic hours, vet availabilities) are wall-clock times of day:
+    # keep them as typed instead of converting them between UTC and Madrid.
+    config.active_record.time_zone_aware_types = [:datetime]
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

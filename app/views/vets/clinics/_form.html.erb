@@ -5,6 +5,10 @@
 <% end %>
 
 <%= simple_form_for clinic, url: vets_clinic_path, method: (clinic.persisted? ? :patch : :post) do |f| %>
+  <%# Cover photo shown to pet owners on the clinic list and page %>
+  <%= render "vets/shared/photo_field", f: f, record: clinic, shape: "wide",
+             preview_path: (photo_path_for(clinic) if clinic.persisted? && clinic.photo.persisted?),
+             label: "Clinic photo", hint: "Shown to pet owners. A wide photo of the front or the waiting room works best. JPG or PNG, max 5 MB." %>
   <%= f.input :name, required: true %>
   <%= f.input :address, required: true %>
   <%= f.input :specialty, placeholder: "General veterinary care" %>
