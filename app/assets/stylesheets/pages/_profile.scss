@@ -130,7 +130,7 @@ body:has(.profile) { background: $home-bg; }
   &__photo {
     width: 60px;
     height: 60px;
-    border-radius: 20px;
+    border-radius: $radius-card;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -207,7 +207,7 @@ body:has(.profile) { background: $home-bg; }
     align-items: center;
     gap: 12px;
     padding: 12px;
-    border-radius: 18px;
+    border-radius: $radius-control;
     color: $ink;
     text-decoration: none;
     transition: background 0.15s;
@@ -277,7 +277,7 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
   padding: 0;
   border: 0;
   border-top: $sheet-line;
-  border-radius: 32px 32px 0 0;
+  border-radius: ($radius-card + 4px) ($radius-card + 4px) 0 0; // bottom sheet: a touch softer than cards
   background: $sheet-glass;
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
@@ -302,7 +302,7 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
     gap: 8px;
     margin: -6px 0 14px;
     padding: 10px 14px;
-    border-radius: 14px;
+    border-radius: $radius-control;
     background: rgba($orange, 0.18);
     color: lighten($orange, 18%);
     font-size: 0.82rem;
@@ -388,7 +388,7 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
   &__errors {
     background: rgba($danger, 0.2);
     border-left: 4px solid $danger;
-    border-radius: 12px;
+    border-radius: $radius-control;
     padding: 10px 14px;
     margin-bottom: 12px;
     color: #FFC2BC;
@@ -424,7 +424,7 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
   &__field {
     background: $sheet-surface;
     border: $sheet-line;
-    border-radius: 18px;
+    border-radius: $radius-control;
     padding: 10px 16px;
     margin-bottom: 10px;
     transition: box-shadow 0.15s;
@@ -487,7 +487,7 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
     width: 84px;
     height: 84px;
     margin: 4px auto 14px;
-    border-radius: 26px;
+    border-radius: $radius-card;
     border: 3px solid rgba(255, 255, 255, 0.85);
     overflow: hidden;
     display: flex;
@@ -495,6 +495,9 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
     justify-content: center;
     font-size: 2rem;
     img { width: 100%; height: 100%; object-fit: cover; }
+
+    // Cancel-visit sheet (appointments page): neutral tile behind the species icon
+    &--visit { background: rgba(255, 255, 255, 0.12); color: #fff; }
   }
 
   h3 {

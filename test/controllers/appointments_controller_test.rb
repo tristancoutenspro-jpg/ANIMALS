@@ -13,6 +13,50 @@ class AppointmentsControllerTest < ActionDispatch::IntegrationTest
                               weight: 10, sex: "male", neutered: false)
     @appointment = Appointment.create!(pet: pet, vet: vet, status: :confirmed, reason: "Check-up",
                                        starts_at: 3.days.from_now.change(hour: 10))
+    @pet = pet
+    @vet = vet
+  end
+
+  test "the owner cancels a visit: it moves to the history and the slot is free again" do
+    Availability.create!(vet: @vet, weekday: @appointment.starts_at.wday, start_time: "09:00", end_time: "12:00")
+    assert_not VetSlots.new(@vet).open?(@appointment.starts_at)
+    sign_in @owner
+    get appointments_path
+    assert_select "#cancel-visit-#{@appointment.id} form[action=?]", cancel_appointment_path(@appointment)
+
+    patch cancel_appointment_path(@appointment)
+    assert_redirected_to appointments_path
+    assert @appointment.reload.cancelled?
+
+    follow_redirect!
+    assert_select ".appt-past .appt-status--cancelled", "Cancelled"
+    assert VetSlots.new(@vet).open?(@appointment.starts_at)
+  end
+
+  test "less than 2 hours before, the visit can't be cancelled in the app" do
+    @appointment.update_columns(starts_at: 1.hour.from_now)
+    sign_in @owner
+    get appointments_path
+    assert_select "#cancel-visit-#{@appointment.id}", 0
+    assert_select ".appt-card__note", /contact/
+
+    patch cancel_appointment_path(@appointment)
+    assert @appointment.reload.confirmed?
+    assert_equal "This visit can't be cancelled in the app anymore: please contact the clinic.", flash[:alert]
+  end
+
+  test "a visit proposed by the clinic is declined, not cancelled" do
+    @appointment.update!(status: :pending, initiated_by: :clinic)
+    sign_in @owner
+    patch cancel_appointment_path(@appointment)
+    assert @appointment.reload.pending?
+  end
+
+  test "another owner can't cancel it" do
+    sign_in @other_owner
+    patch cancel_appointment_path(@appointment)
+    assert_response :not_found
+    assert @appointment.reload.confirmed?
   end
 
   test "the owner downloads the visit as an .ics file" do

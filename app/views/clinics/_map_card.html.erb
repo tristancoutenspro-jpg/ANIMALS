@@ -1,0 +1,27 @@
+<%# Mini-card shown over the map when a clinic marker is tapped %>
+<%= link_to clinic_path(clinic), class: "clinic-map-card" do %>
+  <span class="clinic-map-card__thumb">
+    <% if clinic.photo.attached? %>
+      <%= image_tag photo_path_for(clinic, size: :thumb), alt: "" %>
+    <% else %>
+      <i class="fa-solid fa-house-medical"></i>
+    <% end %>
+  </span>
+  <span class="clinic-map-card__body">
+    <strong class="clinic-map-card__name"><%= clinic.name %></strong>
+    <span class="clinic-map-card__line">
+      <%= [clinic.specialty.presence, clinic.city].compact.join(" · ") %>
+    </span>
+    <span class="clinic-map-card__line">
+      <% if clinic.rating.present? %>
+        <span class="clinic-card__rating"><i class="fa-solid fa-star"></i> <%= clinic.rating %>/5</span>
+      <% end %>
+      <% open_now = clinic.open_now? %>
+      <% unless open_now.nil? %>
+        <%= "·" if clinic.rating.present? %>
+        <span class="<%= open_now ? 'clinic-card__open' : 'clinic-card__closed' %>"><%= open_now ? "Open now" : "Closed" %></span>
+      <% end %>
+    </span>
+  </span>
+  <i class="fa-solid fa-chevron-right clinic-map-card__arrow" aria-hidden="true"></i>
+<% end %>

@@ -19,6 +19,33 @@ class ClinicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".clinic-slots__row", 2
   end
 
+  test "the map gets one marker per listed clinic with coordinates" do
+    @clinic.update!(latitude: 40.42, longitude: -3.70)
+    Clinic.create!(name: "No Coords Vet", address: "Gran Vía 2, Madrid")
+    get clinics_path
+    assert_response :success
+
+    markers = JSON.parse(css_select("[data-controller='clinic-map']").first["data-clinic-map-markers-value"])
+    assert_equal [@clinic.id], markers.pluck("id")
+    assert_includes markers.first["info_html"], "Central Vet"
+    assert_select ".clinic-map-toggle"
+  end
+
+  test "the map follows the search" do
+    @clinic.update!(latitude: 40.42, longitude: -3.70)
+    Clinic.create!(name: "Retiro Pets", address: "Calle Alcalá 3, Madrid", latitude: 40.41, longitude: -3.68)
+    get clinics_path(query: "Retiro")
+
+    markers = JSON.parse(css_select("[data-controller='clinic-map']").first["data-clinic-map-markers-value"])
+    assert_equal ["Retiro Pets"], markers.map { |marker| Clinic.find(marker["id"]).name }
+  end
+
+  test "no map nor toggle when no clinic has coordinates" do
+    get clinics_path
+    assert_select ".clinic-explorer__map", 0
+    assert_select ".clinic-map-toggle", 0
+  end
+
   test "the clinic page opens on the asked day" do
     day = Date.current + 10
     get clinic_path(@clinic, date: day.iso8601)

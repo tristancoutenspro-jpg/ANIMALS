@@ -27,7 +27,7 @@ body:has(.account) { background: $home-bg; }
   &__errors {
     background: #fff;
     border-left: 4px solid #C2413B;
-    border-radius: 12px;
+    border-radius: $radius-control;
     padding: 10px 14px;
     color: #C2413B;
     font-size: 0.85rem;
@@ -48,7 +48,7 @@ body:has(.account) { background: $home-bg; }
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 18px;
+  border-radius: $radius-control;
   transition: box-shadow 0.15s;
 
   &:focus-within { box-shadow: 0 0 0 2px $mint; }

@@ -9,8 +9,8 @@ class AppointmentsController < ApplicationController
                               .order(starts_at: :asc).to_a
     now = Time.current
     @to_answer = appointments.select { |a| a.pending? && a.initiated_by_clinic? && a.starts_at > now }
-    @upcoming = appointments.select { |a| a.starts_at > now && !a.rejected? } - @to_answer
-    @past = appointments.reject { |a| a.starts_at > now && !a.rejected? }.reverse.first(20)
+    @upcoming = appointments.select { |a| a.starts_at > now && !a.rejected? && !a.cancelled? } - @to_answer
+    @past = (appointments - @upcoming - @to_answer).reverse.first(20) # past, declined and cancelled
   end
 
   # .ics file of one of the owner's appointments, to add it to the phone's calendar
@@ -42,6 +42,21 @@ class AppointmentsController < ApplicationController
       redirect_to appointments_path, notice: "Appointment requested."
     else
       render :new, status: :unprocessable_entity
+    end
+  end
+
+  # The owner calls off one of their visits (confirmed, or their own pending request),
+  # up to Appointment::CANCEL_DEADLINE before it. The slot becomes free again.
+  def cancel
+    appointment = Appointment.joins(:pet).where(pets: { user_id: current_user.id }).find(params[:id])
+    skip_authorization
+
+    if appointment.cancellable? && appointment.cancelled!
+      clinic_name = appointment.vet&.clinic&.name || "The clinic"
+      redirect_to appointments_path, notice: "Visit cancelled. #{clinic_name} can see it."
+    else
+      redirect_to appointments_path,
+                  alert: "This visit can't be cancelled in the app anymore: please contact the clinic."
     end
   end
 

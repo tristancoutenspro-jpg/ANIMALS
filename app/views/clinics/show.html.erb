@@ -15,7 +15,7 @@
   <header class="clinic-show__hero">
     <%# Clinic photo when there is one, otherwise the same icon as on the clinic cards %>
     <% if @clinic.photo.attached? %>
-      <%= image_tag photo_path_for(@clinic), alt: "", class: "clinic-show__photo" %>
+      <%= image_tag photo_path_for(@clinic, size: :cover), alt: "", class: "clinic-show__photo" %>
     <% else %>
       <span class="clinic-card__icon"><i class="fa-solid fa-house-medical"></i></span>
     <% end %>
@@ -190,7 +190,7 @@
         <% @vets.each do |vet| %>
           <article class="vet-card">
             <%# Mint banner filled by the vet's photo (big initials when there is none) %>
-            <%= vet_avatar(vet, css_class: "vet-card__portrait") %>
+            <%= vet_avatar(vet, css_class: "vet-card__portrait", size: :portrait) %>
             <div class="vet-card__body">
               <h3>Dr. <%= vet.full_name %></h3>
               <% if vet.specialty.present? %>

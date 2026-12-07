@@ -38,6 +38,15 @@ module PagesHelper
     "#{block}--pet-#{index % HOME_PET_COLOR_COUNT}"
   end
 
+  # On the pet's birthday: the card throws confetti in the pet's color
+  # (birthday_confetti_controller.js), once per pet and per day
+  def birthday_confetti_attributes(pet, status)
+    return unless status.birthday
+
+    tag.attributes(data: { controller: "birthday-confetti",
+                           birthday_confetti_key_value: "#{pet.id}-#{Date.current.iso8601}" })
+  end
+
   # "Golden Retriever · 3 years"
   def pet_summary(pet)
     [pet.breed.presence, (pluralize(pet.age, "year") if pet.age)].compact.join(" · ")

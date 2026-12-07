@@ -6,7 +6,8 @@ class User < ApplicationRecord
   PHOTO_MAX_SIZE = 5.megabytes
 
   has_many :pets, dependent: :destroy
-  has_one_attached :photo # optional profile photo; without one, a placeholder is shown
+  # Optional profile photo (without one, a placeholder is shown), with light cropped versions
+  has_one_attached(:photo) { |attachable| PhotoSizes.define(attachable) }
 
   validate :photo_is_valid
 

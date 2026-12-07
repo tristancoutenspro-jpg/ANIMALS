@@ -4,7 +4,7 @@
   <!-- HERO -->
   <div class="pet-profile__hero position-relative overflow-hidden mb-3">
     <% if @pet.photo.attached? %>
-      <%= image_tag pet_photo_path(@pet), alt: @pet.name, class: "w-100 h-100 object-fit-cover" %>
+      <%= image_tag photo_path_for(@pet, size: :large), alt: @pet.name, style: photo_focus_style(@pet), class: "w-100 h-100 object-fit-cover" %>
     <% else %>
       <div class="pet-profile__placeholder w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-2">
         <i class="fa-solid <%= species_icon(@pet) %>"></i>
@@ -12,7 +12,7 @@
       </div>
     <% end %>
 
-    <span class="pet-profile__sticker position-absolute top-0 start-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-white shadow-sm fw-bold small">
+    <span class="pet-profile__sticker position-absolute top-0 start-0 m-3 d-inline-flex align-items-center gap-2 px-3 py-2 bg-white shadow-sm fw-bold small">
       <i class="fa-solid <%= species_icon(@pet) %>"></i>
       <%= @pet.species.capitalize %>
     </span>
@@ -103,7 +103,7 @@
         <p class="text-secondary small mb-0">Notes added to <%= @pet.name %>'s profile</p>
       </div>
 
-      <span class="pet-profile__badge badge rounded-pill px-3 py-2">
+      <span class="pet-profile__badge badge px-3 py-2">
         <i class="fa-solid fa-heart-pulse"></i> Health record
       </span>
     </div>
@@ -141,7 +141,7 @@
 
     <div class="pet-profile__row d-flex justify-content-between align-items-center gap-3 py-3">
       <span class="text-secondary"><i class="fa-solid fa-scissors me-2"></i> Neutered</span>
-      <strong class="pet-profile__pill <%= @pet.neutered ? 'pet-profile__pill--yes' : 'pet-profile__pill--no' %> rounded-pill px-3 py-1 small">
+      <strong class="pet-profile__pill <%= @pet.neutered ? 'pet-profile__pill--yes' : 'pet-profile__pill--no' %> px-3 py-1 small">
         <%= @pet.neutered ? "Yes" : "No" %>
       </strong>
     </div>

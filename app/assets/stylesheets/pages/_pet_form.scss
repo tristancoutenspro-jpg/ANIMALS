@@ -17,7 +17,7 @@
 
   .form-control {
     border: 1px solid $border;
-    border-radius: 14px;
+    border-radius: $radius-control;
     padding: 0.65rem 0.9rem;
     color: $charcoal;
     transition: border-color 0.2s, box-shadow 0.2s;
@@ -37,7 +37,7 @@
 
 .pet-form__hero {
   min-height: 170px;
-  border-radius: 28px;
+  border-radius: $radius-card;
   box-shadow: 0 10px 30px rgba($charcoal, 0.08);
   background:
     radial-gradient(circle, rgba($white, 0.7) 6px, transparent 7px) 0 0 / 36px 36px,
@@ -67,7 +67,7 @@
 .pet-form__dropzone {
   min-height: 130px;
   border: 2px dashed rgba($mint-dark, 0.4);
-  border-radius: 22px;
+  border-radius: $radius-card;
   background: rgba($mint, 0.35);
   color: $mint-dark;
   cursor: pointer;
@@ -97,7 +97,7 @@
 
 .pet-form__card {
   border: 1px solid $border;
-  border-radius: 22px;
+  border-radius: $radius-card;
 }
 
 .pet-form__card-title {
@@ -115,7 +115,7 @@
 
 .pet-form__pill {
   border: 1px solid $border;
-  border-radius: 999px;
+  border-radius: $radius-control;
   background: $white;
   color: $charcoal;
   font-weight: 700;
@@ -184,7 +184,7 @@
   background: $light-blue;
   border: none;
   border-left: 4px solid #4A7BD0;
-  border-radius: 12px;
+  border-radius: $radius-control;
   line-height: 1.6;
 
   &:focus {
@@ -197,7 +197,7 @@
 
 .pet-form__submit {
   border: none;
-  border-radius: 999px;
+  border-radius: $radius-control;
   background: $mint-dark;
   color: $white;
   font-family: $headers-font;

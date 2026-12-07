@@ -7,7 +7,8 @@ module Vets
       now = Time.current
       @tabs = {
         "requests" => scope.pending.initiated_by_owner.where(starts_at: now..).order(:starts_at),
-        "upcoming" => scope.confirmed.where(starts_at: now..).order(:starts_at),
+        # Cancelled by the owner: kept in the list (with a "Cancelled" badge) so the vet knows
+        "upcoming" => scope.where(status: %i[confirmed cancelled]).where(starts_at: now..).order(:starts_at),
         "waiting"  => scope.pending.initiated_by_clinic.where(starts_at: now..).order(:starts_at),
         "past"     => scope.where(starts_at: ...now).where.not(status: :pending).order(starts_at: :desc).limit(50)
       }

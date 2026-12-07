@@ -32,7 +32,7 @@
         <% @pets.each do |pet| %>
           <% events = @today_events_by_pet.fetch(pet, []) %>
           <% selected = pet == @selected_pet %>
-          <% filterable = @pets.size > 1 # with one pet, the card just scrolls to the calendar %>
+          <% filterable = @pets.size > 1 # with one pet there is nothing to filter %>
           <article class="<%= class_names("cal-pet", home_pet_color_class(pet, "cal-pet"), "is-selected" => selected) %>">
             <%# The whole card is a link (stretched over it): show only this pet in "Up next" and the
                 calendar, without moving the page (Turbo frame); tap the selected card again = all pets.
@@ -44,7 +44,7 @@
             <%# Top: photo (or species icon) with the name on it %>
             <div class="<%= class_names("cal-pet__photo", "cal-pet__photo--image" => pet.photo.attached?) %>">
               <% if pet.photo.attached? %>
-                <%= image_tag pet_photo_path(pet), alt: "" %>
+                <%= image_tag photo_path_for(pet, size: :large), alt: "", style: photo_focus_style(pet) %>
               <% else %>
                 <i class="fa-solid <%= pet.species_icon %> cal-pet__species"></i>
               <% end %>
@@ -111,9 +111,10 @@
 
     <%# ===== 3. UP NEXT: the nearest coming vet visit (of the selected pet, or of any pet) ===== %>
     <% if @next_appointment %>
-      <% appt_day = @next_appointment.starts_at.to_date %>
       <div class="cal-next">
-        <%= link_to calendar_nav_path(appt_day, day: appt_day), class: "cal-next__main", aria: { label: "Next vet visit, see it in the calendar" } do %>
+        <%# Opens the Appointments page on this visit (leaves the calendar Turbo Frame) %>
+        <%= link_to appointments_path(anchor: dom_id(@next_appointment)), class: "cal-next__main",
+                    data: { turbo_frame: "_top" }, aria: { label: "Next vet visit, see it in my appointments" } do %>
           <span class="cal-next__date">
             <small><%= @next_appointment.starts_at.strftime("%b") %></small>
             <strong><%= @next_appointment.starts_at.day %></strong>

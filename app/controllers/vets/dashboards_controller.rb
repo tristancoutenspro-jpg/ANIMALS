@@ -25,7 +25,7 @@ module Vets
     def load_calendar
       first_day = @month.beginning_of_month.beginning_of_week
       last_day = @month.end_of_month.end_of_week
-      appointments = appointment_scope.where.not(status: :rejected)
+      appointments = appointment_scope.where.not(status: %i[rejected cancelled])
                                 .where(starts_at: first_day.in_time_zone.beginning_of_day..last_day.in_time_zone.end_of_day)
                                 .includes(:vet, pet: :user).order(:starts_at)
 

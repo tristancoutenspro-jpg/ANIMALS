@@ -1,0 +1,6 @@
+<%# Today's status badge, plus a birthday badge on the pet's birthday
+    (unless the status already is the birthday). Local: status (PetStatus) %>
+<span class="pet-badges">
+  <%= pet_status_badge(status) %>
+  <%= pet_status_badge(status.birthday) if status.birthday && status.kind != :birthday %>
+</span>
