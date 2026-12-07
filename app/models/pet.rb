@@ -9,7 +9,7 @@ class Pet < ApplicationRecord
   belongs_to :vet, optional: true
   has_many :pet_files, dependent: :destroy
   has_many :appointments, dependent: :destroy
-  has_one_attached :photo
+  has_one_attached(:photo) { |attachable| PhotoSizes.define(attachable) } # light cropped versions
 
   validates :name, presence: true
   validates :species, presence: true, inclusion: { in: SPECIES }

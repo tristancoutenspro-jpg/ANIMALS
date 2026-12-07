@@ -202,6 +202,7 @@
   &--pending { background: #FDEBC8; color: #8A5A00; }
   &--confirmed { background: $mint; color: #1F5A3D; }
   &--rejected { background: #FBE2E2; color: #9A2F2F; }
+  &--cancelled { background: #EFEFEF; color: $muted; text-decoration: line-through; }
   &--muted { background: #EFEFEF; color: $muted; }
 }
 
@@ -447,7 +448,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
 }
 
 .clinic-alert {
-  border-radius: 14px;
+  border-radius: $radius-control; // slim banner, also shown on the owner homepage
   background: $light-blue;
   color: $ink;
   font-size: 0.85rem;

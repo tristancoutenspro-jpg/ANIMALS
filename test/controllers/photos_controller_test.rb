@@ -37,7 +37,33 @@ class PhotosControllerTest < ActionDispatch::IntegrationTest
   test "the clinic list shows the photo with a versioned URL" do
     sign_in @owner
     get clinics_path
-    assert_select "img.clinic-card__photo[src=?]", clinic_photo_path(@clinic, v: @clinic.photo.blob_id)
+    assert_select "img.clinic-card__photo[src=?]", clinic_photo_path(@clinic, v: @clinic.photo.blob_id, size: :cover)
+  end
+
+  test "?size= sends the light auto-cropped WebP version" do
+    sign_in @owner
+    get clinic_photo_path(@clinic, size: :thumb, v: @clinic.photo.blob_id)
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    image = Vips::Image.new_from_buffer(response.body, "")
+    assert_equal [300, 300], [image.width, image.height]
+    assert_match "max-age=#{1.year.to_i}", response.headers["Cache-Control"]
+  end
+
+  test "an unknown size sends the original" do
+    sign_in @owner
+    get clinic_photo_path(@clinic, size: :huge)
+    assert_equal "image/png", response.media_type
+  end
+
+  test "the original is sent when the cropped version can't be made" do
+    # Not a real image: libvips fails on it, the page still gets the original file
+    @clinic.photo.attach(io: file_fixture("notes.txt").open, filename: "broken.png", content_type: "image/png",
+                         identify: false)
+    sign_in @owner
+    get clinic_photo_path(@clinic, size: :thumb)
+    assert_response :success
+    assert_equal "image/png", response.media_type
   end
 
   test "a clinic admin changes the clinic photo" do

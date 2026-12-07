@@ -4,7 +4,7 @@
                   else
                     appointment.status.capitalize
                   end %>
-<article class="appt-card">
+<article class="appt-card" id="<%= dom_id(appointment) %>">
   <div class="appt-card__date">
     <span><%= appointment.starts_at.strftime("%b") %></span>
     <strong><%= appointment.starts_at.day %></strong>
@@ -37,5 +37,53 @@
         <% end %>
       </div>
     <% end %>
+
+    <%# Cancel (up to 2 h before): opens a confirmation sheet below %>
+    <% if appointment.cancellable? %>
+      <div class="appt-card__actions">
+        <button type="button" class="appt-btn appt-btn--decline"
+                data-controller="sheet-opener" data-sheet-opener-id-value="cancel-visit-<%= appointment.id %>"
+                data-action="sheet-opener#open">
+          Cancel
+        </button>
+      </div>
+    <% elsif appointment.too_late_to_cancel? %>
+      <p class="appt-card__note">
+        <i class="fa-regular fa-clock"></i> Less than 2 h to go: to cancel, contact
+        <%= appointment.vet&.clinic ? link_to(appointment.vet.clinic.name, clinic_path(appointment.vet.clinic)) : "the clinic" %>.
+      </p>
+    <% end %>
   </div>
 </article>
+
+<% if appointment.cancellable? %>
+  <%# Confirmation sheet (same dark sheet as "Say goodbye" on the profile page) %>
+  <dialog id="cancel-visit-<%= appointment.id %>" class="sheet" aria-labelledby="cancel-visit-<%= appointment.id %>-title"
+          data-controller="sheet" data-action="click->sheet#closeOnBackdrop">
+    <div class="sheet__inner goodbye">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <span class="goodbye__photo goodbye__photo--visit">
+        <% if appointment.pet.photo.attached? %>
+          <%= image_tag photo_path_for(appointment.pet, size: :thumb), alt: "" %>
+        <% else %>
+          <i class="fa-solid <%= appointment.pet.species_icon %>"></i>
+        <% end %>
+      </span>
+      <h3 id="cancel-visit-<%= appointment.id %>-title">Cancel <%= appointment.pet.name %>’s visit?</h3>
+      <p>
+        <%= appointment.reason.presence || "Visit" %> · <%= appointment.starts_at.strftime("%a %-d %b, %H:%M") %>
+        <%= "· #{appointment.vet.clinic.name}" if appointment.vet&.clinic %>.
+        The clinic will see it as cancelled and the time becomes free for others.
+      </p>
+      <div class="goodbye__actions">
+        <button type="button" class="pill sheet__ghost-button sheet__wide-button" data-action="sheet#close">
+          Keep it
+        </button>
+        <%= button_to cancel_appointment_path(appointment), method: :patch,
+                      class: "pill goodbye__remove sheet__wide-button", form_class: "goodbye__form" do %>
+          <i class="fa-solid fa-xmark"></i> Cancel visit
+        <% end %>
+      </div>
+    </div>
+  </dialog>
+<% end %>

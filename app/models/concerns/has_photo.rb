@@ -7,7 +7,7 @@ module HasPhoto
   PHOTO_MAX_SIZE = 5.megabytes
 
   included do
-    has_one_attached :photo
+    has_one_attached(:photo) { |attachable| PhotoSizes.define(attachable) } # light cropped versions
     validate :photo_is_valid
   end
 

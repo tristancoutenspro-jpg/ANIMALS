@@ -6,6 +6,7 @@ class ClinicsController < ApplicationController
     # Morning / afternoon availability for the next 3 days on each card
     # (computed per vet over 3 days: fine for a handful of clinics)
     @availability_by_clinic = @clinics.to_a.index_with(&:half_day_availability)
+    @markers = map_markers(@clinics)
     skip_policy_scope
   end
 
@@ -20,6 +21,19 @@ class ClinicsController < ApplicationController
   end
 
   private
+
+  # One Mapbox marker per listed clinic that has coordinates (so the map follows the search).
+  # info_html is the mini-card shown when the marker is tapped, rendered server-side.
+  def map_markers(clinics)
+    clinics.select { |clinic| clinic.latitude && clinic.longitude }.map do |clinic|
+      {
+        id: clinic.id,
+        lat: clinic.latitude,
+        lng: clinic.longitude,
+        info_html: render_to_string(partial: "clinics/map_card", locals: { clinic: clinic }, formats: [:html])
+      }
+    end
+  end
 
   # The day picker shows one week at a time (the 30-day horizon cut into 7-day pages).
   # Week: ?week=N, else the week of ?date=, else the week of the first free day.

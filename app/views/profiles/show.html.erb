@@ -42,7 +42,7 @@
           <%= link_to pet_path(pet), class: "profile-companion__link" do %>
             <span class="profile-companion__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
               <% if pet.photo.attached? %>
-                <%= image_tag pet_photo_path(pet), alt: "" %>
+                <%= image_tag photo_path_for(pet, size: :thumb), alt: "" %>
               <% else %>
                 <i class="fa-solid <%= pet.species_icon %>"></i>
               <% end %>
@@ -157,7 +157,7 @@
         <div class="sheet__grabber" aria-hidden="true"></div>
         <span class="goodbye__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
           <% if pet.photo.attached? %>
-            <%= image_tag pet_photo_path(pet), alt: "" %>
+            <%= image_tag photo_path_for(pet, size: :thumb), alt: "" %>
           <% else %>
             <i class="fa-solid <%= pet.species_icon %>"></i>
           <% end %>

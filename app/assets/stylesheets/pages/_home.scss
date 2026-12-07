@@ -18,7 +18,7 @@ h1, h2 { font-family: $headers-font; font-weight: 700; }
 $home-bg: #F5F0E8;                                             // warm cream background
 $home-pet-colors: (#7C8BDB, #E09A3E, #3EA889, #D0457A, #9C6B3F); // 1 color per pet (order of @pets)
 $home-vet: #6E62D6;                                            // everything vet-related
-$home-radius: 24px;                                            // single card radius
+$home-radius: $radius-card;                                    // single card radius (config/_radius)
 $home-display-font: "Fraunces", "Georgia", "serif"; // loaded app-wide by config/_fonts.scss
 
 // Fixed top bar (see TOP BAR below): distance from the top of the screen, and height
@@ -219,7 +219,7 @@ $topbar-height: 44px;
   &__photo {
     width: 52px;
     height: 52px;
-    border-radius: 18px;
+    border-radius: $radius-control;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -245,6 +245,39 @@ $topbar-height: 44px;
   .featured-pet--pet-#{$i} { background: mix($color, #fff, 28%); }
   .featured-pet--pet-#{$i} .featured-pet__icon { color: darken($color, 10%); }
   .pet-tile__photo--pet-#{$i} { background: mix($color, #fff, 22%); color: darken($color, 12%); }
+  // Raw color for scripts (birthday confetti)
+  .featured-pet--pet-#{$i}, .pet-tile--pet-#{$i} { --pet-color: #{$color}; }
+}
+
+// Status badge + birthday badge on the pet's birthday (pages/_pet_badges)
+.pet-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+// --- Birthday confetti (birthday_confetti_controller.js): small pieces falling over the card
+.birthday-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    top: -12px;
+    width: 7px;
+    height: 11px;
+    border-radius: 2px;
+    animation: birthday-confetti-fall 1.6s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+}
+
+@keyframes birthday-confetti-fall {
+  to { transform: translate(var(--drift), 340px) rotate(var(--spin)); opacity: 0; }
 }
 
 // --- "Today's status" badge (see PetStatus) ---
@@ -254,7 +287,7 @@ $topbar-height: 44px;
   gap: 6px;
   max-width: 100%;
   padding: 6px 11px;
-  border-radius: 999px;
+  border-radius: $radius-chip;
   background: #fff;
   color: $ink;
   font-size: 0.8rem;
@@ -290,7 +323,7 @@ $topbar-height: 44px;
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: $radius-chip;
   font-weight: 700;
   font-size: 0.85rem;
   text-decoration: none;
@@ -498,7 +531,7 @@ body:has(.app-topbar) { padding-top: calc(#{$topbar-height} + 12px + env(safe-ar
     z-index: 1;
     width: 264px;
     padding: 6px;
-    border-radius: 24px;
+    border-radius: $radius-card;
     background: $glass-bg;
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
@@ -540,7 +573,7 @@ body:has(.app-topbar) { padding-top: calc(#{$topbar-height} + 12px + env(safe-ar
     align-items: center;
     gap: 12px;
     padding: 11px 12px;
-    border-radius: 18px;
+    border-radius: $radius-control;
     color: rgba(255, 255, 255, 0.88);
     font-weight: 600;
     font-size: 0.9rem;

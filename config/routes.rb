@@ -15,7 +15,9 @@ Rails.application.routes.draw do
   resources :pets, only: %i[new create show edit update destroy] do
     resources :appointments, only: %i[new create]
   end
-  resources :appointments, only: %i[index show update] # show = .ics file (add to calendar)
+  resources :appointments, only: %i[index show update] do # show = .ics file (add to calendar)
+    patch :cancel, on: :member # the owner calls off a visit (up to 2 h before)
+  end
   resources :clinics, only: %i[index show] do
     resources :bookings, only: %i[new create]
   end

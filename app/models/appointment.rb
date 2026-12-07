@@ -6,7 +6,10 @@ class Appointment < ApplicationRecord
                         inverse_of: :follow_up_of, dependent: :nullify
   has_many :pet_files, dependent: :nullify
 
-  enum :status, %i[confirmed rejected pending]
+  # cancelled: called off by the owner (frees the slot; the clinic sees it as cancelled)
+  enum :status, %i[confirmed rejected pending cancelled]
+  # Owners can cancel in the app until this long before the visit; later, they contact the clinic
+  CANCEL_DEADLINE = 2.hours
   # Who proposed it. The *other* side is the one who confirms or declines:
   #   owner  -> the clinic's vet decides      clinic -> the pet owner decides (follow-ups)
   enum :initiated_by, { owner: 0, clinic: 1 }, prefix: :initiated_by
@@ -37,12 +40,27 @@ class Appointment < ApplicationRecord
     "https://calendar.google.com/calendar/render?#{params.to_query}"
   end
 
+  # A visit the owner can still call off: confirmed, or their own request still pending
+  # (a visit proposed by the clinic is declined instead), at least CANCEL_DEADLINE ahead
+  def cancellable?(now = Time.current)
+    cancel_candidate? && starts_at > now + CANCEL_DEADLINE
+  end
+
+  # Same visit, but too close: the owner must contact the clinic
+  def too_late_to_cancel?(now = Time.current)
+    cancel_candidate? && starts_at > now && !cancellable?(now)
+  end
+
   # Visits last one booking slot (30 min)
   def ends_at
     starts_at + VetSlots::SLOT_MINUTES.minutes
   end
 
   private
+
+  def cancel_candidate?
+    confirmed? || (pending? && initiated_by_owner?)
+  end
 
   # Texts shared by the .ics file and the Google Calendar link
   def calendar_title = "#{reason.presence || 'Vet visit'} · #{pet.name}"

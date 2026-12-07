@@ -1,4 +1,6 @@
 class PetPhotosController < ApplicationController
+  include SendsPhotos
+
   skip_before_action :authenticate_user!
   skip_after_action :verify_authorized
   before_action :authenticate_account!
@@ -7,11 +9,7 @@ class PetPhotosController < ApplicationController
 
   def show
     skip_authorization # Access was checked by authorize_access! before this action.
-    blob = @pet.photo.blob
-    send_data blob.download,
-              filename: blob.filename.to_s,
-              type: blob.content_type || "application/octet-stream",
-              disposition: "inline"
+    send_photo @pet.photo
   end
 
   private

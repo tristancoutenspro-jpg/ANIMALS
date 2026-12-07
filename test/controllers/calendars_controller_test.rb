@@ -23,6 +23,15 @@ class CalendarsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cal-next strong", "Luna check-up"
   end
 
+  test "up next opens the appointments page on that visit" do
+    get calendar_path
+    luna_visit = Appointment.find_by(reason: "Luna check-up")
+    assert_select ".cal-next__main[href=?][data-turbo-frame='_top']", appointments_path(anchor: "appointment_#{luna_visit.id}")
+
+    get appointments_path
+    assert_select "article.appt-card#appointment_#{luna_visit.id}"
+  end
+
   test "up next follows the selected pet" do
     get calendar_path(pet_id: @max.id)
     assert_select ".cal-next strong", "Max vaccine"

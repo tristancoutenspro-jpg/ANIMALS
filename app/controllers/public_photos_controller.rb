@@ -2,6 +2,8 @@
 # Active Storage routes are disabled in this app, so photos are streamed from here.
 # Subclasses define #photo_record.
 class PublicPhotosController < ApplicationController
+  include SendsPhotos
+
   skip_before_action :authenticate_user!
   skip_after_action :verify_authorized
   before_action :authenticate_account!
@@ -10,11 +12,7 @@ class PublicPhotosController < ApplicationController
     photo = photo_record.photo
     return head :not_found unless photo.attached?
 
-    expires_in 1.year # URLs carry the photo version (PhotosHelper#photo_path_for)
-    send_data photo.blob.download,
-              filename: photo.blob.filename.to_s,
-              type: photo.blob.content_type || "application/octet-stream",
-              disposition: "inline"
+    send_photo photo
   end
 
   private

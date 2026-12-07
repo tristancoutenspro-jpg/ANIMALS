@@ -11,7 +11,7 @@
     <%= simple_form_for @vet, url: vets_profile_path, method: :patch do |f| %>
       <%# Portrait shown to pet owners when they choose who to book with %>
       <%= render "vets/shared/photo_field", f: f, record: @vet, shape: "round",
-                 preview_path: photo_path_for(current_vet),
+                 preview_path: photo_path_for(current_vet, size: :thumb),
                  label: "Profile photo",
                  hint: "Pet owners see it when they book with you. A friendly face works best. JPG or PNG, max 5 MB." %>
       <div class="row g-2">

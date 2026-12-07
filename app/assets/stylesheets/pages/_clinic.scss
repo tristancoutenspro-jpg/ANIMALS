@@ -61,7 +61,7 @@
 
   &__empty {
     padding: 32px 20px;
-    border-radius: 24px;
+    border-radius: $radius-card;
     background: $white;
     color: $muted;
     text-align: center;
@@ -111,7 +111,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     height: 50px;
     padding: 0 46px;
     border: 0;
-    border-radius: 999px;
+    border-radius: $radius-control;
     background: $white;
     color: $ink;
     font-size: 1rem; // 16px: keeps iOS from zooming in on focus
@@ -186,7 +186,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     width: 58px;
     height: 58px;
     place-items: center;
-    border-radius: 18px;
+    border-radius: $radius-control;
     background: $clinic-accent;
     color: #fff;
     font-size: 1.4rem;
@@ -278,7 +278,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   &__day {
     padding: 7px 0;
     border: 1.5px solid $clinic-accent;
-    border-radius: 10px;
+    border-radius: $radius-control;
     color: $clinic-accent;
     font-size: 0.82rem;
     font-weight: 600;
@@ -389,7 +389,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   &__empty {
     margin-top: 14px;
     padding: 18px;
-    border-radius: 16px;
+    border-radius: $radius-control;
     background: $clinic-chip;
     color: $muted;
     font-size: 0.9rem;
@@ -461,7 +461,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   margin-bottom: 14px;
   padding: 5px;
   border: 1px solid $clinic-rule;
-  border-radius: 999px;
+  border-radius: $radius-control;
 
   &__range { font-size: 0.95rem; font-weight: 700; }
 
@@ -497,7 +497,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   gap: 2px;
   padding: 9px 0;
   border: 1px solid $clinic-rule;
-  border-radius: 12px;
+  border-radius: $radius-control;
   color: $ink;
   text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
@@ -537,7 +537,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
 .booking-time {
   padding: 8px 0;
   border: 1px solid $clinic-rule;
-  border-radius: 999px;
+  border-radius: $radius-control;
   color: $ink;
   font-size: 0.86rem;
   font-weight: 500;
@@ -635,7 +635,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   &__specialty {
     margin: 2px 0 2px;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: $radius-chip;
     background: $clinic-accent-soft;
     color: $clinic-accent;
     font-size: 0.74rem;
@@ -657,7 +657,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   &__book {
     margin-top: auto;
     padding: 9px 22px;
-    border-radius: 999px;
+    border-radius: $radius-control;
     background: $clinic-accent;
     color: #fff;
     font-size: 0.88rem;
@@ -676,7 +676,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   gap: 16px;
   margin: 8px 0 18px;
   padding: 16px;
-  border-radius: 22px;
+  border-radius: $radius-card;
   background: $ink;
   color: $white;
 
@@ -686,7 +686,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     flex-direction: column;
     align-items: center;
     padding: 8px 0;
-    border-radius: 16px;
+    border-radius: $radius-control;
     background: $white;
     color: $ink;
 
@@ -708,7 +708,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
 .booking-error {
   margin-bottom: 16px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: $radius-control;
   background: #FCE8E8;
   color: #9A2F2F;
   font-size: 0.88rem;
@@ -717,7 +717,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
 .booking-form {
   padding: 20px;
   border: 1px solid $card-border;
-  border-radius: 24px;
+  border-radius: $radius-card;
   background: $white;
 
   &__group { margin: 0 0 18px; padding: 0; border: 0; }
@@ -728,7 +728,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     width: 100%;
     padding: 12px 14px;
     border: 1.5px solid $card-border;
-    border-radius: 14px;
+    border-radius: $radius-control;
     font-size: 0.95rem;
     resize: vertical;
 
@@ -760,7 +760,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     padding: 14px 10px;
     text-align: center;
     border: 1.5px solid $card-border;
-    border-radius: 16px;
+    border-radius: $radius-control;
     transition: border-color 0.15s, background 0.15s;
 
     i { margin-bottom: 4px; color: $forest; font-size: 1.1rem; }
@@ -781,7 +781,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   gap: 8px;
   padding: 13px;
   border: 0;
-  border-radius: 999px;
+  border-radius: $radius-control;
   background: $mint-dark;
   color: $white;
   font-weight: 800;
@@ -807,7 +807,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     height: 22px;
     padding: 0 6px;
     place-items: center;
-    border-radius: 999px;
+    border-radius: $radius-chip;
     background: #FDEBC8;
     color: #8A5A00;
     font-size: 0.75rem;
@@ -820,9 +820,10 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   display: flex;
   gap: 14px;
   margin-bottom: 10px;
+  scroll-margin-top: calc(#{$topbar-height} + 32px); // opened from "Up next" (#appointment_N): clear of the top bar
   padding: 14px;
   border: 1px solid $card-border;
-  border-radius: 20px;
+  border-radius: $radius-card;
   background: $white;
 
   &__date {
@@ -832,7 +833,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
     align-items: center;
     align-self: flex-start;
     padding: 6px 0;
-    border-radius: 14px;
+    border-radius: $radius-control;
     background: $powder;
 
     span { color: $muted; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
@@ -864,7 +865,7 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
 .appt-status {
   flex-shrink: 0;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: $radius-chip;
   background: #EFEFEF;
   color: $muted;
   font-size: 0.7rem;
@@ -875,15 +876,234 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   &--pending { background: #FDEBC8; color: #8A5A00; }
   &--answer { background: $ink; color: $white; }
   &--rejected { background: #FBE2E2; color: #9A2F2F; }
+  &--cancelled { background: #EFEFEF; color: $muted; text-decoration: line-through; }
 }
 
 .appt-btn {
   padding: 8px 16px;
   border: 1.5px solid transparent;
-  border-radius: 999px;
+  border-radius: $radius-control;
   font-size: 0.85rem;
   font-weight: 800;
 
   &--accept { background: $mint-dark; color: $white; &:hover { background: darken($mint-dark, 6%); } }
   &--decline { border-color: $card-border; background: $white; color: $ink; &:hover { border-color: $ink; } }
+}
+
+// ==========================================================================
+// CLINICS MAP (Planity-style explorer, Mapbox)
+// Phone: list by default, the "Show map" button under the search swaps in a full-screen
+// map (the glass top bar and bottom nav float over it).
+// Wide screen (>= 992px): list on the left, map pinned on the right.
+// ==========================================================================
+
+// Gap between the bottom nav and the screen edge (same formula as .bottom-nav; a custom
+// property so Sass leaves max() + env() to the browser)
+.clinic-page--with-map {
+  --bottom-nav-space: max(16px, calc(env(safe-area-inset-bottom) - 11px));
+}
+
+.clinic-explorer__map { display: none; }
+
+.clinic-map {
+  width: 100%;
+  height: 100%;
+  background: #EEF0EE; // shown while the tiles load
+
+  &__missing {
+    display: grid;
+    height: 100%;
+    margin: 0;
+    padding: 24px;
+    place-items: center;
+    color: $muted;
+    text-align: center;
+  }
+
+  // Compact attribution + zoom buttons, kept clear of the rounded corners
+  .mapboxgl-ctrl-top-right { top: 8px; right: 8px; }
+  .mapboxgl-ctrl-group { border-radius: $radius-control; box-shadow: 0 4px 14px rgba($ink, 0.12); }
+
+  // Mini-card of the tapped clinic, pinned to the bottom of the map
+  &__preview {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    z-index: 2;
+    animation: clinic-map-card-in 0.2s ease-out;
+  }
+}
+
+// Search pill, then a full-width "Show map / Show list" button under it
+// (Planity-style button row, phone only)
+.clinic-search-row {
+  display: grid;
+  gap: 10px;
+}
+
+.clinic-map-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: $radius-control;
+  background: $white;
+  color: $ink;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba($ink, 0.05);
+
+  i { color: $clinic-accent; }
+  &:active { transform: scale(0.96); }
+}
+
+// Phone: map mode = the map covers the screen, the list is hidden and the search row
+// floats on top of the map, just under the fixed top bar
+.clinic-page--with-map.is-map {
+  .clinic-explorer__list { display: none; }
+
+  .clinic-explorer__map {
+    position: fixed;
+    inset: 0;
+    z-index: 1020; // under the top bar (1040) and the bottom nav (1030)
+    display: block;
+  }
+
+  .clinic-page__heading { display: none; }
+
+  .clinic-band {
+    position: fixed;
+    top: calc(#{$topbar-top} + #{$topbar-height} + 12px);
+    right: 16px;
+    left: 16px;
+    z-index: 1025; // above the map, under the top bar
+    margin: 0;
+  }
+
+  .clinic-search__input,
+  .clinic-map-toggle { box-shadow: 0 6px 20px rgba($ink, 0.14); }
+
+  // Preview card sits above the bottom nav and the Mapbox logo (which must stay visible)
+  .clinic-map__preview { bottom: calc(var(--bottom-nav-space) + 96px); }
+
+  // Pinch to zoom on a phone: no +/- buttons; Mapbox logo clear of the bottom nav
+  .mapboxgl-ctrl-top-right { display: none; }
+  .mapboxgl-ctrl-bottom-left,
+  .mapboxgl-ctrl-bottom-right { bottom: calc(var(--bottom-nav-space) + 64px); }
+}
+
+// Clinic marker: white round pin with a small dark location icon (Planity-style),
+// solid ink when selected
+.clinic-pin {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: $white;
+  color: $ink;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 10px rgba($ink, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, color 0.15s;
+
+  &:hover { transform: scale(1.1); }
+
+  &.is-selected {
+    z-index: 2;
+    background: $ink;
+    color: #fff;
+    transform: scale(1.15);
+  }
+}
+
+// Mini-card (clinics/_map_card)
+.clinic-map-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border-radius: $radius-card;
+  background: $white;
+  color: $ink;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba($ink, 0.18);
+
+  &:hover { color: $ink; }
+
+  &__thumb {
+    display: grid;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: $radius-control;
+    background: $clinic-accent-soft;
+    color: $clinic-accent;
+    font-size: 1.3rem;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__body { display: grid; flex: 1; gap: 2px; min-width: 0; }
+
+  &__name {
+    overflow: hidden;
+    font-family: $home-display-font;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__line { color: $muted; font-size: 0.82rem; }
+
+  &__arrow { color: $muted; font-size: 0.8rem; }
+}
+
+@keyframes clinic-map-card-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinic-map__preview { animation: none; }
+}
+
+// Wide screen: list + map side by side, no toggle
+@media (min-width: 992px) {
+  .clinic-page--with-map {
+    max-width: 1180px;
+
+    .clinic-band { max-width: 520px; }
+  }
+
+  .clinic-explorer {
+    display: grid;
+    grid-template-columns: 520px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+
+  .clinic-explorer__map {
+    position: sticky;
+    top: calc(#{$topbar-height} + 36px);
+    display: block;
+    height: calc(100vh - #{$topbar-height} - 150px); // ends above the bottom nav
+    overflow: hidden;
+    border-radius: $home-radius;
+    box-shadow: 0 1px 2px rgba($ink, 0.04), 0 10px 28px rgba($ink, 0.06);
+  }
+
+  .clinic-map-toggle { display: none; }
+
+  // Mini-card at the top of the map (the bottom nav floats over the bottom of the screen)
+  .clinic-map__preview { top: 14px; right: 64px; bottom: auto; }
 }
