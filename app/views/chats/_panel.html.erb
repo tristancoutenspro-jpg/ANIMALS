@@ -1,0 +1,59 @@
+<%# The Paw conversation. Shown in the Paw sheet (shared/_paw_chat) or on the full chat page.
+    Everything sits in the "paw_chat" turbo frame: links and the form stay inside it. %>
+<%= turbo_frame_tag "paw_chat" do %>
+  <div class="paw-chat__panel" data-controller="paw-chat">
+
+    <header class="paw-chat__header">
+      <span class="paw-chat__avatar" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
+      <div class="paw-chat__heading">
+        <strong>Paw</strong>
+        <span><%= chat.pet ? "Talking about #{chat.pet.name}" : "Your pet care assistant" %></span>
+      </div>
+      <% if chat.persisted? %>
+        <%= link_to paw_path(pet_id: chat.pet_id, new: 1), class: "paw-chat__icon-btn",
+            title: "New chat", aria: { label: "New chat" } do %>
+          <i class="fa-solid fa-pen-to-square"></i>
+        <% end %>
+      <% end %>
+      <button type="button" class="paw-chat__icon-btn" data-action="paw-chat#close" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <div class="paw-chat__messages" data-paw-chat-target="messages" data-sheet-scroll>
+      <div class="paw-chat__msg paw-chat__msg--paw">
+        <p>Hi, I'm Paw 🐾 Ask me anything about <%= chat.pet&.name || "your pets" %>.</p>
+      </div>
+
+      <% chat.messages.each do |message| %>
+        <div class="paw-chat__msg paw-chat__msg--<%= message.role == "user" ? "user" : "paw" %>">
+          <%= render_markdown(message.content) %>
+        </div>
+      <% end %>
+
+      <% if flash[:paw_alert] %>
+        <p class="paw-chat__alert" role="alert"><%= flash[:paw_alert] %></p>
+      <% end %>
+    </div>
+
+    <%# Shown by paw_chat_controller.js while Paw is answering %>
+    <template data-paw-chat-target="typing">
+      <div class="paw-chat__msg paw-chat__msg--paw paw-chat__typing" aria-label="Paw is typing">
+        <span></span><span></span><span></span>
+      </div>
+    </template>
+
+    <%= form_with model: message, url: chat.persisted? ? chat_messages_path(chat) : chats_path(pet_id: chat.pet_id),
+        class: "paw-chat__form",
+        data: { paw_chat_target: "form", action: "submit->paw-chat#send turbo:submit-start->paw-chat#lock" } do |f| %>
+      <%= f.text_area :content, rows: 1, required: true, autocomplete: "off",
+          placeholder: "Ask Paw about #{chat.pet&.name || 'your pets'}…", class: "paw-chat__input",
+          aria: { label: "Your message" },
+          data: { paw_chat_target: "input", action: "keydown->paw-chat#submitOnEnter input->paw-chat#autosize" } %>
+      <%= button_tag type: :submit, class: "paw-chat__send", aria: { label: "Send" } do %>
+        <i class="fa-solid fa-arrow-up"></i>
+      <% end %>
+    <% end %>
+
+  </div>
+<% end %>

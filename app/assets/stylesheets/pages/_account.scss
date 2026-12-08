@@ -1,11 +1,9 @@
 // ==========================================================================
 // ACCOUNT PAGE (devise/registrations/edit: email & password)
-// Same family as the profile: cream background, white cards with round mint icons,
+// Same family as the profile: light grey app background, white cards with round mint icons,
 // the shared Save button (.save-button). The current-password card only appears
 // once the form has changes (.is-dirty, set by dirty_form_controller.js).
 // ==========================================================================
-
-body:has(.account) { background: $home-bg; }
 
 .account {
   max-width: 480px;
@@ -96,12 +94,12 @@ body:has(.account) { background: $home-bg; }
     border-radius: 50%;
     background: none;
     color: $muted;
-    &:hover, &[aria-pressed="true"] { background: $home-bg; color: $ink; }
+    &:hover, &[aria-pressed="true"] { background: $app-bg; color: $ink; }
   }
 
   // Password inputs inside the unfolded card: a cream "well" so the field reads as typeable
   &--filled {
-    background: $home-bg;
+    background: $app-bg;
     padding: 8px 8px 8px 16px;
 
     .account-field__eye:hover,
@@ -122,7 +120,7 @@ body:has(.account) { background: $home-bg; }
   &__hint { font-size: 0.8rem; color: $muted; }
 
   &__chevron {
-    color: darken($home-bg, 20%);
+    color: darken($app-bg, 20%);
     font-size: 0.75rem;
     transition: transform 0.25s;
   }

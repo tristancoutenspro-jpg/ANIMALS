@@ -32,10 +32,8 @@
 
     <%= yield %>
 
-    <%# Bottom navigation bar: on every page, for a signed-in owner %>
-    <%# app/views/layouts/application.html.erb — just above the bottom nav %>
+    <%# Paw button + Paw sheet, then the bottom navigation bar: on every page, for a signed-in owner %>
     <%= render "shared/paw_button" if user_signed_in? %>
-    <%= render "shared/bottom_nav" if user_signed_in? %>
     <%= render "shared/bottom_nav" if user_signed_in? %>
   </body>
 </html>

@@ -1,6 +1,8 @@
 module ApplicationHelper
+  # Markdown (Paw's answers, owner's messages) to HTML. Sanitized: any HTML or script
+  # typed in a message is stripped, only safe formatting tags are kept.
   def render_markdown(text)
-    Kramdown::Document.new(text.to_s, input: "GFM", syntax_highlighter: "rouge").to_html
+    sanitize(Kramdown::Document.new(text.to_s, input: "GFM", syntax_highlighter: "rouge").to_html)
   end
 
   # The user's profile photo, or the placeholder portrait when they haven't added one.
