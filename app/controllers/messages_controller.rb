@@ -17,11 +17,19 @@ class MessagesController < ApplicationController
     @message = @chat.messages.new(message_params.merge(role: "user"))
 
     if @message.save
-      response = RubyLLM.chat.with_instructions(instructions).ask(@message.content)
+      @ruby_llm_chat = RubyLLM.chat
+      build_conversation_history
+      response = @ruby_llm_chat.with_instructions(instructions).ask(@message.content)
       @chat.messages.create!(role: "assistant", content: response.content)
       redirect_to chat_path(@chat)
     else
       render "chats/show", status: :unprocessable_entity
+    end
+  end
+
+  def build_conversation_history
+    @chat.messages.each do |message|
+      @ruby_llm_chat.add_message(role: message.role, content: message.content)
     end
   end
 
