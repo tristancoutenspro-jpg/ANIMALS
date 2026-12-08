@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resources :chats, only: [:create, :show] do
     resources :messages, only: [:create]
   end
+
   devise_for :users, controllers: { registrations: "users/registrations" }
   devise_for :vets, controllers: { registrations: "vets/registrations" }
 
@@ -19,6 +20,7 @@ Rails.application.routes.draw do
 
   resources :pets, only: %i[index new create show edit update destroy] do
     resources :appointments, only: %i[new create]
+    resources :chats, only: %i[create]
   end
   resources :appointments, only: %i[index show update] do # show = .ics file (add to calendar)
     patch :cancel, on: :member # the owner calls off a visit (up to 2 h before)
