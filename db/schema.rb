@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.index ["vet_id"], name: "index_availabilities_on_vet_id"
   end
 
+  create_table "chats", force: :cascade do |t|
+    t.string "title"
+    t.bigint "pet_id"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pet_id"], name: "index_chats_on_pet_id"
+    t.index ["user_id"], name: "index_chats_on_user_id"
+  end
+
   create_table "clinic_invitations", force: :cascade do |t|
     t.bigint "clinic_id", null: false
     t.bigint "invited_by_id", null: false
@@ -121,6 +131,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "messages", force: :cascade do |t|
+    t.string "role"
+    t.text "content"
+    t.bigint "chat_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_id"], name: "index_messages_on_chat_id"
+  end
+
   create_table "pet_files", force: :cascade do |t|
     t.string "title"
     t.string "medication"
@@ -153,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.bigint "vet_id"
     t.text "medical_summary"
     t.datetime "medical_summary_generated_at"
+    t.text "system_prompt"
     t.index ["user_id"], name: "index_pets_on_user_id"
     t.index ["vet_id"], name: "index_pets_on_vet_id"
   end
@@ -367,10 +387,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   add_foreign_key "appointments", "pets"
   add_foreign_key "appointments", "vets"
   add_foreign_key "availabilities", "vets"
+  add_foreign_key "chats", "pets"
+  add_foreign_key "chats", "users"
   add_foreign_key "clinic_invitations", "clinics"
   add_foreign_key "clinic_invitations", "vets", column: "invited_by_id"
   add_foreign_key "clinic_memberships", "clinics"
   add_foreign_key "clinic_memberships", "vets"
+  add_foreign_key "messages", "chats"
   add_foreign_key "pet_files", "appointments"
   add_foreign_key "pet_files", "pets"
   add_foreign_key "pet_files", "vets"

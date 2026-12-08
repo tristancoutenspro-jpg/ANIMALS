@@ -1,0 +1,44 @@
+// app/assets/stylesheets/components/_paw_button.scss
+// Paw chatbot launcher: the logo's paw, floating above the right end of the bottom nav
+.paw-button__form {
+  // max() kept in custom properties: the Sass compressor (test/production) can't parse it (see .bottom-nav)
+  --paw-right: max(22px, calc(50% - 210px));
+  --paw-bottom: max(16px, calc(env(safe-area-inset-bottom) - 11px));
+  position: fixed;
+  // lines up with the nav's right edge (nav: width calc(100% - 44px), max 420px, centered)
+  right: var(--paw-right);
+  bottom: calc(var(--paw-bottom) + 59px + 12px);
+  z-index: 1031; // just above .bottom-nav
+  margin: 0;
+}
+
+.paw-button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid $white;
+  background: $mint;
+  color: $forest;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover, &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    i { animation: paw-wave 0.6s ease-in-out infinite alternate; }
+  }
+  &:focus-visible { outline: 3px solid $forest; outline-offset: 3px; }
+}
+
+@keyframes paw-wave {
+  from { rotate: -12deg; }
+  to { rotate: 14deg; translate: 0 -2px; }
+}
+
+// keep the last bit of page content clear of the button
+body:has(.paw-button__form) { padding-bottom: calc(96px + 72px + env(safe-area-inset-bottom)); }
