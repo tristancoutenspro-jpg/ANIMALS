@@ -1,4 +1,5 @@
 class Pet < ApplicationRecord
+  has_many :chats, dependent: :destroy
   SPECIES = ["dog", "cat", "rabbit", "horse", "other"]
   SEXES = ["male", "female"]
   SPECIES_ICONS = {
@@ -61,5 +62,17 @@ class Pet < ApplicationRecord
 
   def species_icon
     SPECIES_ICONS.fetch(species, "fa-paw")
+  end
+
+  # app/models/pet.rb — add inside the class
+  def paw_context
+    [
+      "Name: #{name}", "Species: #{species}", ("Breed: #{breed}" if breed.present?),
+      ("Age: #{age_label}" if birth_date), ("Sex: #{sex}" if sex.present?),
+      ("Neutered: #{neutered ? 'yes' : 'no'}" unless neutered.nil?),
+      ("Weight: #{weight} kg" if weight), ("Medical notes: #{medical_notes}" if medical_notes.present?),
+      ("Medical summary: #{medical_summary}" if medical_summary.present?),
+      system_prompt.presence
+    ].compact.join("\n")
   end
 end
