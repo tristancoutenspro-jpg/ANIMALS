@@ -20,8 +20,10 @@ class ApplicationController < ActionController::Base
   #   redirect_to(root_path)
   # end
 
+  # Full links (meta tags, emails) use the public domain in production (DOMAIN, e.g. www.vanimals.eu).
+  # Without it (development, tests), Rails keeps the address the page was opened with.
   def default_url_options
-    { host: ENV[“DOMAIN”] || “localhost:3000” }
+    ENV["DOMAIN"].present? ? { host: ENV["DOMAIN"] } : {}
   end
 
 
