@@ -1,13 +1,4 @@
 Rails.application.routes.draw do
-  resources :chats, only: [:create, :show] do
-    resources :messages, only: [:create]
-  end
-  resources :pets, only: [:index, :show] do
-    resources :chats, only: [:create]
-  end
-
-  devise_for :users
-  devise_for :vets
   devise_for :users, controllers: { registrations: "users/registrations" }
   devise_for :vets, controllers: { registrations: "vets/registrations" }
 

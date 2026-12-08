@@ -149,37 +149,3 @@
   </section>
 
 </div>
-
-<div class="row">
-  <div class="col">
-    <h1><%= @pet.name %></h1>
-    <%= raw(render_markdown(@pet.paw_context)) %>
-  </div>
-  <div class="col-md-3">
-    <h2>Chats</h2>
-    <div class="mb-4">
-      <% if @chats.any? %>
-        <ul>
-          <% @chats.each do |chat| %>
-            <li><%= link_to chat.title, chat_path(chat) %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        There are no chats yet.
-      <% end %>
-    </div>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col">
-    <h1><%= @pet.name %></h1>
-
-  </div>
-  <div class="col-md-3">
-    <h2>Chats</h2>
-    <!-- ... -->
-
-    <%= button_to "New chat", pet_chats_path(@pet), class: "btn btn-primary" %>
-  </div>
-</div>
