@@ -1,9 +1,12 @@
-<%# app/views/shared/_paw_button.html.erb %>
+<%# Paw button (floating above the bottom nav): opens the Paw sheet on the current page.
+    On a pet's page, the chat is about that pet. %>
 <% unless controller_name == "chats" %>
   <% pet_id = (@pet.id if @pet.is_a?(Pet) && @pet.persisted? && @pet.user_id == current_user.id) %>
-  <%= button_to chats_path, params: { pet_id: pet_id }.compact, class: "paw-button",
-      form: { class: "paw-button__form", data: { turbo_frame: "_top" } },
-      title: "Chat with Paw", aria: { label: "Chat with Paw" } do %>
-    <i class="fa-solid fa-paw"></i>
-  <% end %>
+  <div class="paw-button__form">
+    <%= link_to paw_path(pet_id: pet_id), class: "paw-button", title: "Chat with Paw", aria: { label: "Chat with Paw" },
+        data: { turbo_frame: "paw_chat", controller: "paw-chat-opener", action: "paw-chat-opener#open" } do %>
+      <i class="fa-solid fa-paw"></i>
+    <% end %>
+  </div>
+  <%= render "shared/paw_chat" %>
 <% end %>

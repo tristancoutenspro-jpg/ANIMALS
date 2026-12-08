@@ -148,38 +148,33 @@
 
   </section>
 
-</div>
+  <!-- CHATS WITH PAW (chatbot) -->
+  <section class="pet-profile__card bg-white p-4 mb-3">
 
-<div class="row">
-  <div class="col">
-    <h1><%= @pet.name %></h1>
-    <%= raw(render_markdown(@pet.paw_context)) %>
-  </div>
-  <div class="col-md-3">
-    <h2>Chats</h2>
-    <div class="mb-4">
-      <% if @chats.any? %>
-        <ul>
-          <% @chats.each do |chat| %>
-            <li><%= link_to chat.title, chat_path(chat) %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        There are no chats yet.
-      <% end %>
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="pet-profile__card-title fw-bolder mb-1">Chats with Paw</h2>
+        <p class="text-secondary small mb-0">Ask Paw anything about <%= @pet.name %></p>
+      </div>
+      <%= link_to "New chat", paw_path(pet_id: @pet.id, new: 1), class: "btn btn-primary btn-sm text-nowrap",
+          data: { turbo_frame: "paw_chat", controller: "paw-chat-opener", action: "paw-chat-opener#open" } %>
     </div>
-  </div>
-</div>
 
-<div class="row">
-  <div class="col">
-    <h1><%= @pet.name %></h1>
+    <% if @chats.any? %>
+      <% @chats.each do |chat| %>
+        <%= link_to chat_path(chat), class: "pet-profile__row pet-profile__chat d-flex justify-content-between align-items-center gap-3 py-3 text-decoration-none",
+            data: { turbo_frame: "paw_chat", controller: "paw-chat-opener", action: "paw-chat-opener#open" } do %>
+          <span><i class="fa-solid fa-comment-dots me-2"></i><%= chat.title.presence || "Chat of #{l(chat.created_at.to_date, format: :long)}" %></span>
+          <i class="fa-solid fa-chevron-right small"></i>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="pet-profile__empty p-4 text-center text-secondary small">
+        <i class="fa-solid fa-comment-dots fs-4 mb-2"></i>
+        <p class="mb-0">No chats yet. Tap New chat to ask Paw about <%= @pet.name %>.</p>
+      </div>
+    <% end %>
 
-  </div>
-  <div class="col-md-3">
-    <h2>Chats</h2>
-    <!-- ... -->
+  </section>
 
-    <%= button_to "New chat", pet_chats_path(@pet), class: "btn btn-primary" %>
-  </div>
 </div>

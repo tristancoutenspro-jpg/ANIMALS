@@ -231,6 +231,15 @@
   }
 }
 
+// One row per chat with Paw: the whole row is the link
+.pet-profile__chat {
+  color: $ink;
+
+  &:hover { color: var(--pet-ink); }
+
+  .fa-chevron-right { color: $muted; }
+}
+
 .pet-profile__pill {
   &--yes {
     background: $mint;

@@ -5,8 +5,7 @@ class PetsController < ApplicationController
     # Same list and order as the homepage, so the pet keeps its color (home_pet_color_class)
     @pets = current_user.pets.order(:name).to_a
     @pet_files = @pet.pet_files.recent_first.includes(vet: :clinic, documents_attachments: :blob).load
-    @pet = Pet.find(params[:id])
-    @chats = @pet.chats.where(user: current_user)
+    @chats = @pet.chats.where(user: current_user).order(created_at: :desc)
   end
 
   def new

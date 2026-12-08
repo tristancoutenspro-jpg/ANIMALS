@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  # Paw (chatbot): the latest chat, opened by the Paw button (?pet_id=, ?new=1 for a blank one)
+  get "paw", to: "chats#resume", as: :paw
   resources :chats, only: [:create, :show] do
     resources :messages, only: [:create]
   end
@@ -17,7 +19,6 @@ Rails.application.routes.draw do
 
   resources :pets, only: %i[index new create show edit update destroy] do
     resources :appointments, only: %i[new create]
-    resources :chats, only: [:create]
   end
   resources :appointments, only: %i[index show update] do # show = .ics file (add to calendar)
     patch :cancel, on: :member # the owner calls off a visit (up to 2 h before)
