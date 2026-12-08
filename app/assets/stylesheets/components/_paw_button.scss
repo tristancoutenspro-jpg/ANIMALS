@@ -1,10 +1,13 @@
 // app/assets/stylesheets/components/_paw_button.scss
 // Paw chatbot launcher: the logo's paw, floating above the right end of the bottom nav
 .paw-button__form {
+  // max() kept in custom properties: the Sass compressor (test/production) can't parse it (see .bottom-nav)
+  --paw-right: max(22px, calc(50% - 210px));
+  --paw-bottom: max(16px, calc(env(safe-area-inset-bottom) - 11px));
   position: fixed;
   // lines up with the nav's right edge (nav: width calc(100% - 44px), max 420px, centered)
-  right: unquote("max(22px, calc(50% - 210px))");
-  bottom: unquote("calc(max(16px, calc(env(safe-area-inset-bottom) - 11px)) + 59px + 12px)");
+  right: var(--paw-right);
+  bottom: calc(var(--paw-bottom) + 59px + 12px);
   z-index: 1031; // just above .bottom-nav
   margin: 0;
 }
