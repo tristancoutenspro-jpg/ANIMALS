@@ -1,9 +1,25 @@
 // Layout, spacing, flex, positioning: Bootstrap classes in the view.
 // Here: only colors, fonts, shapes and animations specific to the profile.
+// Colors follow the rest of the app: white cards on the grey background, and the
+// pet's own color (the one of its homepage card, $home-pet-colors) for the accents.
 
 .pet-profile {
   max-width: 550px;
-  color: $charcoal;
+  color: $ink;
+  // Fallback when no color class is set (first pet color)
+  --pet-color: #{nth($home-pet-colors, 1)};
+  --pet-tint: #{mix(nth($home-pet-colors, 1), #fff, 28%)};
+  --pet-ink: #{darken(nth($home-pet-colors, 1), 10%)};
+}
+
+// Same index as on the homepage (home_pet_color_class)
+@each $color in $home-pet-colors {
+  $i: index($home-pet-colors, $color) - 1;
+  .pet-profile--pet-#{$i} {
+    --pet-color: #{$color};
+    --pet-tint: #{mix($color, #fff, 28%)};
+    --pet-ink: #{darken($color, 10%)};
+  }
 }
 
 /* HERO */
@@ -11,17 +27,14 @@
 .pet-profile__hero {
   height: 260px;
   border-radius: $radius-card;
-  background: $peach;
-  box-shadow: 0 10px 30px rgba($charcoal, 0.08);
+  background: var(--pet-tint);
+  box-shadow: 0 10px 30px rgba($ink, 0.08);
 }
 
-// Pastel polka-dot background when there is no photo
+// The pet's color when there is no photo (like its homepage card)
 .pet-profile__placeholder {
-  color: $mint-dark;
-  background:
-    radial-gradient(circle, rgba($white, 0.7) 6px, transparent 7px) 0 0 / 36px 36px,
-    radial-gradient(circle, rgba($lavender, 0.45) 4px, transparent 5px) 18px 18px / 36px 36px,
-    $peach;
+  color: var(--pet-ink);
+  background: var(--pet-tint);
 
   i {
     font-size: 56px;
@@ -30,28 +43,28 @@
 
   span {
     font-family: $headers-font;
-    color: rgba($charcoal, 0.6);
+    color: var(--pet-ink);
   }
 }
 
 .pet-profile__sticker {
-  color: $charcoal;
+  color: $ink;
   font-family: $headers-font;
 
   i {
-    color: $mint-dark;
+    color: var(--pet-ink);
   }
 }
 
 .pet-profile__edit {
   width: 42px;
   height: 42px;
-  color: $charcoal;
+  color: $ink;
   transition: transform 0.2s, background 0.2s, color 0.2s;
 
   &:hover {
-    background: $mint !important;
-    color: $mint-dark;
+    background: var(--pet-tint) !important;
+    color: var(--pet-ink);
     transform: rotate(-12deg) scale(1.06);
   }
 }
@@ -61,23 +74,15 @@
 .pet-profile__name {
   font-family: $headers-font;
   font-size: 30px;
-  color: $charcoal;
+  color: $ink;
 }
 
 .pet-profile__sex {
   font-size: 18px;
   width: 32px;
   height: 32px;
-
-  &--male {
-    background: $light-blue;
-    color: #4A7BD0;
-  }
-
-  &--female {
-    background: $peach;
-    color: #D9677E;
-  }
+  background: var(--pet-tint);
+  color: var(--pet-ink);
 }
 
 /* BIRTHDAY */
@@ -91,7 +96,7 @@
   }
 
   &--today {
-    background: linear-gradient(120deg, rgba($orange, 0.3), rgba($lavender, 0.6));
+    background: rgba($orange, 0.3);
 
     i {
       animation: pet-profile-wiggle 1.2s ease-in-out infinite;
@@ -107,6 +112,8 @@
   align-items: center;
   text-align: center;
   border-radius: $radius-card;
+  background: $white;
+  border: 1px solid $card-border;
   transition: transform 0.2s;
 
   &:hover {
@@ -116,7 +123,8 @@
   > i {
     width: 30px;
     height: 30px;
-    background: rgba($white, 0.7);
+    background: var(--pet-tint);
+    color: var(--pet-ink);
     font-size: 14px;
   }
 
@@ -124,26 +132,11 @@
     font-family: $headers-font;
     font-size: 17px;
     font-weight: 800;
-    color: $charcoal;
+    color: $ink;
   }
 
   > span {
-    color: rgba($charcoal, 0.6);
-  }
-
-  &--mint {
-    background: $mint;
-    i { color: $mint-dark; }
-  }
-
-  &--lavender {
-    background: $lavender;
-    i { color: #6A4FC4; }
-  }
-
-  &--blue {
-    background: $light-blue;
-    i { color: #4A7BD0; }
+    color: $muted;
   }
 }
 
@@ -152,12 +145,14 @@
 .pet-profile__stat-edit {
   width: 26px;
   height: 26px;
-  background: rgba($white, 0.7);
+  background: $app-bg;
+  color: $muted;
   font-size: 11px;
   transition: transform 0.2s, background 0.2s;
 
   &:hover {
-    background: $white;
+    background: $border;
+    color: $ink;
     transform: rotate(-12deg) scale(1.08);
   }
 }
@@ -165,21 +160,27 @@
 /* CARDS */
 
 .pet-profile__card {
-  border: 1px solid $border;
+  border: 1px solid $card-border;
   border-radius: $radius-card;
 }
 
 .pet-profile__card-title {
   font-family: $headers-font;
   font-size: 18px;
-  color: $charcoal;
+  color: $ink;
 }
 
 /* BADGE */
 
+// Health in mint (as on the profile page), vet-related in the app's vet purple
 .pet-profile__badge {
   background: $mint;
-  color: $mint-dark;
+  color: $forest;
+
+  &--vet {
+    background: mix($home-vet, #fff, 18%);
+    color: $home-vet;
+  }
 
   i {
     animation: pet-profile-beat 1.6s ease-in-out infinite;
@@ -189,11 +190,11 @@
 /* MEDICAL NOTES */
 
 .pet-profile__notes {
-  background: $light-blue;
-  border-left: 4px solid #4A7BD0;
+  background: $app-bg;
+  border-left: 4px solid var(--pet-color);
   border-radius: $radius-control;
   line-height: 1.6;
-  color: $charcoal;
+  color: $ink;
 
   p:last-child {
     margin-bottom: 0;
@@ -201,18 +202,18 @@
 }
 
 .pet-profile__empty {
-  background: $peach;
+  background: $app-bg;
   border-radius: $radius-control;
 
   i {
-    color: $mint-dark;
+    color: var(--pet-ink);
   }
 }
 
 /* PET LIFESTYLE */
 
 .pet-profile__row {
-  border-bottom: 1px dashed $border;
+  border-bottom: 1px dashed $card-border;
   font-size: 14px;
 
   &:last-child {
@@ -221,24 +222,33 @@
 
   i {
     width: 18px;
-    color: $mint-dark;
+    color: var(--pet-ink);
     text-align: center;
   }
 
   strong {
-    color: $charcoal;
+    color: $ink;
   }
+}
+
+// One row per chat with Paw: the whole row is the link
+.pet-profile__chat {
+  color: $ink;
+
+  &:hover { color: var(--pet-ink); }
+
+  .fa-chevron-right { color: $muted; }
 }
 
 .pet-profile__pill {
   &--yes {
     background: $mint;
-    color: $mint-dark;
+    color: $forest;
   }
 
   &--no {
-    background: $light-gray;
-    color: $gray;
+    background: $app-bg;
+    color: $muted;
   }
 }
 

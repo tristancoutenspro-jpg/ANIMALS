@@ -8,7 +8,8 @@ import { Controller } from "@hotwired/stimulus"
 //   the first swipe down or backdrop tap shakes the sheet and shows the "warning" target
 //   instead of closing; a second one (or Cancel) closes and discards the changes;
 // - opens by itself when data-sheet-open-value="true" (e.g. re-rendered with form errors);
-// - previews a chosen photo when it has a "preview" target and the file input calls sheet#preview.
+// - previews a chosen photo when it has a "preview" target and the file input calls sheet#preview;
+// - lets an inner scrolling area marked data-sheet-scroll scroll back up before a swipe closes.
 // To open it from a button elsewhere on the page, use the "sheet-opener" controller.
 const CLOSE_DISTANCE_RATIO = 1 / 3 // dragged past a third of its height → close
 const CLOSE_VELOCITY = 0.6 // px per ms: a quick flick down also closes
@@ -73,6 +74,8 @@ export default class extends Controller {
     this.drag = null
     if (event.touches.length !== 1 || event.target.closest(NO_DRAG_FROM)) return
     if (this.element.scrollTop > 0) return // let the content scroll back up first
+    // Same for a scrolling area inside the sheet (e.g. Paw's messages), marked data-sheet-scroll
+    if (event.target.closest("[data-sheet-scroll]")?.scrollTop > 0) return
 
     this.drag = { startY: event.touches[0].clientY, startTime: event.timeStamp, distance: 0, active: false }
   }

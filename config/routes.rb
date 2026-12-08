@@ -1,14 +1,12 @@
 Rails.application.routes.draw do
+  # Paw (chatbot): the latest chat, opened by the Paw button (?pet_id=, ?new=1 for a blank one)
+  get "paw", to: "chats#resume", as: :paw
   resources :chats, only: [:create, :show] do
     resources :messages, only: [:create]
-  end
-  resources :pets, only: [:index, :show] do
-    resources :chats, only: [:create]
   end
 
   devise_for :users, controllers: { registrations: "users/registrations" }
   devise_for :vets, controllers: { registrations: "vets/registrations" }
-
 
   # One sign-up entry point and one sign-in page for every kind of account
   get "signup", to: "signups#new", as: :signup
@@ -20,8 +18,9 @@ Rails.application.routes.draw do
   end
   root to: "pages#home"
 
-  resources :pets, only: %i[new create show edit update destroy] do
+  resources :pets, only: %i[index new create show edit update destroy] do
     resources :appointments, only: %i[new create]
+    resources :chats, only: %i[create]
   end
   resources :appointments, only: %i[index show update] do # show = .ics file (add to calendar)
     patch :cancel, on: :member # the owner calls off a visit (up to 2 h before)
