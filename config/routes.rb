@@ -6,10 +6,9 @@ Rails.application.routes.draw do
     resources :chats, only: [:create]
   end
 
-  devise_for :users
-  devise_for :vets
   devise_for :users, controllers: { registrations: "users/registrations" }
   devise_for :vets, controllers: { registrations: "vets/registrations" }
+
 
   # One sign-up entry point and one sign-in page for every kind of account
   get "signup", to: "signups#new", as: :signup

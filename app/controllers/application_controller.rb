@@ -20,6 +20,11 @@ class ApplicationController < ActionController::Base
   #   redirect_to(root_path)
   # end
 
+  def default_url_options
+    { host: ENV[“DOMAIN”] || “localhost:3000” }
+  end
+
+
   private
 
   # Clinic staff get the desktop layout; owners keep the mobile-style one.
@@ -53,4 +58,3 @@ class ApplicationController < ActionController::Base
     devise_controller? || params[:controller] =~ /(^(rails_)?admin)|(^pages$)/
   end
 end
-
