@@ -7,7 +7,6 @@
     <%= csp_meta_tag %>
     <%= yield :head %>
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
@@ -17,7 +16,7 @@
     <%# Desktop navigation for clinic professionals. Links depend on role and admin permission. %>
     <nav class="vet-nav" aria-label="Clinic navigation">
       <%= link_to home_path_for_vet(current_vet), class: "vet-nav__brand" do %>
-        <i class="fa-solid fa-paw"></i> Animals <span>Clinic</span>
+        <i class="brand-logo" aria-hidden="true"></i> Animals <span>Clinic</span>
       <% end %>
 
       <div class="vet-nav__links">
@@ -25,7 +24,7 @@
           <% links = [
                ["Dashboard",    vets_dashboard_path,     "vets/dashboards",    "fa-house"],
                ["Appointments", vets_appointments_path,  "vets/appointments",  "fa-calendar-check"],
-               ["Patients",     vets_patients_path,      "vets/patients",      "fa-paw"],
+               ["Patients",     vets_patients_path,      "vets/patients",      "brand-logo"],
                ["Alerts",       vets_announcements_path, "vets/announcements", "fa-bullhorn"]
              ] %>
           <% links << ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"] if current_vet.veterinarian? %>

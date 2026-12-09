@@ -2,7 +2,7 @@
 <nav class="bottom-nav" aria-label="Main">
   <% [
        [clinics_path, "fa-solid fa-house-medical", "Clinics"],
-       [root_path, "fa-solid fa-paw", "My pets"],
+       [root_path, "brand-logo", "My pets"],
        [calendar_path, "fa-regular fa-calendar", "Calendar"]
      ].each do |path, icon, label| %>
     <%= link_to path, class: class_names("bottom-nav__link", "bottom-nav__link--active" => current_page?(path)),
