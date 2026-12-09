@@ -84,6 +84,18 @@ export default class extends Controller {
       },
       attributionControl: false // re-added compact below
     })
+
+    this.map.addControl(
+        new mapboxgl.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: true
+            },
+            // When active the map will receive updates to the device's location as it changes.
+            trackUserLocation: true,
+            // Draw an arrow next to the location dot to indicate which direction the device is heading.
+            showUserHeading: true
+        })
+    );
     this.map.addControl(new window.mapboxgl.AttributionControl({ compact: true }))
     this.map.addControl(new window.mapboxgl.NavigationControl({ showCompass: false }), "top-right")
     this.map.on("click", () => this.closePreview())
