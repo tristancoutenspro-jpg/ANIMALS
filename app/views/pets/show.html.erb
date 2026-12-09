@@ -177,4 +177,39 @@
 
   </section>
 
+  <!-- FAMILY VET: the pet's regular vet (starred on a clinic's team cards) -->
+  <section id="family-vet" class="pet-profile__card pet-profile__family-vet bg-white p-4 mb-3">
+    <h2 class="pet-profile__card-title fw-bolder mb-3">Family vet</h2>
+
+    <% if (vet = @pet.vet) %>
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= vet_avatar(vet, css_class: "pet-profile__vet-avatar", size: :thumb) %>
+        <div class="flex-grow-1">
+          <strong class="d-block">Dr. <%= vet.full_name %></strong>
+          <% if vet.clinic %>
+            <span class="text-secondary small"><%= vet.clinic.name %></span>
+          <% end %>
+        </div>
+      </div>
+
+      <% if vet.clinic %>
+        <%= link_to clinic_path(vet.clinic, vet_id: vet.id, pet_id: @pet.id, anchor: "booking"),
+            class: "btn btn-primary w-100 mb-2" do %>
+          <i class="fa-regular fa-calendar-plus me-2"></i>Book an appointment
+        <% end %>
+      <% end %>
+      <div class="d-flex justify-content-center gap-3 small">
+        <%= link_to "Change", clinics_path(pet_id: @pet.id), class: "pet-profile__vet-link" %>
+        <%= button_to "Remove", pet_family_vet_path(@pet), method: :delete, class: "pet-profile__vet-link",
+            form: { data: { turbo_confirm: "Remove Dr. #{vet.full_name} as #{@pet.name}'s family vet?" } } %>
+      </div>
+    <% else %>
+      <div class="pet-profile__empty p-4 text-center text-secondary small">
+        <i class="fa-solid fa-user-doctor fs-4 mb-2"></i>
+        <p class="mb-3"><%= @pet.name %> has no family vet yet. Star one in a clinic's team.</p>
+        <%= link_to "Find a clinic", clinics_path(pet_id: @pet.id), class: "btn btn-primary btn-sm" %>
+      </div>
+    <% end %>
+  </section>
+
 </div>

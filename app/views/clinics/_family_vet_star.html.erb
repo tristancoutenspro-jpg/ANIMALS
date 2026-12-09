@@ -1,0 +1,24 @@
+<%# The family vet star on a team card (vet, family_of = the owner's pets that have this vet).
+    One pet in play (?pet_id=, or the owner has only one): the star sets / removes it at once.
+    Several pets: it opens the sheet (clinics/_family_vet_sheet) to pick whose vet it is. %>
+<% pet = @star_pet || (@pets.first if @pets.one?) %>
+<% if pet %>
+  <% starred = pet.vet_id == vet.id %>
+  <%= button_to pet_family_vet_path(pet), method: starred ? :delete : :patch,
+      params: { vet_id: vet.id, return_to: request.fullpath },
+      form_class: "vet-card__star-form",
+      class: class_names("vet-card__star", "is-starred" => starred),
+      aria: { pressed: starred,
+              label: starred ? "Remove Dr. #{vet.full_name} as #{pet.name}'s family vet" : "Make Dr. #{vet.full_name} #{pet.name}'s family vet" } do %>
+    <i class="<%= starred ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+  <% end %>
+<% else %>
+  <div class="vet-card__star-form">
+    <button type="button" class="<%= class_names("vet-card__star", "is-starred" => family_of.any?) %>"
+            aria-label="Family vet: choose your pets" aria-haspopup="dialog"
+            data-controller="sheet-opener" data-sheet-opener-id-value="family-vet-<%= vet.id %>"
+            data-action="sheet-opener#open">
+      <i class="<%= family_of.any? ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+    </button>
+  </div>
+<% end %>

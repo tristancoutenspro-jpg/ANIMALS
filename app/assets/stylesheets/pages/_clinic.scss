@@ -668,6 +668,136 @@ body:has(.clinic-page--cream) { background: $clinic-bg; }
   }
 }
 
+// ---- Family vet ("médecin traitant") ----
+$family-star: #D99A22; // the gold of the clinic rating stars
+
+// Hint under "The team": what the star does and what it shares
+.clinic-team__hint {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: -4px 0 14px;
+  color: $muted;
+  font-size: 0.82rem;
+  line-height: 1.4;
+
+  i { color: $family-star; }
+}
+
+.vet-card { position: relative; } // the star sits over the portrait
+
+// Round glass button in the portrait's corner, like the top bar's buttons (.glass-back)
+.vet-card__star-form {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+}
+
+.vet-card__star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: $glass-bg;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: $glass-border;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.05rem;
+  transition: transform 0.2s, color 0.2s;
+
+  &:hover { color: #fff; transform: scale(1.06); }
+  &:focus-visible { outline: 2px solid $mint; outline-offset: 2px; }
+  &.is-starred { color: $family-star; }
+  &.is-starred i { animation: family-star-pop 0.35s ease-out; }
+}
+
+@keyframes family-star-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+// "Milo's family vet" under the vet's name
+.vet-card__family {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $ink;
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  i { color: $family-star; }
+}
+
+// Sheet: whose family vet is it? One row per pet (dark glass, like the other sheets)
+.family-vet-sheet {
+  &__lead { margin: -6px 0 14px; color: rgba(255, 255, 255, 0.75); font-size: 0.92rem; text-align: center; }
+
+  &__pets { display: flex; flex-direction: column; gap: 8px; }
+
+  &__pets form { margin: 0; }
+
+  &__pet {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: $radius-card;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    text-align: left;
+    transition: background 0.2s;
+
+    &:hover { background: rgba(255, 255, 255, 0.14); }
+    &.is-starred { border-color: rgba($family-star, 0.6); }
+    &.is-starred .family-vet-sheet__star { color: $family-star; }
+  }
+
+  &__photo {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__name {
+    flex: 1;
+    font-weight: 700;
+
+    small { display: block; color: rgba(255, 255, 255, 0.6); font-size: 0.75rem; font-weight: 500; }
+  }
+
+  &__star { color: rgba(255, 255, 255, 0.55); font-size: 1.1rem; }
+
+  &__note {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.78rem;
+    line-height: 1.4;
+
+    i { margin-top: 2px; color: $mint; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vet-card__star, .vet-card__star.is-starred i { transition: none; animation: none; }
+}
+
 // Request form
 .booking-summary {
   display: flex;

@@ -17,6 +17,10 @@ class ClinicsController < ApplicationController
     @next_slot_by_vet = @vets.index_with { |vet| VetSlots.new(vet).by_day.values.flatten.first }
     @slots_by_day = @vet ? VetSlots.new(@vet).by_day : {}
     load_week_and_day
+    # Family vet stars on the team cards: for ?pet_id= (coming from that pet), else for all the owner's pets
+    # (same order as the homepage, so each pet keeps its color: home_pet_color_class)
+    @pets = current_user.pets.includes(:vet).order(:name).to_a
+    @star_pet = @pets.find { |pet| pet.id.to_s == params[:pet_id].to_s }
     skip_authorization
   end
 

@@ -19,7 +19,9 @@ class PetsController < ApplicationController
     authorize @pet
 
     if @pet.save
-      redirect_to pet_path(@pet), notice: "#{@pet.name} has been added!"
+      # Back home, where Paw's bubble asks for the new pet's family vet (shared/_paw_bubble)
+      flash[:ask_family_vet] = @pet.id
+      redirect_to root_path, notice: "#{@pet.name} has been added!"
     else
       render :new, status: :unprocessable_entity
     end

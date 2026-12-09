@@ -1,5 +1,9 @@
 <%# Back button to the clinic list, in the fixed top bar %>
-<%= render "shared/page_topbar", back_path: clinics_path, back_label: "All clinics" %>
+<%= render "shared/page_topbar", back_path: clinics_path(pet_id: params[:pet_id]), back_label: "All clinics" %>
+
+<%# Starring a family vet reloads this same page: morph it in place and keep the scroll,
+    so you stay on the team cards %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <%
   open_now = @clinic.open_now?
@@ -184,17 +188,32 @@
   <section class="clinic-show__section clinic-team" aria-labelledby="clinic-team-title">
     <p class="clinic-show__eyebrow">Meet the veterinarians</p>
     <h2 id="clinic-team-title" class="clinic-show__title">The team</h2>
+    <% if @pets.any? %>
+      <%# Says what the star does %>
+      <p class="clinic-team__hint">
+        <i class="fa-regular fa-star" aria-hidden="true"></i>
+        Make the vet your pet's vet
+      </p>
+    <% end %>
 
     <% if @vets.any? %>
       <div class="vet-cards">
         <% @vets.each do |vet| %>
+          <% family_of = @pets.select { |pet| pet.vet_id == vet.id } %>
           <article class="vet-card">
             <%# Mint banner filled by the vet's photo (big initials when there is none) %>
             <%= vet_avatar(vet, css_class: "vet-card__portrait", size: :portrait) %>
+            <%= render "clinics/family_vet_star", vet: vet, family_of: family_of if @pets.any? %>
             <div class="vet-card__body">
               <h3>Dr. <%= vet.full_name %></h3>
               <% if vet.specialty.present? %>
                 <span class="vet-card__specialty"><%= vet.specialty %></span>
+              <% end %>
+              <% if family_of.any? %>
+                <span class="vet-card__family">
+                  <i class="fa-solid fa-star" aria-hidden="true"></i>
+                  <%= family_of.map(&:name).to_sentence %>'s family vet
+                </span>
               <% end %>
               <p>
                 <% if (next_slot = @next_slot_by_vet[vet]) %>
@@ -209,6 +228,13 @@
           </article>
         <% end %>
       </div>
+
+      <%# Several pets and none chosen: the star opens this sheet to pick whose family vet it is %>
+      <% unless @star_pet || @pets.size < 2 %>
+        <% @vets.each do |vet| %>
+          <%= render "clinics/family_vet_sheet", vet: vet %>
+        <% end %>
+      <% end %>
     <% else %>
       <p class="clinic-team__empty">No veterinarians are listed for this clinic yet.</p>
     <% end %>

@@ -3,6 +3,7 @@
 <% unless controller_name == "chats" %>
   <% pet_id = (@pet.id if @pet.is_a?(Pet) && @pet.persisted? && @pet.user_id == current_user.id) %>
   <div class="paw-button__form">
+    <%= render "shared/paw_bubble" %>
     <%= link_to paw_path(pet_id: pet_id), class: "paw-button", title: "Chat with Paw", aria: { label: "Chat with Paw" },
         data: { turbo_frame: "paw_chat", controller: "paw-chat-opener", action: "paw-chat-opener#open" } do %>
       <i class="fa-solid fa-paw"></i>

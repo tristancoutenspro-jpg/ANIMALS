@@ -1,5 +1,5 @@
 <%# Mini-card shown over the map when a clinic marker is tapped %>
-<%= link_to clinic_path(clinic), class: "clinic-map-card" do %>
+<%= link_to clinic_path(clinic, pet_id: params[:pet_id]), class: "clinic-map-card" do %>
   <span class="clinic-map-card__thumb">
     <% if clinic.photo.attached? %>
       <%= image_tag photo_path_for(clinic, size: :thumb), alt: "" %>

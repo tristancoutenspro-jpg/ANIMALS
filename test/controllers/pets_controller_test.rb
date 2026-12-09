@@ -31,7 +31,10 @@ class PetsControllerTest < ActionDispatch::IntegrationTest
       post pets_path, params: { pet: { species: "cat", name: "Luna", breed: "Siamese", birth_date: "2022-03-01",
                                        sex: "female", weight: 4, neutered: "true", medical_notes: "" } }
     end
-    assert_redirected_to pet_path(@owner.pets.find_by(name: "Luna"))
+    assert_redirected_to root_path
+    # Back home, Paw's bubble asks for Luna's family vet
+    follow_redirect!
+    assert_select ".paw-bubble a[href=?]", clinics_path(pet_id: @owner.pets.find_by(name: "Luna").id)
   end
 
   test "add a pet: a missing answer brings the form back with the error on its step" do
@@ -112,5 +115,29 @@ class PetsControllerTest < ActionDispatch::IntegrationTest
     sign_in @other
     get pet_path(@pet)
     assert_response :not_found
+  end
+
+  test "the profile invites to find a family vet when there is none" do
+    sign_in @owner
+    get pet_path(@pet)
+    assert_select "#family-vet a[href=?]", clinics_path(pet_id: @pet.id), text: "Find a clinic"
+  end
+
+  test "the profile shows the family vet with a booking link" do
+    clinic = Clinic.create!(name: "Central Vet", address: "Calle Mayor 1, Madrid")
+    vet = Vet.create!(email: "ana@clinic.test", password: "password", first_name: "Ana", last_name: "Gil",
+                      role: :veterinarian, clinic: clinic)
+    @pet.update!(vet: vet)
+    sign_in @owner
+    get pet_path(@pet)
+    assert_select "#family-vet strong", "Dr. Ana Gil"
+    assert_select "#family-vet a[href=?]", clinic_path(clinic, vet_id: vet.id, pet_id: @pet.id, anchor: "booking")
+    assert_select "#family-vet form[action=?]", pet_family_vet_path(@pet)
+  end
+
+  test "Paw's bubble is shown once, right after adding the pet" do
+    sign_in @owner
+    get root_path
+    assert_select ".paw-bubble", 0
   end
 end
