@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,14 +71,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.index ["vet_id"], name: "index_appointments_on_vet_id"
   end
 
-  create_table "chats", force: :cascade do |t|
-    t.string "title"
-    t.bigint "pet_id"
-    t.bigint "user_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["pet_id"], name: "index_chats_on_pet_id"
-    t.index ["user_id"], name: "index_chats_on_user_id"
   create_table "availabilities", force: :cascade do |t|
     t.bigint "vet_id", null: false
     t.integer "weekday", null: false
@@ -89,6 +80,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.datetime "updated_at", null: false
     t.index ["vet_id", "weekday"], name: "index_availabilities_on_vet_id_and_weekday"
     t.index ["vet_id"], name: "index_availabilities_on_vet_id"
+  end
+
+  create_table "chats", force: :cascade do |t|
+    t.string "title"
+    t.bigint "pet_id"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pet_id"], name: "index_chats_on_pet_id"
+    t.index ["user_id"], name: "index_chats_on_user_id"
   end
 
   create_table "clinic_invitations", force: :cascade do |t|
@@ -122,7 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.float "latitude"
     t.float "longitude"
     t.string "specialty"
-    t.integer "rating"
+    t.decimal "rating", precision: 2, scale: 1
     t.integer "reviews_count"
     t.time "opening_hours"
     t.time "closing_hours"
@@ -373,6 +374,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.datetime "updated_at", null: false
     t.integer "role", default: 0, null: false
     t.string "specialty"
+    t.decimal "rating", precision: 2, scale: 1
+    t.integer "reviews_count"
     t.index ["clinic_id"], name: "index_vets_on_clinic_id"
     t.index ["email"], name: "index_vets_on_email", unique: true
     t.index ["reset_password_token"], name: "index_vets_on_reset_password_token", unique: true
@@ -385,14 +388,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   add_foreign_key "appointments", "appointments", column: "follow_up_of_id"
   add_foreign_key "appointments", "pets"
   add_foreign_key "appointments", "vets"
+  add_foreign_key "availabilities", "vets"
   add_foreign_key "chats", "pets"
   add_foreign_key "chats", "users"
-  add_foreign_key "messages", "chats"
-  add_foreign_key "availabilities", "vets"
   add_foreign_key "clinic_invitations", "clinics"
   add_foreign_key "clinic_invitations", "vets", column: "invited_by_id"
   add_foreign_key "clinic_memberships", "clinics"
   add_foreign_key "clinic_memberships", "vets"
+  add_foreign_key "messages", "chats"
   add_foreign_key "pet_files", "appointments"
   add_foreign_key "pet_files", "pets"
   add_foreign_key "pet_files", "vets"
