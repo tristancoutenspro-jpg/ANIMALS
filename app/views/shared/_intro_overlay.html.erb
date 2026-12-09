@@ -1,0 +1,7 @@
+<div class="intro" data-controller="intro" data-action="click->intro#skip keydown@window->intro#skip" aria-hidden="true">
+  <div class="intro__brand" data-intro-target="brand">
+    <%= image_tag "vanimals-logo.png", alt: "", class: "intro__logo", data: { intro_target: "logo" } %>
+    <span class="intro__name">Vanimals</span>
+  </div>
+  <span class="intro__skip">Click to skip</span>
+</div>

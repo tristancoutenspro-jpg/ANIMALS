@@ -2,17 +2,19 @@ module Vets
   class AppointmentsController < BaseController
     def index
       skip_policy_scope
-      @tab = %w[requests upcoming waiting past].include?(params[:tab]) ? params[:tab] : "requests"
+      @tab = %w[all requests upcoming waiting past].include?(params[:tab]) ? params[:tab] : "all"
       scope = appointment_scope.includes(:vet, pet: :user)
       now = Time.current
       @tabs = {
+        # every upcoming appointment that is still on: pending (either side) and confirmed
+        "all"      => scope.where(status: %i[pending confirmed]).where(starts_at: now..).order(:starts_at),
         "requests" => scope.pending.initiated_by_owner.where(starts_at: now..).order(:starts_at),
         # Cancelled by the owner: kept in the list (with a "Cancelled" badge) so the vet knows
         "upcoming" => scope.where(status: %i[confirmed cancelled]).where(starts_at: now..).order(:starts_at),
         "waiting"  => scope.pending.initiated_by_clinic.where(starts_at: now..).order(:starts_at),
         "past"     => scope.where(starts_at: ...now).where.not(status: :pending).order(starts_at: :desc).limit(50)
       }
-      @counts = @tabs.except("past").transform_values(&:count)
+      @counts = @tabs.except("all", "past").transform_values(&:count)
       @appointments_by_day = @tabs[@tab].to_a.group_by { |appointment| appointment.starts_at.to_date }
     end
 

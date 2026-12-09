@@ -1,11 +1,19 @@
+// Clinic portal palette: warm neutrals (espresso, ivory, sand) with the app's green kept for actions.
+$vp-ink: #2E2622;     // espresso: navbar, headings, today/active markers
+$vp-bg: #F6F1EA;      // warm ivory page background
+$vp-border: #E8DFD3;  // soft taupe borders
+$vp-tint: #F0E6D8;    // sand tint: time chips, badges
+$vp-sand: #E6CFA9;    // active nav pill, brand accent
+$vp-accent: #A9784C;  // caramel: selected calendar day
+
 // ==========================================================================
 // Clinic portal (desktop): layouts/vet.html.erb and app/views/vets/*
 // ==========================================================================
 
 .vet-body {
   min-height: 100vh;
-  background: $app-bg;
-  color: $ink;
+  background: $vp-bg;
+  color: $vp-ink;
 }
 
 // Top navigation bar, full width
@@ -17,7 +25,7 @@
   align-items: center;
   gap: 24px;
   padding: 12px 32px;
-  background: $ink;
+  background: $vp-ink;
   color: $white;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 
@@ -31,8 +39,8 @@
     text-decoration: none;
     white-space: nowrap;
 
-    i { color: $mint; }
-    span { color: $mint; font-weight: 600; }
+    i { color: $vp-sand; }
+    span { color: $vp-sand; font-weight: 600; }
     &:hover { color: $white; }
   }
 
@@ -55,7 +63,7 @@
     white-space: nowrap;
 
     &:hover { background: rgba(255, 255, 255, 0.08); color: $white; }
-    &.is-active { background: $mint; color: $ink; }
+    &.is-active { background: $vp-sand; color: $vp-ink; }
   }
 
   &__user {
@@ -101,7 +109,7 @@
     color: $white;
     font-weight: 600;
 
-    &:hover { background: $white; color: $ink; }
+    &:hover { background: $white; color: $vp-ink; }
   }
 
   form { margin: 0; }
@@ -175,9 +183,9 @@
   transition: background 0.15s, color 0.15s;
 
   &--primary { background: $mint-dark; color: $white; &:hover { background: darken($mint-dark, 6%); color: $white; } }
-  &--approve { background: $mint; color: $ink; &:hover { background: $mint-dark; color: $white; } }
+  &--approve { background: $mint; color: $vp-ink; &:hover { background: $mint-dark; color: $white; } }
   &--decline { background: $white; border-color: #F1B5B5; color: #B23B3B; &:hover { background: #FBE9E9; } }
-  &--ghost { background: $white; border-color: $card-border; color: $ink; &:hover { border-color: $ink; color: $ink; } }
+  &--ghost { background: $white; border-color: $vp-border; color: $vp-ink; &:hover { border-color: $vp-ink; color: $vp-ink; } }
 }
 
 .vet-actions {
@@ -193,8 +201,8 @@
   display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
-  background: $powder;
-  color: $ink;
+  background: $vp-tint;
+  color: $vp-ink;
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
@@ -219,19 +227,19 @@
   flex-direction: column;
   gap: 2px;
   padding: 16px 20px;
-  border: 1px solid $card-border;
+  border: 1px solid $vp-border;
   border-radius: 20px;
   background: $white;
-  color: $ink;
+  color: $vp-ink;
   text-decoration: none;
 
   strong { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
   span { color: $muted; font-size: 0.85rem; font-weight: 600; }
 
-  &--warn { background: #FFF6E5; border-color: #F6DFAF; }
+  &--warn { background: #FBF0E0; border-color: #EBD3AE; }
 }
 
-a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
+a.vet-stat:hover { border-color: $mint-dark; color: $vp-ink; }
 
 // Two columns: left (inbox) narrower, right (calendar) wider
 .vet-columns {
@@ -246,7 +254,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
 .vp-card {
   display: block;
   padding: 20px 22px;
-  border: 1px solid $card-border;
+  border: 1px solid $vp-border;
   border-radius: 22px;
   background: $white;
 
@@ -268,7 +276,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
   align-items: flex-start;
   gap: 8px;
   padding: 12px 0;
-  border-top: 1px solid $card-border;
+  border-top: 1px solid $vp-border;
 
   &:first-of-type { border-top: 0; padding-top: 0; }
   &__meta { display: block; color: $muted; font-size: 0.84rem; }
@@ -281,7 +289,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid $card-border;
+  border-top: 1px solid $vp-border;
 
   &:first-of-type { border-top: 0; }
 
@@ -289,7 +297,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
     min-width: 54px;
     padding: 6px 8px;
     border-radius: 10px;
-    background: $powder;
+    background: $vp-tint;
     font-weight: 800;
     text-align: center;
   }
@@ -300,7 +308,7 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
     flex-direction: column;
     min-width: 160px;
 
-    a { color: $ink; text-decoration: none; &:hover { color: $forest; } }
+    a { color: $vp-ink; text-decoration: none; &:hover { color: $forest; } }
     span { color: $muted; font-size: 0.84rem; }
   }
 }
@@ -320,12 +328,12 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid $card-border;
+  border: 1px solid $vp-border;
   border-radius: 50%;
-  color: $ink;
+  color: $vp-ink;
   text-decoration: none;
 
-  &:hover { border-color: $ink; color: $ink; }
+  &:hover { border-color: $vp-ink; color: $vp-ink; }
 }
 
 .vcal__grid {
@@ -349,15 +357,15 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
   justify-content: space-between;
   min-height: 56px;
   padding: 8px;
-  border: 1px solid $card-border;
+  border: 1px solid $vp-border;
   border-radius: 14px;
-  color: $ink;
+  color: $vp-ink;
   text-decoration: none;
 
-  &:hover { border-color: $mint-dark; color: $ink; }
+  &:hover { border-color: $mint-dark; color: $vp-ink; }
   &.is-outside { opacity: 0.4; }
-  &.is-today .vcal__num { background: $ink; color: $white; }
-  &.is-selected { border: 2px solid $mint-dark; background: #F1FBF6; }
+  &.is-today .vcal__num { background: $vp-ink; color: $white; }
+  &.is-selected { border: 2px solid $vp-accent; background: #F6EFE5; }
 }
 
 .vcal__num {
@@ -397,9 +405,9 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
 .vcal__day-panel {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid $card-border;
+  border-top: 1px solid $vp-border;
 
-  h3 { margin-top: 0; color: $ink; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+  h3 { margin-top: 0; color: $vp-ink; text-transform: none; letter-spacing: 0; font-size: 1rem; }
   > .vet-btn { margin-top: 12px; }
 }
 
@@ -409,8 +417,8 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
   border-collapse: collapse;
 
   th { padding: 0 10px 10px; color: $muted; font-size: 0.78rem; font-weight: 800; text-align: left; text-transform: uppercase; }
-  td { padding: 12px 10px; border-top: 1px solid $card-border; vertical-align: middle; }
-  td a { color: $ink; text-decoration: none; }
+  td { padding: 12px 10px; border-top: 1px solid $vp-border; vertical-align: middle; }
+  td a { color: $vp-ink; text-decoration: none; }
   small { color: $muted; }
 
   &__actions { text-align: right; white-space: nowrap; .vet-btn + .vet-btn { margin-left: 6px; } }
@@ -576,3 +584,118 @@ a.vet-stat:hover { border-color: $mint-dark; color: $ink; }
     font-size: 0.9rem;
   }
 }
+
+// ==========================================================================
+// Appointments page: tabs + list grouped by day
+// ==========================================================================
+.vet-shell--medium { max-width: 980px; }
+
+.vet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid $vp-border;
+    border-radius: 999px;
+    background: $white;
+    color: $vp-ink;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { border-color: $vp-ink; color: $vp-ink; }
+    &.is-active { border-color: $vp-ink; background: $vp-ink; color: $white; }
+  }
+
+  &__count {
+    display: inline-grid;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    place-items: center;
+    border-radius: 999px;
+    background: $vp-tint;
+    color: $vp-ink;
+    font-size: 0.75rem;
+
+    &--warn { background: #FDEBC8; color: #8A5A00; }
+  }
+}
+
+.vet-day {
+  & + & { margin-top: 18px; padding-top: 16px; border-top: 1px solid $vp-border; }
+
+  &__title {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 6px !important;
+    color: $vp-ink !important;
+    font-size: 1rem !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+
+    span { color: $muted; font-size: 0.8rem; font-weight: 600; }
+  }
+
+  .vet-row:first-of-type { border-top: 0; }
+}
+
+// Navbar badge (pending join requests) and dashboard notice
+.vet-nav__count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: #F3B23E;
+  color: $vp-ink;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.vet-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid #F6DFAF;
+  border-radius: 16px;
+  background: #FFF6E5;
+  color: $vp-ink;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover { color: $vp-ink; border-color: #E9A93B; }
+}
+
+// Smaller desktop windows: navbar links show icons only, so nothing gets cut off
+@media (max-width: 1180px) {
+  .vet-nav__link { padding: 9px 12px; font-size: 0; gap: 0; }
+  .vet-nav__link i { font-size: 1rem; }
+  .vet-nav__link .vet-nav__count { margin-left: 6px; font-size: 0.72rem; }
+}
+
+// Badges inside a row keep their own width
+.vet-row__body .vet-badge { align-self: flex-start; margin-top: 4px; }
+
+// Vanimals logo: a cream tile in the dark navbar, inline next to the name on sign-in pages
+.vet-nav__logo {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: #FBF7F0;
+
+  img { width: 24px; height: 24px; }
+}
+
+.auth__brand { display: flex; align-items: center; gap: 8px; }
+.auth__logo { width: 28px; height: 28px; }

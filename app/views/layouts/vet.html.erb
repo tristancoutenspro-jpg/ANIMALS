@@ -10,14 +10,15 @@
     <link rel="icon" href="/android-chrome-192x192.png" type="image/png">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= render "shared/intro" %>
   </head>
 
   <body class="vet-body">
-    <%# Desktop navigation for clinic staff (owners use the mobile-style bottom bar) %>
+    <%= render "shared/intro_overlay" %>
     <%# Desktop navigation for clinic professionals. Links depend on role and admin permission. %>
     <nav class="vet-nav" aria-label="Clinic navigation">
       <%= link_to home_path_for_vet(current_vet), class: "vet-nav__brand" do %>
-        <i class="brand-logo" aria-hidden="true"></i> Vanimals <span>Clinic</span>
+        <i class="brand-logo" aria-hidden="true" data-intro-landing></i> Vanimals <span>Clinic</span>
       <% end %>
 
       <div class="vet-nav__links">
@@ -31,7 +32,7 @@
           <% links << ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"] if current_vet.veterinarian? %>
           <% links << ["Clinic", vets_members_path, "vets/members", "fa-users-gear"] if current_vet.clinic_admin? %>
           <% links.each do |label, path, area, icon| %>
-            <%= link_to path, class: class_names("vet-nav__link", "is-active" => controller_path == area) do %>
+            <%= link_to path, title: label, class: class_names("vet-nav__link", "is-active" => controller_path == area) do %>
               <i class="fa-solid <%= icon %>"></i> <%= label %>
               <% if area == "vets/members" && (requests = current_clinic.clinic_memberships.pending.count).positive? %>
                 <span class="vet-nav__count"><%= requests %></span>

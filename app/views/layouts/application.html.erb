@@ -3,7 +3,7 @@
   <head>
     <title><%= content_for(:title) || "Vanimals" %></title>
     <%# viewport-fit=cover: gives access to the iPhone home-indicator area (see .bottom-nav) %>
-        <!-- Facebook Open Graph data -->
+    <!-- Facebook Open Graph data -->
     <meta property="og:title" content="<%= meta_title %>" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="<%= request.original_url %>" />
@@ -39,9 +39,11 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= render "shared/intro" %>
   </head>
 
   <body>
+    <%= render "shared/intro_overlay" %>
     <%# Fixed top bar (account menu, optional back button and title): on every page,
         for a signed-in owner. Pages fill it with shared/_page_topbar. %>
     <%= render "shared/app_topbar" if user_signed_in? %>
