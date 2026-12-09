@@ -200,9 +200,35 @@
       <% end %>
       <div class="d-flex justify-content-center gap-3 small">
         <%= link_to "Change", clinics_path(pet_id: @pet.id), class: "pet-profile__vet-link" %>
-        <%= button_to "Remove", pet_family_vet_path(@pet), method: :delete, class: "pet-profile__vet-link",
-            form: { data: { turbo_confirm: "Remove Dr. #{vet.full_name} as #{@pet.name}'s family vet?" } } %>
+        <%# Asks first, in the same sheet as removing a pet (profile page) %>
+        <button type="button" class="pet-profile__vet-link"
+                data-controller="sheet-opener" data-sheet-opener-id-value="remove-family-vet" data-action="sheet-opener#open">
+          Remove
+        </button>
       </div>
+
+      <%# SHEET: remove the family vet? (the profile's "say goodbye" sheet) %>
+      <dialog id="remove-family-vet" class="sheet" aria-labelledby="remove-family-vet-title"
+              data-controller="sheet" data-action="click->sheet#closeOnBackdrop">
+        <div class="sheet__inner goodbye">
+          <div class="sheet__grabber" aria-hidden="true"></div>
+          <%= vet_avatar(vet, css_class: "goodbye__photo goodbye__photo--vet", size: :thumb) %>
+          <h3 id="remove-family-vet-title">Remove Dr. <%= vet.full_name %>?</h3>
+          <p>
+            Dr. <%= vet.last_name %> won't be <%= @pet.name %>'s family vet anymore.
+            You can star a new one in any clinic.
+          </p>
+          <div class="goodbye__actions">
+            <button type="button" class="pill sheet__ghost-button sheet__wide-button" data-action="sheet#close">
+              Keep Dr. <%= vet.last_name %>
+            </button>
+            <%= button_to pet_family_vet_path(@pet), method: :delete, class: "pill goodbye__remove sheet__wide-button",
+                form_class: "goodbye__form" do %>
+              <i class="fa-solid fa-user-xmark"></i> Remove
+            <% end %>
+          </div>
+        </div>
+      </dialog>
     <% else %>
       <div class="pet-profile__empty p-4 text-center text-secondary small">
         <i class="fa-solid fa-user-doctor fs-4 mb-2"></i>

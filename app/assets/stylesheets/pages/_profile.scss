@@ -496,6 +496,18 @@ $sheet-line: 1px solid rgba(255, 255, 255, 0.12);
 
     // Cancel-visit sheet (appointments page): neutral tile behind the species icon
     &--visit { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    // Remove-family-vet sheet (pet profile): the vet's photo, or initials on mint
+    &--vet {
+      display: grid;
+      place-items: center;
+      background: mix($mint, #fff, 40%);
+      color: $forest;
+      font-family: $home-display-font;
+      font-weight: 600;
+      font-size: 1.8rem;
+
+      &.has-photo { display: block; }
+    }
   }
 
   h3 {
