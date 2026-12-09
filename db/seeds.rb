@@ -1,10 +1,14 @@
 # Seeds for ANIMALS.
 #
+#   bin/rails db:migrate                   # once: adds vets.rating (see 20261209120000_add_ratings_to_vets.rb)
 #   bin/rails db:seed                      # re-runnable: wipes the tables below first
 #   bin/rails db:migrate:reset db:seed     # clean start (drop, create, migrate, seed)
+#   SKIP_PHOTOS=1 bin/rails db:seed        # faster, offline: no photos (views show placeholders)
 #
 # Everything is dated relative to today, so the calendar page always has past,
 # ongoing and upcoming items. Every account uses the password "password".
+
+require "open-uri"
 
 abort "Refusing to seed production." if Rails.env.production?
 
@@ -15,74 +19,309 @@ today    = Date.current
 ago = ->(years: 0, months: 0) { today.advance(years: -years, months: -months) }
 at  = ->(days, hour, min = 0) { (today + days).in_time_zone.change(hour: hour, min: min) }
 
+# Vet portraits are placeholders; clinic photos are the Google Maps links the team chose.
+portrait     = ->(gender, n) { "https://randomuser.me/api/portraits/#{gender}/#{n}.jpg" }
+
+# A file in db/seeds/images/ wins over the URL: clinic-<key>.jpg for clinics; for vets
+# "<First Last>.png" or ".jpg" (e.g. "August Von Hardenberg.png") or vet-<key>.jpg.
+# Local files are always used; SKIP_PHOTOS=1 only skips downloads.
+# No network or a broken link: the record is kept without a photo.
+attach_photo = lambda do |record, url, *filenames|
+  local = filenames.map { |name| Rails.root.join("db/seeds/images", name) }.find { |path| File.exist?(path) }
+  if local
+    type = local.extname.downcase == ".png" ? "image/png" : "image/jpeg"
+    record.photo.attach(io: File.open(local), filename: local.basename.to_s, content_type: type)
+  elsif url.present? && ENV["SKIP_PHOTOS"].blank?
+    record.photo.attach(io: URI.open(url, read_timeout: 10), filename: filenames.first, content_type: "image/jpeg")
+  end
+rescue StandardError => e
+  puts "  (no photo for #{filenames.first}: #{e.class})"
+end
+
+DAYS     = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }.freeze
+WEEKDAYS = %i[mon tue wed thu fri].freeze
+
 puts "Cleaning database..."
 # Children first, so foreign keys never complain.
 [Announcement, Appointment, PetFile, Availability, ClinicInvitation, ClinicMembership, Pet, Vet, Clinic, User].each(&:destroy_all)
 
 # --------------------------------------------------------------------------
-# Clinics (Madrid coordinates: swap them if your demo city is elsewhere)
-# rating and pets.weight are integer columns for now: if you change them to
-# float, you can use values like 4.8 or 4.2.
+# Clinics, each with its team, each vet with their weekly schedule.
+#
+# 14 real clinics in Barcelona, nearest first from Le Wagon Barcelona
+# (Carrer de la Diputació 409 · 41.3981, 2.1770). Distances are as the crow flies.
+# Name, address, coordinates, hours and rating come from Google Maps (Dec 2026).
+# The vets are FICTIONAL, with placeholder portraits: not the clinics' real staff.
+#
+# Vet keys:
+#   admin: true          -> clinic admin (must be a veterinarian)
+#   role: :staff         -> clinic staff, not bookable
+#   membership: :pending -> asked to join, waiting for approval (no clinic yet)
+#   schedule:            -> { day or [days] => [[from, to], ...] }, the bookable windows.
+#                           Must stay inside the clinic's hours and never overlap.
 # --------------------------------------------------------------------------
-puts "Creating clinics..."
-clinics = {
-  central: Clinic.create!(
-    name: "Central Vet Clinic", address: "Calle de Alcalá 120, 28009 Madrid",
-    latitude: 40.4217, longitude: -3.6760, specialty: "General veterinary care",
-    rating: 5, reviews_count: 120, opening_hours: "08:00", closing_hours: "20:00"
-  ),
-  happy_paws: Clinic.create!(
-    name: "Happy Paws Vet", address: "Calle de Fuencarral 85, 28004 Madrid",
-    latitude: 40.4290, longitude: -3.7000, specialty: "Pets & wellness",
-    rating: 4, reviews_count: 85, opening_hours: "09:00", closing_hours: "19:00"
-  ),
-  exotic: Clinic.create!(
-    name: "Exotic Friends Clinic", address: "Calle de Princesa 40, 28008 Madrid",
-    latitude: 40.4300, longitude: -3.7140, specialty: "Exotic animals",
-    rating: 4, reviews_count: 60, opening_hours: "10:00", closing_hours: "18:00"
-  ),
-  night_owl: Clinic.create!(
-    name: "Night Owl Emergency Vet", address: "Paseo de la Castellana 200, 28046 Madrid",
-    latitude: 40.4600, longitude: -3.6900, specialty: "Emergency care",
-    rating: 3, reviews_count: 210, opening_hours: "00:00", closing_hours: "23:59"
-  )
-}
+clinics_data = [
+  # 0.25 km
+  {
+    key: :sicilia, name: "Veterinaria del Mar - Sicília", address: "Carrer de Sicília 125, 08013 Barcelona",
+    latitude: 41.3968541, longitude: 2.1794983, specialty: "General veterinary care",
+    rating: 4.8, reviews_count: 239, opening_hours: "09:30", closing_hours: "17:30",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcl9ZoxJleJcFyliL_KsRqQyJnc7KOih6IXZ-fdsz5Pw4tLdTlVLYL8ZaBmMM_AkWhurfTzF25aWKwJTB7TjrzpB5DKmgmVk5BVmCZWeXB9iPmj5jmW1GmPM8ez2_duoV1ROwpk=w408-h544-k-no",
+    vets: [
+      { key: :puig, first_name: "Clara", last_name: "Puig", email: "clara.puig@animals.test",
+        specialty: "General practice", rating: 4.9, reviews_count: 64, photo: portrait.(:women, 1), admin: true,
+        schedule: { WEEKDAYS => [%w[09:30 13:30]] } },
+      { key: :ferrer, first_name: "Jordi", last_name: "Ferrer", email: "jordi.ferrer@animals.test",
+        specialty: "Feline medicine", rating: 4.7, reviews_count: 38, photo: portrait.(:men, 2),
+        schedule: { %i[mon tue wed thu] => [%w[13:30 17:30]], fri: [%w[09:30 13:30]] } }
+    ]
+  },
+  # 0.79 km · home of the demo story (owners, requests, invitations...)
+  {
+    key: :eixample, name: "Eixample Veterinaris", address: "Carrer del Rosselló 374, 08025 Barcelona",
+    latitude: 41.4040192, longitude: 2.1717517, specialty: "General veterinary care",
+    rating: 4.6, reviews_count: 221, opening_hours: "09:00", closing_hours: "20:30",
+    photo: "",
+    vets: [
+      { key: :hardenberg, first_name: "August", last_name: "Von Hardenberg", email: "august.hardenberg@animals.test",
+        specialty: "Internal medicine", rating: 4.9, reviews_count: 152, photo: portrait.(:men, 3), admin: true,
+        schedule: { WEEKDAYS => [%w[09:00 13:00], %w[16:00 19:00]] } },
+      { key: :okoye, first_name: "Marcus", last_name: "Okoye", email: "marcus.okoye@animals.test",
+        specialty: "Orthopaedics", rating: 4.7, reviews_count: 89, photo: portrait.(:men, 4),
+        schedule: { WEEKDAYS => [%w[09:00 13:00], %w[16:00 19:00]] } },
+      { key: :demo_vet, first_name: "Demo", last_name: "Vet", email: "vet@animals.test",
+        specialty: "General practice", rating: 4.5, reviews_count: 12, photo: portrait.(:men, 7),
+        schedule: { WEEKDAYS => [%w[09:00 13:00], %w[15:00 20:00]], sat: [%w[10:00 14:00]] } },
+      { key: :nina, first_name: "Nina", last_name: "Morales", email: "nina.morales@animals.test",
+        role: :staff, photo: portrait.(:women, 5) },
+      { key: :demo_staff, first_name: "Demo", last_name: "Staff", email: "staff@animals.test",
+        role: :staff, photo: portrait.(:women, 8) },
+      { key: :paula, first_name: "Paula", last_name: "Ruiz", email: "paula.ruiz@animals.test",
+        specialty: "Surgery", photo: portrait.(:women, 6), membership: :pending }
+    ]
+  },
+  # 0.99 km
+  {
+    key: :sagrada_familia, name: "Clínica Veterinària Sagrada Família", address: "Carrer de Còrsega 537, 08025 Barcelona",
+    latitude: 41.4059125, longitude: 2.1712553, specialty: "General veterinary care",
+    rating: 4.0, reviews_count: 221, opening_hours: "09:00", closing_hours: "17:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfwP1khJ_NLgBnFWcJrqtHEqrNxsofWHB3Ed4t3UnFQlnMcfTCPpshICRALfZm4EGJWRUsr1VHFijdMJFvaqEJbnnj0kM4nU-j9Nmyja2gJFnV6ESoad2tx8ggRUPxZmb-TjaKoTqsbhEf9=w426-h240-k-no",
+    vets: [
+      { key: :soler, first_name: "Laia", last_name: "Soler", email: "laia.soler@animals.test",
+        specialty: "General practice", rating: 4.4, reviews_count: 47, photo: portrait.(:women, 9), admin: true,
+        schedule: { WEEKDAYS => [%w[09:00 13:00]] } },
+      { key: :marti, first_name: "Pau", last_name: "Martí", email: "pau.marti@animals.test",
+        specialty: "Dermatology", rating: 4.2, reviews_count: 29, photo: portrait.(:men, 10),
+        schedule: { %i[mon wed fri] => [%w[13:00 17:00]], %i[tue thu] => [%w[09:00 13:00]] } }
+    ]
+  },
+  # 1.04 km
+  {
+    key: :animalari, name: "L'Animalari", address: "Carrer de Sant Pere Més Baix 73, 08003 Barcelona",
+    latitude: 41.3888907, longitude: 2.1792156, specialty: "General veterinary care",
+    rating: 4.8, reviews_count: 370, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcgt7E3q3k9N8o5XtR26lpyQuNJu4R-q-0OSHwKjEG3m3aJHSonXFsfdVE_JnuC2GmiSzpyNGSr6z67Rm8_6GT2TvNhRwFp5tZhFYBp6fnY3M-wDy0tUm5t7CV5JIb1A5s3_SySUg=w408-h544-k-no",
+    vets: [
+      { key: :roca, first_name: "Elena", last_name: "Roca", email: "elena.roca@animals.test",
+        specialty: "Exotic animals", rating: 4.9, reviews_count: 76, photo: portrait.(:women, 11), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00], %w[16:00 19:00]], sat: [%w[10:00 13:00]] } },
+      { key: :serra, first_name: "Adrià", last_name: "Serra", email: "adria.serra@animals.test",
+        specialty: "Dentistry", rating: 4.6, reviews_count: 41, photo: portrait.(:men, 12),
+        schedule: { WEEKDAYS => [%w[16:00 20:00]] } }
+    ]
+  },
+  # 1.07 km
+  {
+    key: :saluvet, name: "SaluVet Centre Veterinari", address: "Carrer de Còrsega 402, Local 1, 08037 Barcelona",
+    latitude: 41.4002346, longitude: 2.1645399, specialty: "General veterinary care",
+    rating: 4.9, reviews_count: 134, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcidTNkJZoJtZk8bf7-1uisnLHcwBW-vFoZvQoQRdmGlOsseC8Q7IDtquRYhXQHV5i4wKtYSqP-GazOW5DNeAPjrFLHBvF_aBbnYWBAhco8WaLKiCes1w8O53iuzx2JW6wk6tc=w408-h544-k-no",
+    vets: [
+      { key: :fernandez, first_name: "Lucía", last_name: "Fernández", email: "lucia.fernandez@animals.test",
+        specialty: "Dermatology", rating: 4.8, reviews_count: 58, photo: portrait.(:women, 13), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00], %w[16:00 19:00]] } },
+      { key: :riera, first_name: "Hugo", last_name: "Riera", email: "hugo.riera@animals.test",
+        specialty: "General practice", rating: 4.7, reviews_count: 33, photo: portrait.(:men, 14),
+        schedule: { WEEKDAYS => [%w[14:00 20:00]], sat: [%w[10:00 13:30]] } }
+    ]
+  },
+  # 1.24 km · open 24h
+  {
+    key: :hospital_del_mar, name: "Veterinària del Mar Hospital Veterinari", address: "Carrer de la Marina 69, 08005 Barcelona",
+    latitude: 41.3922544, longitude: 2.1897286, specialty: "24h emergency hospital",
+    rating: 4.0, reviews_count: 1944, opening_hours: "00:00", closing_hours: "23:59",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLdf0ctrXg6Xs4BCBdGBIpg_lDjN2cPI6zSp5FXiFFFr_5VUgc4yfAMYjDdtkszytUbHjLEGf6YB8N-kOKRiIVX8wBqOmr-jeGd_rbTVgTtbwWYx-4NgyMBsZtLbc-atvVFk1mtJ=w501-h240-k-no",
+    vets: [
+      { key: :vidal, first_name: "Tomás", last_name: "Vidal", email: "tomas.vidal@animals.test",
+        specialty: "Emergency & critical care", rating: 4.5, reviews_count: 211, photo: portrait.(:men, 15), admin: true,
+        schedule: { WEEKDAYS => [%w[08:00 16:00]] } },
+      { key: :costa, first_name: "Irene", last_name: "Costa", email: "irene.costa@animals.test",
+        specialty: "Emergency & critical care", rating: 4.3, reviews_count: 167, photo: portrait.(:women, 16),
+        schedule: { WEEKDAYS => [%w[16:00 23:30]], %i[sat sun] => [%w[09:00 21:00]] } }
+    ]
+  },
+  # 1.50 km
+  {
+    key: :marinavet, name: "Marinavet Clínica Veterinària", address: "Carrer de Bertrellans 5, 08002 Barcelona",
+    latitude: 41.3851081, longitude: 2.1720765, specialty: "General veterinary care",
+    rating: 4.5, reviews_count: 197, opening_hours: "10:00", closing_hours: "19:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLdRl9bvbvvI87fpuGai3mV-vFuQEBjsW5gmce4cSPeHszdIaIej8Oo3GBkF7XIqq--NEiZGKrroncGIM9SbxDmf2fgKPEaHkehksMss0rniSzxglpmlnsyq7CXgdeSgP7aX1vCPcKPydkuZ=w408-h537-k-no",
+    vets: [
+      { key: :vila, first_name: "Berta", last_name: "Vila", email: "berta.vila@animals.test",
+        specialty: "Feline medicine", rating: 4.6, reviews_count: 52, photo: portrait.(:women, 17), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00]] } },
+      { key: :pons, first_name: "Gerard", last_name: "Pons", email: "gerard.pons@animals.test",
+        specialty: "Cardiology", rating: 4.4, reviews_count: 27, photo: portrait.(:men, 18),
+        schedule: { %i[mon tue thu] => [%w[15:00 19:00]] } }
+    ]
+  },
+  # 1.80 km
+  {
+    key: :mascota_avenue, name: "Mascota Avenue Centro Veterinario", address: "Carrer de Sant Joan de Malta 121, 08018 Barcelona",
+    latitude: 41.4067401, longitude: 2.1952175, specialty: "Veterinary care & grooming",
+    rating: 4.9, reviews_count: 122, opening_hours: "10:00", closing_hours: "19:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLd4-gTXx_oS7Z3aFsnxTCu9fXqWza5lOfE2vozES0WdyDSmORb--Ujqg3cnXzrFJ-j_cfVFvRggQ3tKq2sgy-TtOqdvP92I8JoB7U1eFTRXp_8q_Yuh2L85QEtDbOJw1darnt3_=w408-h408-k-no",
+    vets: [
+      { key: :camps, first_name: "Aina", last_name: "Camps", email: "aina.camps@animals.test",
+        specialty: "General practice", rating: 4.9, reviews_count: 44, photo: portrait.(:women, 19), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00]], sat: [%w[10:00 14:00]] } },
+      { key: :ribas, first_name: "Bruno", last_name: "Ribas", email: "bruno.ribas@animals.test",
+        specialty: "Behaviour", rating: 4.8, reviews_count: 21, photo: portrait.(:men, 20),
+        schedule: { WEEKDAYS => [%w[15:00 19:00]] } }
+    ]
+  },
+  # 1.90 km
+  {
+    key: :marina, name: "Clínica Veterinaria Marina", address: "Carrer de Salvador Espriu 23, 08005 Barcelona",
+    latitude: 41.3885401, longitude: 2.1959339, specialty: "General veterinary care",
+    rating: 4.7, reviews_count: 302, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLf-0dGzPMuUPtr25yAZDN0Q9cBzv-V0e5azr7IdKjPHujZJ81yphF5W-Mft977w2dCFc8xvyQl4N4xQx7IDWGlFGLQWcb3DLA43Ivom2RDKm4vqP786cBa2VCjEQEZzPUNd1AlmhAUDcYZ-=w426-h240-k-no",
+    vets: [
+      { key: :casals, first_name: "Noa", last_name: "Casals", email: "noa.casals@animals.test",
+        specialty: "Ophthalmology", rating: 4.8, reviews_count: 39, photo: portrait.(:women, 21), admin: true,
+        schedule: { %i[tue thu] => [%w[10:00 14:00], %w[16:00 20:00]] } },
+      { key: :bosch, first_name: "Sergi", last_name: "Bosch", email: "sergi.bosch@animals.test",
+        specialty: "Surgery", rating: 4.6, reviews_count: 55, photo: portrait.(:men, 22),
+        schedule: { %i[mon wed fri] => [%w[10:00 14:00]], sat: [%w[10:00 14:00]] } }
+    ]
+  },
+  # 1.94 km
+  {
+    key: :arc, name: "L'Arc de l'Eixample Veterinari", address: "Carrer de Muntaner 66, 08011 Barcelona",
+    latitude: 41.3870441, longitude: 2.1590262, specialty: "General veterinary care",
+    rating: 4.2, reviews_count: 1042, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLe1FogvzSwXtP1t6Qc4aO8-jdXT0x4GO6takrQ6WrBQ0fOXmi70ZDQPFBOc3irhvvrxTNneCVnRXnP6Yz20mfaYWJ_fhWr4Zm7JziMahbVjj_UANFLtXHuwUxZuktTUIgTmcPlM=w408-h544-k-no",
+    vets: [
+      { key: :navarro, first_name: "Julia", last_name: "Navarro", email: "julia.navarro@animals.test",
+        specialty: "Surgery", rating: 4.3, reviews_count: 118, photo: portrait.(:women, 23), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00]] } },
+      { key: :molina, first_name: "Raúl", last_name: "Molina", email: "raul.molina@animals.test",
+        specialty: "General practice", rating: 4.1, reviews_count: 96, photo: portrait.(:men, 24),
+        schedule: { WEEKDAYS => [%w[16:00 20:00]], sat: [%w[10:00 14:00]] } }
+    ]
+  },
+  # 1.98 km
+  {
+    key: :poble_nou, name: "Poble Nou Veterinary Clinic", address: "Camí Antic de València 18, 08005 Barcelona",
+    latitude: 41.4032929, longitude: 2.1997151, specialty: "General veterinary care",
+    rating: 4.7, reviews_count: 578, opening_hours: "08:30", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfcIElz9FCYqQcT8--g_symbPRTmg98rQ1s833OuQ3mT_NWbKiBCIONS5_VaaUWsNy6YzFYbzXcA8zhimdVIUbjJz3zfTizahC2v1yN_bS60XEi1nfy4BF8TgIUXGYAEebdQyHFLjaAfgF9=w426-h240-k-no",
+    vets: [
+      { key: :gil, first_name: "Carla", last_name: "Gil", email: "carla.gil@animals.test",
+        specialty: "General practice", rating: 4.8, reviews_count: 87, photo: portrait.(:women, 25), admin: true,
+        schedule: { WEEKDAYS => [%w[08:30 14:30]] } },
+      { key: :torres, first_name: "Iván", last_name: "Torres", email: "ivan.torres@animals.test",
+        specialty: "Oncology", rating: 4.6, reviews_count: 34, photo: portrait.(:men, 26),
+        schedule: { WEEKDAYS => [%w[14:30 20:00]], sat: [%w[10:00 14:00]] } }
+    ]
+  },
+  # 2.20 km
+  {
+    key: :la_salut, name: "Veterinària La Salut", address: "Travessera de Dalt 93-95, 08024 Barcelona",
+    latitude: 41.4111359, longitude: 2.1571563, specialty: "General veterinary care",
+    rating: 4.4, reviews_count: 551, opening_hours: "09:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfwizuQjVOMztOR7bKGPS-Q_KBdVSb8r-iongxklI7gXemnn3_be6m7SLwzt5k035i0iIK4kZevdX2HbRIkC-IWj7B6zRcGJPpX8jlCGJlRM6WeoN8QfbD7JuDF-II3X0-JjGWRRnm7Z9P5=w408-h306-k-no",
+    vets: [
+      { key: :prats, first_name: "Lucía", last_name: "Prats", email: "lucia.prats@animals.test",
+        specialty: "Surgery", rating: 4.5, reviews_count: 72, photo: portrait.(:women, 27), admin: true,
+        schedule: { WEEKDAYS => [%w[09:00 14:00]] } },
+      { key: :llorens, first_name: "Óscar", last_name: "Llorens", email: "oscar.llorens@animals.test",
+        specialty: "Nutrition", rating: 4.3, reviews_count: 25, photo: portrait.(:men, 28),
+        schedule: { %i[mon tue wed thu] => [%w[15:00 20:00]] } }
+    ]
+  },
+  # 2.30 km
+  {
+    key: :del_clinic, name: "Veterinari del Clínic", address: "Carrer de Casanova 157, 08036 Barcelona",
+    latitude: 41.3910795, longitude: 2.1510758, specialty: "General veterinary care",
+    rating: 4.8, reviews_count: 353, opening_hours: "09:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLe2tMm73RaIPDncV0u2AAD2Yt3cPeYIRo_7CV9gfY2dTfMURLcKtpD-Eqy5MzRZ5yQp2L_0_UV1qtXY7Kw7Md2DsRUu1EAjLrh_twiBSsKPpYW45LBHazT4VBGxAels184vcC5_Ug=w408-h272-k-no",
+    vets: [
+      { key: :coll, first_name: "Sofía", last_name: "Coll", email: "sofia.coll@animals.test",
+        specialty: "Internal medicine", rating: 4.9, reviews_count: 81, photo: portrait.(:women, 29), admin: true,
+        schedule: { WEEKDAYS => [%w[09:00 14:00]] } },
+      { key: :sala, first_name: "David", last_name: "Sala", email: "david.sala@animals.test",
+        specialty: "Dentistry", rating: 4.7, reviews_count: 46, photo: portrait.(:men, 30),
+        schedule: { WEEKDAYS => [%w[15:00 20:00]], sat: [%w[10:00 14:00]] } }
+    ]
+  },
+  # 2.51 km
+  {
+    key: :veterinou, name: "VeteriNou Clínica Veterinària", address: "Carrer de Ramon Turró 249-251, 08005 Barcelona",
+    latitude: 41.4026857, longitude: 2.2064623, specialty: "General veterinary care",
+    rating: 4.8, reviews_count: 308, opening_hours: "10:00", closing_hours: "18:30",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfHXQ7LmqYUBdAgivB1PdEewBhKTmz_rVTS-p3Dbe-M8NjlHC5Y6-pL8QjZ1XXX8QUeL1TXoqQ6eEMY9EQz_CEzrU2VzsETqMbrSLrKBprOpy8v6JblOPlqwelxdUQrtPA9pL4bSxtmyBJ7=w408-h306-k-no",
+    vets: [
+      { key: :mas, first_name: "Elisa", last_name: "Mas", email: "elisa.mas@animals.test",
+        specialty: "General practice", rating: 4.8, reviews_count: 59, photo: portrait.(:women, 31), admin: true,
+        schedule: { WEEKDAYS => [%w[10:00 14:00]] } },
+      { key: :romero, first_name: "Àlex", last_name: "Romero", email: "alex.romero@animals.test",
+        specialty: "Exotic animals", rating: 4.6, reviews_count: 22, photo: portrait.(:men, 32),
+        schedule: { %i[mon wed fri] => [%w[14:30 18:30]] } }
+    ]
+  }
+]
 
-# --------------------------------------------------------------------------
-# Vets (log in at /login, like everyone)
-# --------------------------------------------------------------------------
-puts "Creating vets..."
-vets = {
-  hardenberg: Vet.create!(email: "august.hardenberg@animals.test", password: password,
-                          first_name: "August", last_name: "Von Hardenberg", clinic_id: clinics[:central].id),
-  okoye:      Vet.create!(email: "marcus.okoye@animals.test", password: password,
-                          first_name: "Marcus", last_name: "Okoye", clinic_id: clinics[:central].id),
-  fernandez:  Vet.create!(email: "lucia.fernandez@animals.test", password: password,
-                          first_name: "Lucía", last_name: "Fernández", clinic_id: clinics[:happy_paws].id),
-  roca:       Vet.create!(email: "elena.roca@animals.test", password: password,
-                          first_name: "Elena", last_name: "Roca", clinic_id: clinics[:exotic].id),
-  vidal:      Vet.create!(email: "tomas.vidal@animals.test", password: password,
-                          first_name: "Tomás", last_name: "Vidal", clinic_id: clinics[:night_owl].id)
-}
+puts "Creating clinics, vets and schedules (with photos unless SKIP_PHOTOS=1)..."
+clinics = {}
+vets    = {}
 
-# Clinic memberships: every vet works at their clinic; the first one listed is its admin.
-# Plus a staff member, a vet waiting for approval, and an open invitation.
-puts "Creating clinic memberships..."
-vets.each_value.group_by(&:clinic_id).each_value do |team|
-  team.each_with_index do |vet, index|
-    ClinicMembership.create!(vet: vet, clinic_id: vet.clinic_id, status: :active, admin: index.zero?)
+clinics_data.each do |data|
+  data  = data.dup
+  key   = data.delete(:key)
+  team  = data.delete(:vets)
+  photo = data.delete(:photo)
+
+  clinic = Clinic.create!(data)
+  attach_photo.(clinic, photo, "clinic-#{key}.jpg")
+  clinics[key] = clinic
+
+  team.each do |vet_data|
+    vet_data = vet_data.dup
+    vet_key  = vet_data.delete(:key)
+    schedule = vet_data.delete(:schedule) || {}
+    status   = vet_data.delete(:membership) || :active
+    admin    = vet_data.delete(:admin) || false
+    photo    = vet_data.delete(:photo)
+
+    # vets.clinic_id is only set once the membership is active
+    vet = Vet.create!(password: password, clinic: (clinic if status == :active), **vet_data)
+    ClinicMembership.create!(vet: vet, clinic: clinic, status: status, admin: admin)
+    attach_photo.(vet, photo, "vet-#{vet_key}.jpg", "#{vet.full_name}.png", "#{vet.full_name}.jpg")
+
+    schedule.each do |days, windows|
+      Array(days).each do |day|
+        windows.each do |from, to|
+          Availability.create!(vet: vet, weekday: DAYS.fetch(day), start_time: from, end_time: to)
+        end
+      end
+    end
+
+    vets[vet_key] = vet
   end
 end
 
-nina = Vet.create!(email: "nina.morales@animals.test", password: password, role: :staff,
-                   first_name: "Nina", last_name: "Morales", clinic: clinics[:central])
-ClinicMembership.create!(vet: nina, clinic: clinics[:central], status: :active)
-
-paula = Vet.create!(email: "paula.ruiz@animals.test", password: password, role: :veterinarian,
-                    first_name: "Paula", last_name: "Ruiz")
-ClinicMembership.create!(vet: paula, clinic: clinics[:central], status: :pending)
-
-ClinicInvitation.create!(clinic: clinics[:central], invited_by: vets[:hardenberg], email: "leo.garcia@animals.test")
+ClinicInvitation.create!(clinic: clinics[:eixample], invited_by: vets[:hardenberg], email: "leo.garcia@animals.test")
 
 # --------------------------------------------------------------------------
 # Users (log in at /login)
@@ -122,7 +361,7 @@ pets = {
   canela: Pet.create!(
     user: sofia, vet: nil, name: "Canela", species: "horse", breed: "Lusitano",
     birth_date: ago.(years: 9), sex: "female", neutered: false, weight: 480,
-    medical_notes: "Stabled outside Madrid. Farrier every 8 weeks."
+    medical_notes: "Stabled outside Barcelona. Farrier every 8 weeks."
   ),
   kiwi: Pet.create!(
     user: sofia, vet: vets[:roca], name: "Kiwi", species: "rabbit", breed: "Mini Lop Rabbit",
@@ -162,7 +401,7 @@ end
 # --------------------------------------------------------------------------
 puts "Creating appointments..."
 appointment_data = {
-  # Dr. Von Hardenberg (Central) - tabatsi's Max and Luna, sofia's Bruno
+  # Dr. Von Hardenberg (Eixample Veterinaris) - tabatsi's Max and Luna, sofia's Bruno
   max_vaccine:     { pet: :max,   vet: :hardenberg, starts_at: at.(-150, 9),    reason: "Annual vaccination",          status: :confirmed },
   max_stomach:     { pet: :max,   vet: :hardenberg, starts_at: at.(-2, 17),     reason: "Upset stomach",               status: :confirmed },
   luna_ear:        { pet: :luna,  vet: :hardenberg, starts_at: at.(-1, 10),     reason: "Scratching her ears",         status: :confirmed },
@@ -174,24 +413,24 @@ appointment_data = {
                      initiated_by: :clinic, follow_up_of: :max_stomach },
   pico_rejected:   { pet: :pico,  vet: :hardenberg, starts_at: at.(-5, 16),     reason: "Beak check",                  status: :rejected },
 
-  # Dr. Okoye (Central) - marta's Rocky and Mia
+  # Dr. Okoye (Eixample Veterinaris) - marta's Rocky and Mia
   rocky_limp:      { pet: :rocky, vet: :okoye,      starts_at: at.(-7, 9, 30),  reason: "Limping on the front leg",    status: :confirmed },
   rocky_request:   { pet: :rocky, vet: :okoye,      starts_at: at.(2, 9, 30),   reason: "Leg not better yet",          status: :pending },
   mia_proposal:    { pet: :mia,   vet: :okoye,      starts_at: at.(5, 16),      reason: "Senior check-up and bloods",  status: :pending,
                      initiated_by: :clinic },
 
-  # Dr. Fernández (Happy Paws) - sofia's Bruno
+  # Dr. Fernández (SaluVet) - sofia's Bruno
   bruno_allergy:   { pet: :bruno, vet: :fernandez,  starts_at: at.(-20, 11),    reason: "Itchy skin",                  status: :confirmed },
   bruno_breathing: { pet: :bruno, vet: :fernandez,  starts_at: at.(2, 16),      reason: "Breathing check-up",          status: :pending },
   bruno_rejected:  { pet: :bruno, vet: :fernandez,  starts_at: at.(1, 18),      reason: "Skin allergy follow-up",      status: :rejected },
 
-  # Dr. Roca (Exotic Friends) - sofia's Kiwi
+  # Dr. Roca (L'Animalari) - sofia's Kiwi
   kiwi_teeth:      { pet: :kiwi,  vet: :roca,       starts_at: at.(-14, 10),    reason: "Not eating hay",              status: :confirmed },
   kiwi_dental:     { pet: :kiwi,  vet: :roca,       starts_at: at.(6, 11),      reason: "Dental check",                status: :confirmed },
   kiwi_proposal:   { pet: :kiwi,  vet: :roca,       starts_at: at.(20, 10),     reason: "Follow-up: teeth trimming",   status: :pending,
                      initiated_by: :clinic, follow_up_of: :kiwi_teeth },
 
-  # Dr. Vidal (Night Owl) - sofia's Canela
+  # Dr. Vidal (Veterinària del Mar Hospital) - sofia's Canela
   canela_hooves:   { pet: :canela, vet: :vidal,     starts_at: at.(-30, 8),     reason: "Hoof trimming",               status: :confirmed }
 }
 
@@ -252,59 +491,36 @@ puts "Creating medical records..."
 end
 
 # --------------------------------------------------------------------------
-# Weekly availability: what owners see as free slots on the clinic page.
-# Mon-Fri, a morning and an afternoon window per vet (Roca also works Saturday mornings).
-# --------------------------------------------------------------------------
-puts "Creating availabilities..."
-vets.each_value do |vet|
-  (1..5).each do |weekday|
-    Availability.create!(vet: vet, weekday: weekday, start_time: "09:00", end_time: "13:00")
-    Availability.create!(vet: vet, weekday: weekday, start_time: "16:00", end_time: "19:00")
-  end
-end
-Availability.create!(vet: vets[:roca], weekday: 6, start_time: "10:00", end_time: "13:00")
-
-# --------------------------------------------------------------------------
 # Clinic alerts, shown on the owners' homepage
 # --------------------------------------------------------------------------
 puts "Creating alerts..."
 Announcement.create!(
-  clinic: clinics[:central], vet: vets[:hardenberg], severity: :warning, species: "dog",
+  clinic: clinics[:eixample], vet: vets[:hardenberg], severity: :warning, species: "dog",
   title: "Lice outbreak in dogs",
   body: "We have seen several cases of lice in dogs this week. Check your dog's coat for itching or flaking " \
         "and book a visit if you notice anything. Avoid shared grooming tools for now."
 )
 Announcement.create!(
-  clinic: clinics[:central], vet: vets[:okoye], severity: :info, species: nil,
+  clinic: clinics[:eixample], vet: vets[:okoye], severity: :info, species: nil,
   title: "Christmas opening hours",
-  body: "We close on 25 December and 1 January. Emergencies are redirected to Night Owl Emergency Vet."
+  body: "We close on 25 December and 1 January. Emergencies are redirected to Veterinària del Mar Hospital (open 24h)."
 )
 
 Announcement.create!(
-  clinic: clinics[:exotic], vet: vets[:roca], severity: :urgent, species: "rabbit",
-  title: "Rabbit haemorrhagic disease in Madrid",
+  clinic: clinics[:animalari], vet: vets[:roca], severity: :urgent, species: "rabbit",
+  title: "Rabbit haemorrhagic disease in Barcelona",
   body: "Cases of RHDV2 have been reported nearby. Check your rabbit's vaccination is up to date and book a booster if not."
 )
 
 # --------------------------------------------------------------------------
-# DEMO SET: one account per role, all connected to Central Vet Clinic.
+# DEMO SET: one account per role, all connected to Eixample Veterinaris.
 #   owner@animals.test -> books with Dr. Demo
 #   vet@animals.test   -> approves it (veterinarian)
 #   staff@animals.test -> can approve it too (clinic staff, read-only records)
 #   august.hardenberg  -> clinic admin
 # --------------------------------------------------------------------------
 puts "Creating demo accounts..."
-demo_vet = Vet.create!(email: "vet@animals.test", password: password, role: :veterinarian,
-                       first_name: "Demo", last_name: "Vet", clinic: clinics[:central])
-ClinicMembership.create!(vet: demo_vet, clinic: clinics[:central], status: :active)
-(1..6).each do |weekday|
-  Availability.create!(vet: demo_vet, weekday: weekday, start_time: "09:00", end_time: "13:00")
-  Availability.create!(vet: demo_vet, weekday: weekday, start_time: "15:00", end_time: "20:00")
-end
-
-demo_staff = Vet.create!(email: "staff@animals.test", password: password, role: :staff,
-                         first_name: "Demo", last_name: "Staff", clinic: clinics[:central])
-ClinicMembership.create!(vet: demo_staff, clinic: clinics[:central], status: :active)
+demo_vet = vets[:demo_vet] # created with the Eixample Veterinaris team above
 
 demo_owner = User.create!(email: "owner@animals.test", password: password, first_name: "Demo", last_name: "Owner")
 coco = Pet.create!(user: demo_owner, vet: demo_vet, name: "Coco", species: "dog", breed: "Beagle",
@@ -326,7 +542,7 @@ puts <<~ACCOUNTS
 
   Log in at /login, password "password" for everyone.
 
-  QUICK DEMO (all at Central Vet Clinic)
+  QUICK DEMO (all at Eixample Veterinaris)
     owner@animals.test   Owner of Coco. Book a slot with Dr. Demo Vet, answer the "Weight check" proposal.
     vet@animals.test     Veterinarian. Approve Coco's requests, add records, propose visits.
     staff@animals.test   Staff. Approve requests too, records are read-only.
@@ -334,18 +550,18 @@ puts <<~ACCOUNTS
 
   OWNERS
     tabatsi@animals.test  Max, Luna, Pico. Has a follow-up from the clinic to accept/decline, 2 requests waiting.
-    sofia@animals.test    Bruno, Canela, Kiwi. Dog + rabbit alerts on her home, a proposal from Exotic Friends.
+    sofia@animals.test    Bruno, Canela, Kiwi. Dog + rabbit alerts on her home, a proposal from L'Animalari.
     marta@animals.test    Rocky, Mia. A senior check-up proposed by Dr. Okoye to answer.
     daniel@animals.test   No pets (empty home page).
 
-  CLINIC (Central Vet Clinic)
+  CLINIC (Eixample Veterinaris)
     august.hardenberg@animals.test  Vet + admin. Requests to approve, a visit today, a join request to review.
     marcus.okoye@animals.test       Vet. Rocky's request to approve.
     nina.morales@animals.test       Staff. Approves requests for the whole clinic, read-only medical records.
     paula.ruiz@animals.test         Vet waiting for August to approve her (onboarding page).
     Sign up as leo.garcia@animals.test (Clinic professional) to see an invitation.
 
-  OTHER CLINICS (each vet is its admin)
-    lucia.fernandez@animals.test (Happy Paws), elena.roca@animals.test (Exotic Friends),
-    tomas.vidal@animals.test (Night Owl)
+  OTHER CLINICS (the first vet listed is its admin)
+    lucia.fernandez@animals.test (SaluVet), elena.roca@animals.test (L'Animalari),
+    tomas.vidal@animals.test (Veterinària del Mar Hospital), clara.puig@animals.test (Sicília)... see clinics_data
 ACCOUNTS

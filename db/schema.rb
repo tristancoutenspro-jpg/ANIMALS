@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,7 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
     t.float "latitude"
     t.float "longitude"
     t.string "specialty"
-    t.integer "rating"
+    t.decimal "rating", precision: 2, scale: 1
     t.integer "reviews_count"
     t.time "opening_hours"
     t.time "closing_hours"
@@ -374,6 +374,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_142457) do
     t.datetime "updated_at", null: false
     t.integer "role", default: 0, null: false
     t.string "specialty"
+    t.decimal "rating", precision: 2, scale: 1
+    t.integer "reviews_count"
     t.index ["clinic_id"], name: "index_vets_on_clinic_id"
     t.index ["email"], name: "index_vets_on_email", unique: true
     t.index ["reset_password_token"], name: "index_vets_on_reset_password_token", unique: true
