@@ -15,6 +15,9 @@ module PawReplies
   rescue RubyLLM::Error, Faraday::Error => e
     Rails.logger.warn("Paw couldn't answer chat #{chat.id}: #{e.class}: #{e.message}")
     flash[:paw_alert] = "Paw couldn't answer right now. Please try again."
+  rescue RubyLLM::ConfigurationError => e # e.g. OPENAI_API_KEY missing on the server
+    Rails.logger.error("Paw is not configured: #{e.message.lines.first}")
+    flash[:paw_alert] = "Paw isn't available right now."
   end
 
   def message_params

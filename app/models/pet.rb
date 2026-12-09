@@ -74,6 +74,7 @@ class Pet < ApplicationRecord
       ("Age: #{age_label}" if birth_date), ("Sex: #{sex}" if sex.present?),
       ("Neutered: #{neutered ? 'yes' : 'no'}" unless neutered.nil?),
       ("Weight: #{weight} kg" if weight), ("Medical notes: #{medical_notes}" if medical_notes.present?),
+      ("Family vet: Dr. #{vet.full_name}#{" (#{vet.clinic.name})" if vet.clinic}" if vet),
       ("Medical summary: #{medical_summary}" if medical_summary.present?),
       system_prompt.presence
     ].compact.join("\n")

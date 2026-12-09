@@ -7,7 +7,7 @@ class FamilyVetsController < ApplicationController
   # PATCH /pets/:pet_id/family_vet  (vet_id)
   def update
     # Only a vet you could book: a veterinarian with an active clinic membership
-    vet = Vet.veterinarian.where(id: ClinicMembership.active.select(:vet_id)).find(params[:vet_id])
+    vet = Vet.bookable.find(params[:vet_id])
     @pet.update!(vet: vet)
     back_to_page notice: "Dr. #{vet.full_name} is now #{@pet.name}'s family vet."
   end

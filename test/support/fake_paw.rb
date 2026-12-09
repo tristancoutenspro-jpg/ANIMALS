@@ -15,6 +15,14 @@ class FakePaw
     self
   end
 
+  # Paw's tools are tested on their own (test/tools): here they are only recorded
+  attr_reader :tools
+
+  def with_tools(*tools)
+    @tools = tools
+    self
+  end
+
   def add_message(role:, content:)
     @history << [role.to_s, content]
   end

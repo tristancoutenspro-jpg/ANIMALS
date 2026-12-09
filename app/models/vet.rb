@@ -18,6 +18,9 @@ class Vet < ApplicationRecord
   has_many :announcements, dependent: :destroy
   has_many :pet_files, dependent: :restrict_with_error
 
+  # Vets an owner can book (and choose as a family vet): veterinarians with an active clinic membership
+  scope :bookable, -> { veterinarian.where(id: ClinicMembership.active.select(:vet_id)) }
+
   validates :first_name, :last_name, presence: true
   validate :email_not_used_by_an_owner
 
