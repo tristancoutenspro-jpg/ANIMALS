@@ -47,4 +47,25 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     post chat_messages_path(other_chat), params: { message: { content: "Hi" } }
     assert_response :not_found
   end
+
+  test "Paw gets the booking tools for this owner, and today's date" do
+    with_fake_paw("Sure!") do |paw|
+      post chat_messages_path(@chat), params: { message: { content: "Book a visit for Max" } }
+
+      assert_equal %w[FindSlotsTool BookAppointmentTool], paw.tools.map { |tool| tool.class.name }
+      assert(paw.tools.all? { |tool| tool.instance_variable_get(:@user) == @owner })
+      assert_includes paw.instructions, "Now: #{I18n.l(Time.current, format: '%A %-d %B %Y')}"
+      assert_includes paw.instructions, "book after I clearly say yes"
+    end
+  end
+
+  test "without an OpenAI key, Paw says it isn't available instead of crashing" do
+    with_fake_paw(RubyLLM::ConfigurationError.new("OpenAI provider is not configured")) do
+      post chat_messages_path(@chat), params: { message: { content: "Hello?" } }
+      follow_redirect!
+
+      assert_response :success
+      assert_select ".paw-chat__alert", /isn't available/
+    end
+  end
 end
