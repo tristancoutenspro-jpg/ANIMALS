@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Animals" %></title>
+    <title><%= content_for(:title) || "Vanimals" %></title>
     <%# viewport-fit=cover: gives access to the iPhone home-indicator area (see .bottom-nav) %>
         <!-- Facebook Open Graph data -->
     <meta property="og:title" content="<%= meta_title %>" />
@@ -20,7 +20,7 @@
     <meta name="twitter:image:src" content="<%= meta_image %>">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Animals">
+    <meta name="application-name" content="Vanimals">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -30,16 +30,17 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="<%= image_path("vanimals-logo.png") %>" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= render "shared/intro" %>
   </head>
 
   <body>
+    <%= render "shared/intro_overlay" %>
     <%# Fixed top bar (account menu, optional back button and title): on every page,
         for a signed-in owner. Pages fill it with shared/_page_topbar. %>
     <%= render "shared/app_topbar" if user_signed_in? %>

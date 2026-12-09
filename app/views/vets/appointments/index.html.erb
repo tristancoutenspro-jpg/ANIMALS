@@ -1,4 +1,4 @@
-<% content_for :title, "Appointments · Animals Clinic" %>
+<% content_for :title, "Appointments · Vanimals Clinic" %>
 
 <div class="vet-shell vet-shell--medium">
   <div class="vet-page-head">
@@ -11,7 +11,7 @@
   </div>
 
   <nav class="vet-tabs" aria-label="Filter appointments">
-    <% { "requests" => "Requests", "upcoming" => "Upcoming", "waiting" => "Waiting for client", "past" => "Past" }.each do |key, label| %>
+    <% { "all" => "All", "requests" => "Requests", "upcoming" => "Confirmed", "waiting" => "Waiting for client", "past" => "Past" }.each do |key, label| %>
       <%= link_to vets_appointments_path(tab: key), class: class_names("vet-tabs__tab", "is-active" => @tab == key) do %>
         <%= label %>
         <% if @counts[key]&.positive? %>
@@ -36,7 +36,8 @@
       <% end %>
     <% else %>
       <p class="vet-empty">
-        <% if @tab == "requests" %><i class="fa-solid fa-circle-check"></i> No requests to answer. You're all caught up.
+        <% if @tab == "all" %>No upcoming appointments.
+        <% elsif @tab == "requests" %><i class="fa-solid fa-circle-check"></i> No requests to answer. You're all caught up.
         <% elsif @tab == "upcoming" %>No confirmed appointments coming up.
         <% elsif @tab == "waiting" %>No proposals waiting for a client's answer.
         <% else %>No past appointments yet.

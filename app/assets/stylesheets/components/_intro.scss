@@ -1,0 +1,80 @@
+// Opening animation (see intro_controller.js). Hidden unless <html> has .intro-pending
+// on load (set on every full page load by shared/_intro).
+.intro { display: none; }
+
+html.intro-pending .intro,
+.intro.is-flying {
+  display: flex;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  cursor: pointer;
+  transition: background-color 0.8s ease, opacity 0.35s ease;
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  &__logo {
+    width: 120px;
+    height: 120px;
+    padding: 14px;
+    border-radius: 28px;
+    background: #FBF7F0;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  &__name {
+    color: #FBF7F0;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s;
+  }
+
+  &__skip {
+    position: absolute;
+    bottom: 28px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.4s ease 0.6s;
+  }
+
+  &.is-in {
+    .intro__logo { opacity: 1; transform: scale(1); }
+    .intro__name, .intro__skip { opacity: 1; transform: none; }
+  }
+
+  // logo flies, name fades, black lifts so the page shows through
+  &.is-flying {
+    background: transparent;
+    pointer-events: none;
+
+    .intro__name, .intro__skip { opacity: 0; transition-delay: 0s; transition-duration: 0.25s; }
+  }
+
+  &.is-fading-logo.is-flying .intro__logo { opacity: 0; transition: opacity 0.6s ease 0.4s, transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+  &.is-done { opacity: 0; pointer-events: none; }
+}
+
+// While the intro plays, the page waits invisible underneath, then fades in
+body > *:not(.intro) { transition: opacity 0.6s ease; }
+html.intro-pending body > *:not(.intro) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .intro * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}

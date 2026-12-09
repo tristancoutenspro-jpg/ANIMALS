@@ -35,9 +35,9 @@ module Vets
     end
 
     def load_inbox
-      @pending_requests = appointment_scope.pending.initiated_by_owner
+      @pending_requests = appointment_scope.pending.initiated_by_owner.where(starts_at: Time.current..)
                                      .includes(:vet, pet: :user).order(:starts_at).to_a
-      @awaiting_clients = appointment_scope.pending.initiated_by_clinic
+      @awaiting_clients = appointment_scope.pending.initiated_by_clinic.where(starts_at: Time.current..)
                                      .includes(:vet, pet: :user).order(:starts_at).to_a
       @today_appointments = appointment_scope.confirmed.where(starts_at: Time.current.all_day)
                                        .includes(:vet, pet: :user).order(:starts_at).to_a
