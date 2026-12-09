@@ -10,7 +10,9 @@
 
 require "open-uri"
 
-abort "Refusing to seed production." if Rails.env.production?
+# Wipes everything first: never in production by accident. On purpose only:
+#   heroku run ALLOW_PRODUCTION_SEED=1 rails db:seed
+abort "Refusing to seed production." if Rails.env.production? && ENV["ALLOW_PRODUCTION_SEED"] != "1"
 
 password = "password"
 today    = Date.current
