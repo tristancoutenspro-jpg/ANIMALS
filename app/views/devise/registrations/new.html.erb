@@ -1,9 +1,9 @@
-<% content_for :title, "Sign up · Animals" %>
+<% content_for :title, "Sign up · Vanimals" %>
 <% professional = resource_name == :vet %>
 
 <div class="auth">
   <div class="auth__card">
-    <p class="auth__brand"><i class="brand-logo" aria-hidden="true"></i> Animals</p>
+    <p class="auth__brand"><i class="brand-logo" aria-hidden="true"></i> Vanimals</p>
     <%= link_to signup_path(type: (professional ? "professional" : nil)), class: "auth__back" do %>
       <i class="fa-solid fa-arrow-left"></i> Back
     <% end %>

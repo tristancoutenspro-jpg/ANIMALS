@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Clinic · Animals" %></title>
+    <title><%= content_for(:title) || "Clinic · Vanimals" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/android-chrome-192x192.png" type="image/png">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
@@ -16,7 +17,7 @@
     <%# Desktop navigation for clinic professionals. Links depend on role and admin permission. %>
     <nav class="vet-nav" aria-label="Clinic navigation">
       <%= link_to home_path_for_vet(current_vet), class: "vet-nav__brand" do %>
-        <i class="brand-logo" aria-hidden="true"></i> Animals <span>Clinic</span>
+        <i class="brand-logo" aria-hidden="true"></i> Vanimals <span>Clinic</span>
       <% end %>
 
       <div class="vet-nav__links">
