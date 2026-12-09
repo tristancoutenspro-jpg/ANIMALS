@@ -140,23 +140,6 @@
   }
 }
 
-/* WEIGHT EDIT BUTTON */
-
-.pet-profile__stat-edit {
-  width: 26px;
-  height: 26px;
-  background: $app-bg;
-  color: $muted;
-  font-size: 11px;
-  transition: transform 0.2s, background 0.2s;
-
-  &:hover {
-    background: $border;
-    color: $ink;
-    transform: rotate(-12deg) scale(1.08);
-  }
-}
-
 /* CARDS */
 
 .pet-profile__card {
@@ -293,3 +276,35 @@
 .pet-profile__sticker { border-radius: $radius-control; }
 .pet-profile__badge,
 .pet-profile__pill { border-radius: $radius-chip; }
+
+/* FAMILY VET */
+.pet-profile__vet-avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: mix($mint, #fff, 40%);
+  color: $forest;
+  font-family: $home-display-font;
+  font-weight: 600;
+  font-size: 1.2rem;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.pet-profile__family-vet form { margin: 0; }
+
+.pet-profile__vet-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $muted;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover { color: $ink; }
+}

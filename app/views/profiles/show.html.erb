@@ -4,7 +4,7 @@
 
   <%# IDENTITY: same card family as the featured pet, with the photo in the middle %>
   <section class="profile-card">
-    <i class="fa-solid fa-paw profile-card__bg-icon" aria-hidden="true"></i>
+    <i class="brand-logo profile-card__bg-icon" aria-hidden="true"></i>
 
     <button type="button" class="glass-back profile-card__edit" aria-label="Edit name and photo"
             data-controller="sheet-opener" data-sheet-opener-id-value="edit-profile-sheet" data-action="sheet-opener#open">
@@ -18,7 +18,7 @@
     <%# Same badges as the pet cards' "today's status" %>
     <div class="profile-card__badges">
       <span class="pet-status pet-status--treatment">
-        <i class="fa-solid fa-paw"></i> <%= pluralize(@pets.size, "companion") %>
+        <i class="brand-logo" aria-hidden="true"></i> <%= pluralize(@pets.size, "companion") %>
       </span>
       <span class="pet-status pet-status--ok">
         <i class="fa-solid fa-heart"></i> Since <%= current_user.created_at.year %>

@@ -1,14 +1,17 @@
-<% if notice %>
-  <div class="alert alert-info alert-dismissible fade show m-1" role="alert">
-    <%= notice %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
-  </div>
-<% end %>
-<% if alert %>
-  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert">
-    <%= alert %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
-  </div>
+<%# Flash messages ("Milo has been added!"): a dark glass pill just under the top bar,
+    which leaves on its own after a few seconds (flash_controller.js) or with its ✕.
+    data-turbo-temporary: never kept in Turbo's page cache, so "back" doesn't show it again.
+    A fresh id each time: a morphing refresh (clinic page) then adds the new message instead of
+    reusing the one already on screen, whose timer would remove it. %>
+<% { notice: ["flash-toast--notice", "fa-circle-check"], alert: ["flash-toast--alert", "fa-triangle-exclamation"] }.each do |type, (modifier, icon)| %>
+  <% if (message = flash[type]).present? %>
+    <div id="flash-<%= SecureRandom.hex(4) %>" class="flash-toast <%= modifier %>" role="<%= type == :alert ? 'alert' : 'status' %>"
+         data-controller="flash" data-turbo-temporary>
+      <i class="fa-solid <%= icon %> flash-toast__icon" aria-hidden="true"></i>
+      <span class="flash-toast__text"><%= message %></span>
+      <button type="button" class="flash-toast__close" aria-label="Close" data-action="flash#dismiss">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  <% end %>
 <% end %>

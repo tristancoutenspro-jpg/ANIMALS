@@ -18,9 +18,14 @@ Rails.application.routes.draw do
   end
   root to: "pages#home"
 
+  # PWA: the app can be installed on a phone's home screen (app/views/pwa/)
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
   resources :pets, only: %i[index new create show edit update destroy] do
     resources :appointments, only: %i[new create]
     resources :chats, only: %i[create]
+    resource :family_vet, only: %i[update destroy] # the pet's regular vet ("médecin traitant")
   end
   resources :appointments, only: %i[index show update] do # show = .ics file (add to calendar)
     patch :cancel, on: :member # the owner calls off a visit (up to 2 h before)

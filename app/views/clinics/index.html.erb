@@ -24,8 +24,10 @@
           class: "clinic-search__input",
           placeholder: "Name, address or specialty",
           enterkeyhint: "search" %>
+      <%# Coming from a pet (Paw's family vet bubble, its profile): the search keeps it %>
+      <%= hidden_field_tag :pet_id, params[:pet_id] if params[:pet_id].present? %>
       <% if params[:query].present? %>
-        <%= link_to clinics_path, class: "clinic-search__clear", aria: { label: "Clear search" } do %>
+        <%= link_to clinics_path(pet_id: params[:pet_id]), class: "clinic-search__clear", aria: { label: "Clear search" } do %>
           <i class="fa-solid fa-xmark"></i>
         <% end %>
       <% end %>
@@ -50,7 +52,7 @@
           <% @clinics.each do |clinic| %>
             <article class="clinic-card">
               <%# Cover: the clinic's photo, or a soft banner with the clinic icon when it has none %>
-              <%= link_to clinic_path(clinic), class: "clinic-card__cover", tabindex: -1, aria: { hidden: true } do %>
+              <%= link_to clinic_path(clinic, pet_id: params[:pet_id]), class: "clinic-card__cover", tabindex: -1, aria: { hidden: true } do %>
                 <% if clinic.photo.attached? %>
                   <%= image_tag photo_path_for(clinic, size: :cover), alt: "", loading: "lazy", class: "clinic-card__photo" %>
                 <% else %>
@@ -59,7 +61,7 @@
               <% end %>
 
               <div class="clinic-card__body">
-                <h3 class="clinic-card__name"><%= link_to clinic.name, clinic_path(clinic) %></h3>
+                <h3 class="clinic-card__name"><%= link_to clinic.name, clinic_path(clinic, pet_id: params[:pet_id]) %></h3>
                 <% if clinic.address.present? %>
                   <p class="clinic-card__line"><i class="fa-solid fa-location-dot"></i> <%= clinic.address %></p>
                 <% end %>
@@ -86,7 +88,7 @@
                       <% availability.each do |date, halves| %>
                         <% day_label = date == Date.current ? "Today" : date.strftime("%a %d") %>
                         <% if (vet = halves[half]) %>
-                          <%= link_to day_label, clinic_path(clinic, vet_id: vet.id, date: date.iso8601, anchor: "booking"),
+                          <%= link_to day_label, clinic_path(clinic, vet_id: vet.id, pet_id: params[:pet_id], date: date.iso8601, anchor: "booking"),
                                       class: "clinic-slots__day", role: "cell",
                                       aria: { label: "#{label} #{date.strftime('%A %-d %B')}: free, book" } %>
                         <% else %>
@@ -97,7 +99,7 @@
                   <% end %>
                 </div>
 
-                <%= link_to "More info", clinic_path(clinic), class: "clinic-card__more" %>
+                <%= link_to "More info", clinic_path(clinic, pet_id: params[:pet_id]), class: "clinic-card__more" %>
               </div>
             </article>
           <% end %>

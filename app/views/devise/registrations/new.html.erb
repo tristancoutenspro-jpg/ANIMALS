@@ -3,7 +3,7 @@
 
 <div class="auth">
   <div class="auth__card">
-    <p class="auth__brand"><%= image_tag "vanimals-logo.png", alt: "", class: "auth__logo" %> Vanimals</p>
+    <p class="auth__brand"><i class="brand-logo" aria-hidden="true"></i> Vanimals</p>
     <%= link_to signup_path(type: (professional ? "professional" : nil)), class: "auth__back" do %>
       <i class="fa-solid fa-arrow-left"></i> Back
     <% end %>

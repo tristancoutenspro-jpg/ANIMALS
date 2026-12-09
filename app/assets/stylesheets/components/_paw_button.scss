@@ -47,3 +47,90 @@
 
 // keep the last bit of page content clear of the button
 body:has(.paw-button__form) { padding-bottom: calc(96px + 72px + env(safe-area-inset-bottom)); }
+
+// Paw's bubble (shared/_paw_bubble): pops out of the paw button, same dark glass as the Paw chat,
+// with a little tail pointing down at the paw
+.paw-bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  // min() kept in a custom property: the Sass compressor can't parse it (see --paw-right)
+  --paw-bubble-width: min(290px, calc(100vw - 44px));
+  width: var(--paw-bubble-width);
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: $radius-card + 4px;
+  background: rgba($ink, 0.84);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  transform-origin: calc(100% - 28px) calc(100% + 14px); // grows from the paw
+  animation: paw-bubble-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.4s both;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 22px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    transform: rotate(45deg);
+    // Only the lower half of the turned square: the glass must not overlap the bubble's own
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba($ink, 0.84);
+  }
+
+  &.is-leaving { animation: paw-bubble-out 0.2s ease-in both; }
+
+  &__text {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+
+    strong { display: block; margin-bottom: 2px; font-family: $headers-font; font-size: 1.05rem; }
+  }
+
+  &__actions { display: flex; align-items: center; gap: 12px; }
+
+  &__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: $radius-control;
+    background: $mint;
+    color: $ink;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { background: lighten($mint, 5%); color: $ink; }
+  }
+
+  &__later {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.84rem;
+    font-weight: 600;
+
+    &:hover { color: #fff; }
+  }
+}
+
+@keyframes paw-bubble-in {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes paw-bubble-out {
+  to { opacity: 0; transform: scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paw-bubble, .paw-bubble.is-leaving { animation: none; }
+}

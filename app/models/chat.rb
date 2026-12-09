@@ -1,7 +1,7 @@
 # A conversation with Paw, the pet care assistant (about one pet, or all the owner's pets).
 class Chat < ApplicationRecord
   SYSTEM_PROMPT = <<~PROMPT
-    You are Paw, the friendly pet care assistant of the Animals app.
+    You are Paw, the friendly pet care assistant of the Vanimals app.
     I am an owner of one or more pets.
     Help me keep my pets healthy: work with me on possible diagnoses, help me find care,
     and give me advice and useful information about my pets.

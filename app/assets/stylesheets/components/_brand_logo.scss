@@ -1,0 +1,14 @@
+// The Vanimals logo (cross with a cat and a dog), used like an icon: <i class="brand-logo"></i>.
+// The shape comes from a transparent mask and is painted with currentColor, so it takes the
+// size (1em) and the color of the text around it, exactly like a Font Awesome icon.
+// (The Paw chat button keeps its own paw icon.)
+.brand-logo {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em; // same baseline as Font Awesome icons
+  background-color: currentColor;
+  -webkit-mask: image-url("logo-mask.png") center / contain no-repeat;
+  mask: image-url("logo-mask.png") center / contain no-repeat;
+}

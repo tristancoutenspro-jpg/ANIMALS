@@ -1,0 +1,18 @@
+<%# Paw's bubble, popping out of the paw button right after a pet is added (pets#create sets
+    flash[:ask_family_vet]): it offers to choose the new pet's family vet. Shown once; "Later"
+    hides it (paw_bubble_controller.js). %>
+<% ask_pet = current_user.pets.find_by(id: flash[:ask_family_vet], vet_id: nil) if flash[:ask_family_vet] %>
+<% if ask_pet %>
+  <div class="paw-bubble" role="status" data-controller="paw-bubble">
+    <p class="paw-bubble__text">
+      <strong>Welcome <%= ask_pet.name %>!</strong>
+      Who's <%= pet_possessive(ask_pet).downcase %> family vet? Pick a clinic and star your vet.
+    </p>
+    <div class="paw-bubble__actions">
+      <%= link_to clinics_path(pet_id: ask_pet.id), class: "paw-bubble__go" do %>
+        <i class="fa-solid fa-user-doctor"></i> Choose a clinic &amp; vet
+      <% end %>
+      <button type="button" class="paw-bubble__later" data-action="paw-bubble#dismiss">Later</button>
+    </div>
+  </div>
+<% end %>

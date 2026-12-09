@@ -1,0 +1,45 @@
+<%# Whose family vet is this vet? One row per pet of the owner, each with its own star.
+    A star closes the sheet as it is sent (turbo:submit-start): the page then refreshes by morphing,
+    which would only drop the dialog's "open" attribute and leave the whole page blocked behind
+    an invisible modal. %>
+<dialog id="family-vet-<%= vet.id %>" class="sheet" aria-labelledby="family-vet-<%= vet.id %>-title"
+        data-controller="sheet" data-action="click->sheet#closeOnBackdrop turbo:submit-start->sheet#close">
+  <div class="sheet__inner">
+    <div class="sheet__grabber" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <button type="button" class="sheet__cancel" data-action="sheet#close">Close</button>
+      <h3 id="family-vet-<%= vet.id %>-title">Family vet</h3>
+    </div>
+
+    <p class="family-vet-sheet__lead">Whose family vet is <strong>Dr. <%= vet.full_name %></strong>?</p>
+
+    <div class="family-vet-sheet__pets">
+      <% @pets.each do |pet| %>
+        <% starred = pet.vet_id == vet.id %>
+        <%= button_to pet_family_vet_path(pet), method: starred ? :delete : :patch,
+            params: { vet_id: vet.id, return_to: request.fullpath },
+            class: class_names("family-vet-sheet__pet", "is-starred" => starred), aria: { pressed: starred } do %>
+          <span class="family-vet-sheet__photo <%= home_pet_color_class(pet, 'pet-tile__photo') %>">
+            <% if pet.photo.attached? %>
+              <%= image_tag photo_path_for(pet, size: :thumb), alt: "" %>
+            <% else %>
+              <i class="fa-solid <%= pet.species_icon || 'fa-paw' %>"></i>
+            <% end %>
+          </span>
+          <span class="family-vet-sheet__name">
+            <%= pet.name %>
+            <% if pet.vet && !starred %>
+              <small>Now: Dr. <%= pet.vet.full_name %></small>
+            <% end %>
+          </span>
+          <i class="<%= starred ? 'fa-solid' : 'fa-regular' %> fa-star family-vet-sheet__star" aria-hidden="true"></i>
+        <% end %>
+      <% end %>
+    </div>
+
+    <p class="family-vet-sheet__note">
+      <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+      Dr. <%= vet.last_name %>'s clinic will see the health records of the pets you star.
+    </p>
+  </div>
+</dialog>

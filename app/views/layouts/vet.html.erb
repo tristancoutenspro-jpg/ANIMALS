@@ -6,7 +6,8 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
-    <link rel="icon" href="<%= image_path("vanimals-logo.png") %>" type="image/png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/android-chrome-192x192.png" type="image/png">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <%= render "shared/intro" %>
@@ -14,11 +15,10 @@
 
   <body class="vet-body">
     <%= render "shared/intro_overlay" %>
-    <%# Desktop navigation for clinic staff (owners use the mobile-style bottom bar) %>
     <%# Desktop navigation for clinic professionals. Links depend on role and admin permission. %>
     <nav class="vet-nav" aria-label="Clinic navigation">
       <%= link_to home_path_for_vet(current_vet), class: "vet-nav__brand" do %>
-        <span class="vet-nav__logo" data-intro-landing><%= image_tag "vanimals-logo.png", alt: "" %></span> Vanimals <span>Clinic</span>
+        <i class="brand-logo" aria-hidden="true" data-intro-landing></i> Vanimals <span>Clinic</span>
       <% end %>
 
       <div class="vet-nav__links">
@@ -26,7 +26,7 @@
           <% links = [
                ["Dashboard",    vets_dashboard_path,     "vets/dashboards",    "fa-house"],
                ["Appointments", vets_appointments_path,  "vets/appointments",  "fa-calendar-check"],
-               ["Patients",     vets_patients_path,      "vets/patients",      "fa-paw"],
+               ["Patients",     vets_patients_path,      "vets/patients",      "brand-logo"],
                ["Alerts",       vets_announcements_path, "vets/announcements", "fa-bullhorn"]
              ] %>
           <% links << ["Availability", vets_availabilities_path, "vets/availabilities", "fa-clock"] if current_vet.veterinarian? %>
