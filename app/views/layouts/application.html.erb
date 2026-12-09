@@ -3,6 +3,21 @@
   <head>
     <title><%= content_for(:title) || "Animals" %></title>
     <%# viewport-fit=cover: gives access to the iPhone home-indicator area (see .bottom-nav) %>
+        <!-- Facebook Open Graph data -->
+    <meta property="og:title" content="<%= meta_title %>" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<%= request.original_url %>" />
+    <meta property="og:image" content="<%= meta_image %>" />
+    <meta property="og:description" content="<%= meta_description %>" />
+    <meta property="og:site_name" content="<%= meta_title %>" />
+
+    <!-- Twitter Card data -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="<%= DEFAULT_META["twitter_account"] %>">
+    <meta name="twitter:title" content="<%= meta_title %>">
+    <meta name="twitter:description" content="<%= meta_description %>">
+    <meta name="twitter:creator" content="<%= DEFAULT_META["twitter_account"] %>">
+    <meta name="twitter:image:src" content="<%= meta_image %>">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Animals">
@@ -32,10 +47,8 @@
 
     <%= yield %>
 
-    <%# Bottom navigation bar: on every page, for a signed-in owner %>
-    <%# app/views/layouts/application.html.erb — just above the bottom nav %>
+    <%# Paw button + Paw sheet, then the bottom navigation bar: on every page, for a signed-in owner %>
     <%= render "shared/paw_button" if user_signed_in? %>
-    <%= render "shared/bottom_nav" if user_signed_in? %>
     <%= render "shared/bottom_nav" if user_signed_in? %>
   </body>
 </html>

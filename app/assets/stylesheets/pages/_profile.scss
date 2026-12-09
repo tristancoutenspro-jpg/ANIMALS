@@ -1,13 +1,11 @@
 // ==========================================================================
 // PROFILE PAGE (/profile)
-// Same family as the homepage: cream background, single card radius ($home-radius),
+// Same family as the homepage: light grey app background, single card radius ($home-radius),
 // Display font (Fraunces) for names, colored pet squares, .pet-status badges, glass buttons.
 // Uses the home-* variables from _home.scss.
 // ==========================================================================
 
 $danger: #C2413B;
-
-body:has(.profile) { background: $home-bg; }
 
 .profile {
   max-width: 480px;
@@ -163,7 +161,7 @@ body:has(.profile) { background: $home-bg; }
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 2px solid $home-bg;
+    border: 2px solid $app-bg;
     border-radius: 50%;
     background: $danger;
     color: #fff;
@@ -172,7 +170,7 @@ body:has(.profile) { background: $home-bg; }
   }
 
   &--add {
-    .profile-companion__photo { border: 2px dashed darken($home-bg, 14%); color: $muted; font-size: 1.1rem; }
+    .profile-companion__photo { border: 2px dashed darken($app-bg, 14%); color: $muted; font-size: 1.1rem; }
     .profile-companion__name { color: $muted; }
   }
 }
@@ -213,7 +211,7 @@ body:has(.profile) { background: $home-bg; }
     transition: background 0.15s;
 
     & + & { margin-top: 2px; }
-    &:hover { color: $ink; background: $home-bg; }
+    &:hover { color: $ink; background: $app-bg; }
   }
 
   &__icon {
@@ -233,7 +231,7 @@ body:has(.profile) { background: $home-bg; }
   &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   &__label { font-weight: 600; font-size: 0.95rem; }
   &__value { color: $muted; font-size: 0.8rem; }
-  &__chevron { color: darken($home-bg, 20%); font-size: 0.75rem; }
+  &__chevron { color: darken($app-bg, 20%); font-size: 0.75rem; }
 }
 
 // --- Delete account: quiet and dashed like "Add a pet", never a loud red button ---
@@ -246,7 +244,7 @@ body:has(.profile) { background: $home-bg; }
   height: 52px;
   margin-top: 14px;
   background: none;
-  border: 2px dashed darken($home-bg, 12%);
+  border: 2px dashed darken($app-bg, 12%);
   border-radius: $home-radius;
   color: $muted;
   font-weight: 600;

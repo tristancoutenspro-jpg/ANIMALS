@@ -1,0 +1,284 @@
+// ==========================================================================
+// PAW CHAT (chatbot): shared/_paw_chat (sheet) + chats/_panel (conversation)
+// Phone: a bottom sheet over the current page (reuses .sheet: slide up, swipe down).
+// Computer: a floating window above the Paw button.
+// Same dark glass as the profile sheets and the bottom nav ($sheet-* in _profile.scss):
+// Paw's answers on light glass, the owner's messages on white, a glass pill to write.
+// The .sheet rules (glass background, blur, top line) are kept: only the size changes here.
+// ==========================================================================
+
+.sheet.paw-chat {
+  height: 88vh;
+  height: 88dvh; // follows the phone's browser bars
+  max-height: none;
+  max-width: 560px;
+  overflow: hidden; // only the messages scroll
+
+  @media (min-width: 768px) {
+    width: 400px;
+    height: 640px;
+    max-height: calc(100vh - 48px);
+    margin: auto 24px 24px auto;
+    border-radius: ($radius-card + 4px);
+    border: $sheet-line;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+
+    &::backdrop { background: rgba(20, 14, 6, 0.15); }
+  }
+}
+
+.paw-chat__frame {
+  display: block;
+  height: 100%;
+}
+
+.paw-chat__loading {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 2rem;
+
+  i { animation: paw-chat-bounce 0.9s ease-in-out infinite; }
+}
+
+.paw-chat__panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+// --- Header: Paw, what the chat is about, new chat, close ---------------------
+.paw-chat__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 14px 12px 16px;
+  border-bottom: $sheet-line;
+
+  // Grab handle, like .sheet__grabber (the sheet closes with a swipe down) – phone only
+  &::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 5px;
+    margin-left: -20px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  @media (min-width: 768px) {
+    padding-top: 14px;
+    &::before { display: none; }
+  }
+}
+
+.paw-chat__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: $mint;
+  color: $forest;
+  font-size: 1.1rem;
+}
+
+.paw-chat__heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  strong { font-family: $home-display-font; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.3px; }
+  span { color: rgba(255, 255, 255, 0.6); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.paw-chat__icon-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7); // like the sheets' Cancel
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.12); color: #fff; }
+}
+
+// --- Messages ----------------------------------------------------------------
+.paw-chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain; // scrolling the chat never scrolls the page behind
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.paw-chat__msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: $radius-card;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  p, ul, ol, pre { margin-bottom: 0.5em; }
+  > :last-child { margin-bottom: 0; }
+  ul, ol { padding-left: 1.2em; }
+  h1, h2, h3, h4 { font-family: $body-font; font-size: 1em; font-weight: 700; margin: 0.6em 0 0.3em; }
+  pre, code { font-size: 0.85em; }
+  pre { padding: 8px 10px; border-radius: $radius-chip; overflow-x: auto; }
+
+  // Paw: light glass block on the left, like the blocks inside the profile sheets
+  &--paw {
+    align-self: flex-start;
+    background: $sheet-surface;
+    border: $sheet-line;
+    border-bottom-left-radius: $radius-chip;
+    color: #fff;
+
+    a { color: $mint; }
+    pre { background: rgba(0, 0, 0, 0.25); }
+  }
+
+  // The owner: white bubble on the right
+  &--user {
+    align-self: flex-end;
+    background: #fff;
+    color: $ink;
+    border-bottom-right-radius: $radius-chip;
+
+    a { color: $forest; }
+    pre { background: $app-bg; }
+  }
+}
+
+// The owner's message shown right away, before Paw answers: plain text, keep its line breaks
+.paw-chat__msg--pending { white-space: pre-wrap; }
+
+// "Paw is typing": three bouncing dots
+.paw-chat__typing {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+
+  span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    animation: paw-chat-dot 1.2s ease-in-out infinite;
+
+    &:nth-child(2) { animation-delay: 0.15s; }
+    &:nth-child(3) { animation-delay: 0.3s; }
+  }
+}
+
+.paw-chat__alert {
+  align-self: center;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: $radius-chip;
+  background: rgba($danger, 0.2); // like .profile-sheet__errors
+  color: #FFC2BC;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+// --- Writing bar: a glass pill like the bottom nav --------------------------------
+.paw-chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 5px 5px 5px 16px;
+  border-radius: 26px; // a pill while one line high, still round when it grows
+  background: rgba($ink, 0.68); // same glass as .bottom-nav
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.15s;
+
+  &:focus-within { border-color: rgba(255, 255, 255, 0.4); }
+}
+
+.paw-chat__input {
+  flex: 1;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 16px; // 16px+: iPhones don't zoom in on focus
+  line-height: 1.4;
+  resize: none;
+
+  &::placeholder { color: rgba(255, 255, 255, 0.55); }
+  &:focus { outline: none; }
+  &[readonly] { color: rgba(255, 255, 255, 0.55); }
+}
+
+// Send: a light round button, like the bottom nav's active tab
+.paw-chat__send {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 1rem;
+  transition: background 0.15s, opacity 0.15s;
+
+  &:hover { background: rgba(255, 255, 255, 0.28); }
+  &:disabled { opacity: 0.5; } // Turbo disables it while Paw answers
+}
+
+// --- Full chat page (direct link) ---------------------------------------------
+.paw-chat-page {
+  max-width: 560px;
+  height: calc(100vh - 140px);
+  height: calc(100dvh - 140px);
+  min-height: 420px;
+  margin: 0 auto 16px;
+  border: $sheet-line;
+  border-radius: $radius-card;
+  overflow: hidden;
+  background: $sheet-glass;
+  color: #fff;
+
+  turbo-frame { display: block; height: 100%; }
+}
+
+@keyframes paw-chat-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes paw-chat-bounce {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-6px) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paw-chat__typing span,
+  .paw-chat__loading i { animation: none; }
+}

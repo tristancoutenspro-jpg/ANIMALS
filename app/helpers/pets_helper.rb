@@ -6,7 +6,7 @@ module PetsHelper
     "rabbit" => { icon: "fa-carrot", tagline: "Carrot connoisseur" },
     "horse" => { icon: "fa-horse", tagline: "Hay enthusiast" }
   }.freeze
-  DEFAULT_SPECIES_DETAILS = { icon: "fa-paw", tagline: "One of a kind" }.freeze
+  DEFAULT_SPECIES_DETAILS = { icon: nil, tagline: "One of a kind" }.freeze # typed-in species: no icon
 
   SEX_ICONS = { "male" => "fa-mars", "female" => "fa-venus" }.freeze
 
@@ -16,6 +16,14 @@ module PetsHelper
 
   def species_tagline(pet)
     SPECIES_DETAILS.fetch(pet.species, DEFAULT_SPECIES_DETAILS)[:tagline]
+  end
+
+  # "Add a pet" steps: the field's error under it, nothing when the field is fine
+  # (simple_form's f.error leaves an empty block on every field once the form has errors,
+  # and pet_wizard_controller.js opens the first step holding a .pet-wizard__error)
+  def wizard_error(pet, attribute)
+    message = pet.errors.full_messages_for(attribute).first
+    tag.p(message, class: "pet-wizard__error", role: "alert") if message
   end
 
   # nil if the sex is not set

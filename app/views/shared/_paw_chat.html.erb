@@ -1,0 +1,8 @@
+<%# The Paw sheet: opened by the Paw button (and the chats on a pet's page) over the current
+    page. Its frame is filled by chats#resume / chats#show (see chats/_panel). %>
+<dialog id="paw-chat" class="sheet paw-chat" aria-label="Chat with Paw"
+        data-controller="sheet" data-action="click->sheet#closeOnBackdrop">
+  <%= turbo_frame_tag "paw_chat", class: "paw-chat__frame" do %>
+    <div class="paw-chat__loading"><i class="fa-solid fa-paw"></i></div>
+  <% end %>
+</dialog>
