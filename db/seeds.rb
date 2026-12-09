@@ -19,20 +19,23 @@ today    = Date.current
 ago = ->(years: 0, months: 0) { today.advance(years: -years, months: -months) }
 at  = ->(days, hour, min = 0) { (today + days).in_time_zone.change(hour: hour, min: min) }
 
-# Photo URLs (placeholders: swap for real pictures whenever you have them)
+# Vet portraits are placeholders; clinic photos are the Google Maps links the team chose.
 portrait     = ->(gender, n) { "https://randomuser.me/api/portraits/#{gender}/#{n}.jpg" }
-clinic_photo = ->(n) { "https://loremflickr.com/1200/675/veterinary,clinic?lock=#{n}" }
 
-# A file in db/seeds/images/ with the same name wins over the URL (clinic-eixample.jpg, vet-hardenberg.jpg...).
+# A file in db/seeds/images/ wins over the URL: clinic-<key>.jpg for clinics; for vets
+# "<First Last>.png" or ".jpg" (e.g. "August Von Hardenberg.png") or vet-<key>.jpg.
+# Local files are always used; SKIP_PHOTOS=1 only skips downloads.
 # No network or a broken link: the record is kept without a photo.
-attach_photo = lambda do |record, url, filename|
-  return if ENV["SKIP_PHOTOS"].present? || url.blank?
-
-  local = Rails.root.join("db/seeds/images", filename)
-  io = File.exist?(local) ? File.open(local) : URI.open(url, read_timeout: 10)
-  record.photo.attach(io: io, filename: filename, content_type: "image/jpeg")
+attach_photo = lambda do |record, url, *filenames|
+  local = filenames.map { |name| Rails.root.join("db/seeds/images", name) }.find { |path| File.exist?(path) }
+  if local
+    type = local.extname.downcase == ".png" ? "image/png" : "image/jpeg"
+    record.photo.attach(io: File.open(local), filename: local.basename.to_s, content_type: type)
+  elsif url.present? && ENV["SKIP_PHOTOS"].blank?
+    record.photo.attach(io: URI.open(url, read_timeout: 10), filename: filenames.first, content_type: "image/jpeg")
+  end
 rescue StandardError => e
-  puts "  (no photo for #{filename}: #{e.class})"
+  puts "  (no photo for #{filenames.first}: #{e.class})"
 end
 
 DAYS     = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }.freeze
@@ -62,7 +65,8 @@ clinics_data = [
   {
     key: :sicilia, name: "Veterinaria del Mar - Sicília", address: "Carrer de Sicília 125, 08013 Barcelona",
     latitude: 41.3968541, longitude: 2.1794983, specialty: "General veterinary care",
-    rating: 4.8, reviews_count: 239, opening_hours: "09:30", closing_hours: "17:30", photo: clinic_photo.(1),
+    rating: 4.8, reviews_count: 239, opening_hours: "09:30", closing_hours: "17:30",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcl9ZoxJleJcFyliL_KsRqQyJnc7KOih6IXZ-fdsz5Pw4tLdTlVLYL8ZaBmMM_AkWhurfTzF25aWKwJTB7TjrzpB5DKmgmVk5BVmCZWeXB9iPmj5jmW1GmPM8ez2_duoV1ROwpk=w408-h544-k-no",
     vets: [
       { key: :puig, first_name: "Clara", last_name: "Puig", email: "clara.puig@animals.test",
         specialty: "General practice", rating: 4.9, reviews_count: 64, photo: portrait.(:women, 1), admin: true,
@@ -76,7 +80,8 @@ clinics_data = [
   {
     key: :eixample, name: "Eixample Veterinaris", address: "Carrer del Rosselló 374, 08025 Barcelona",
     latitude: 41.4040192, longitude: 2.1717517, specialty: "General veterinary care",
-    rating: 4.6, reviews_count: 221, opening_hours: "09:00", closing_hours: "20:30", photo: clinic_photo.(2),
+    rating: 4.6, reviews_count: 221, opening_hours: "09:00", closing_hours: "20:30",
+    photo: "",
     vets: [
       { key: :hardenberg, first_name: "August", last_name: "Von Hardenberg", email: "august.hardenberg@animals.test",
         specialty: "Internal medicine", rating: 4.9, reviews_count: 152, photo: portrait.(:men, 3), admin: true,
@@ -99,7 +104,8 @@ clinics_data = [
   {
     key: :sagrada_familia, name: "Clínica Veterinària Sagrada Família", address: "Carrer de Còrsega 537, 08025 Barcelona",
     latitude: 41.4059125, longitude: 2.1712553, specialty: "General veterinary care",
-    rating: 4.0, reviews_count: 221, opening_hours: "09:00", closing_hours: "17:00", photo: clinic_photo.(3),
+    rating: 4.0, reviews_count: 221, opening_hours: "09:00", closing_hours: "17:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfwP1khJ_NLgBnFWcJrqtHEqrNxsofWHB3Ed4t3UnFQlnMcfTCPpshICRALfZm4EGJWRUsr1VHFijdMJFvaqEJbnnj0kM4nU-j9Nmyja2gJFnV6ESoad2tx8ggRUPxZmb-TjaKoTqsbhEf9=w426-h240-k-no",
     vets: [
       { key: :soler, first_name: "Laia", last_name: "Soler", email: "laia.soler@animals.test",
         specialty: "General practice", rating: 4.4, reviews_count: 47, photo: portrait.(:women, 9), admin: true,
@@ -113,7 +119,8 @@ clinics_data = [
   {
     key: :animalari, name: "L'Animalari", address: "Carrer de Sant Pere Més Baix 73, 08003 Barcelona",
     latitude: 41.3888907, longitude: 2.1792156, specialty: "General veterinary care",
-    rating: 4.8, reviews_count: 370, opening_hours: "10:00", closing_hours: "20:00", photo: clinic_photo.(4),
+    rating: 4.8, reviews_count: 370, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcgt7E3q3k9N8o5XtR26lpyQuNJu4R-q-0OSHwKjEG3m3aJHSonXFsfdVE_JnuC2GmiSzpyNGSr6z67Rm8_6GT2TvNhRwFp5tZhFYBp6fnY3M-wDy0tUm5t7CV5JIb1A5s3_SySUg=w408-h544-k-no",
     vets: [
       { key: :roca, first_name: "Elena", last_name: "Roca", email: "elena.roca@animals.test",
         specialty: "Exotic animals", rating: 4.9, reviews_count: 76, photo: portrait.(:women, 11), admin: true,
@@ -127,7 +134,8 @@ clinics_data = [
   {
     key: :saluvet, name: "SaluVet Centre Veterinari", address: "Carrer de Còrsega 402, Local 1, 08037 Barcelona",
     latitude: 41.4002346, longitude: 2.1645399, specialty: "General veterinary care",
-    rating: 4.9, reviews_count: 134, opening_hours: "10:00", closing_hours: "20:00", photo: clinic_photo.(5),
+    rating: 4.9, reviews_count: 134, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLcidTNkJZoJtZk8bf7-1uisnLHcwBW-vFoZvQoQRdmGlOsseC8Q7IDtquRYhXQHV5i4wKtYSqP-GazOW5DNeAPjrFLHBvF_aBbnYWBAhco8WaLKiCes1w8O53iuzx2JW6wk6tc=w408-h544-k-no",
     vets: [
       { key: :fernandez, first_name: "Lucía", last_name: "Fernández", email: "lucia.fernandez@animals.test",
         specialty: "Dermatology", rating: 4.8, reviews_count: 58, photo: portrait.(:women, 13), admin: true,
@@ -141,7 +149,8 @@ clinics_data = [
   {
     key: :hospital_del_mar, name: "Veterinària del Mar Hospital Veterinari", address: "Carrer de la Marina 69, 08005 Barcelona",
     latitude: 41.3922544, longitude: 2.1897286, specialty: "24h emergency hospital",
-    rating: 4.0, reviews_count: 1944, opening_hours: "00:00", closing_hours: "23:59", photo: clinic_photo.(6),
+    rating: 4.0, reviews_count: 1944, opening_hours: "00:00", closing_hours: "23:59",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLdf0ctrXg6Xs4BCBdGBIpg_lDjN2cPI6zSp5FXiFFFr_5VUgc4yfAMYjDdtkszytUbHjLEGf6YB8N-kOKRiIVX8wBqOmr-jeGd_rbTVgTtbwWYx-4NgyMBsZtLbc-atvVFk1mtJ=w501-h240-k-no",
     vets: [
       { key: :vidal, first_name: "Tomás", last_name: "Vidal", email: "tomas.vidal@animals.test",
         specialty: "Emergency & critical care", rating: 4.5, reviews_count: 211, photo: portrait.(:men, 15), admin: true,
@@ -155,7 +164,8 @@ clinics_data = [
   {
     key: :marinavet, name: "Marinavet Clínica Veterinària", address: "Carrer de Bertrellans 5, 08002 Barcelona",
     latitude: 41.3851081, longitude: 2.1720765, specialty: "General veterinary care",
-    rating: 4.5, reviews_count: 197, opening_hours: "10:00", closing_hours: "19:00", photo: clinic_photo.(7),
+    rating: 4.5, reviews_count: 197, opening_hours: "10:00", closing_hours: "19:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLdRl9bvbvvI87fpuGai3mV-vFuQEBjsW5gmce4cSPeHszdIaIej8Oo3GBkF7XIqq--NEiZGKrroncGIM9SbxDmf2fgKPEaHkehksMss0rniSzxglpmlnsyq7CXgdeSgP7aX1vCPcKPydkuZ=w408-h537-k-no",
     vets: [
       { key: :vila, first_name: "Berta", last_name: "Vila", email: "berta.vila@animals.test",
         specialty: "Feline medicine", rating: 4.6, reviews_count: 52, photo: portrait.(:women, 17), admin: true,
@@ -169,7 +179,8 @@ clinics_data = [
   {
     key: :mascota_avenue, name: "Mascota Avenue Centro Veterinario", address: "Carrer de Sant Joan de Malta 121, 08018 Barcelona",
     latitude: 41.4067401, longitude: 2.1952175, specialty: "Veterinary care & grooming",
-    rating: 4.9, reviews_count: 122, opening_hours: "10:00", closing_hours: "19:00", photo: clinic_photo.(8),
+    rating: 4.9, reviews_count: 122, opening_hours: "10:00", closing_hours: "19:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLd4-gTXx_oS7Z3aFsnxTCu9fXqWza5lOfE2vozES0WdyDSmORb--Ujqg3cnXzrFJ-j_cfVFvRggQ3tKq2sgy-TtOqdvP92I8JoB7U1eFTRXp_8q_Yuh2L85QEtDbOJw1darnt3_=w408-h408-k-no",
     vets: [
       { key: :camps, first_name: "Aina", last_name: "Camps", email: "aina.camps@animals.test",
         specialty: "General practice", rating: 4.9, reviews_count: 44, photo: portrait.(:women, 19), admin: true,
@@ -183,7 +194,8 @@ clinics_data = [
   {
     key: :marina, name: "Clínica Veterinaria Marina", address: "Carrer de Salvador Espriu 23, 08005 Barcelona",
     latitude: 41.3885401, longitude: 2.1959339, specialty: "General veterinary care",
-    rating: 4.7, reviews_count: 302, opening_hours: "10:00", closing_hours: "20:00", photo: clinic_photo.(9),
+    rating: 4.7, reviews_count: 302, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLf-0dGzPMuUPtr25yAZDN0Q9cBzv-V0e5azr7IdKjPHujZJ81yphF5W-Mft977w2dCFc8xvyQl4N4xQx7IDWGlFGLQWcb3DLA43Ivom2RDKm4vqP786cBa2VCjEQEZzPUNd1AlmhAUDcYZ-=w426-h240-k-no",
     vets: [
       { key: :casals, first_name: "Noa", last_name: "Casals", email: "noa.casals@animals.test",
         specialty: "Ophthalmology", rating: 4.8, reviews_count: 39, photo: portrait.(:women, 21), admin: true,
@@ -197,7 +209,8 @@ clinics_data = [
   {
     key: :arc, name: "L'Arc de l'Eixample Veterinari", address: "Carrer de Muntaner 66, 08011 Barcelona",
     latitude: 41.3870441, longitude: 2.1590262, specialty: "General veterinary care",
-    rating: 4.2, reviews_count: 1042, opening_hours: "10:00", closing_hours: "20:00", photo: clinic_photo.(10),
+    rating: 4.2, reviews_count: 1042, opening_hours: "10:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLe1FogvzSwXtP1t6Qc4aO8-jdXT0x4GO6takrQ6WrBQ0fOXmi70ZDQPFBOc3irhvvrxTNneCVnRXnP6Yz20mfaYWJ_fhWr4Zm7JziMahbVjj_UANFLtXHuwUxZuktTUIgTmcPlM=w408-h544-k-no",
     vets: [
       { key: :navarro, first_name: "Julia", last_name: "Navarro", email: "julia.navarro@animals.test",
         specialty: "Surgery", rating: 4.3, reviews_count: 118, photo: portrait.(:women, 23), admin: true,
@@ -211,7 +224,8 @@ clinics_data = [
   {
     key: :poble_nou, name: "Poble Nou Veterinary Clinic", address: "Camí Antic de València 18, 08005 Barcelona",
     latitude: 41.4032929, longitude: 2.1997151, specialty: "General veterinary care",
-    rating: 4.7, reviews_count: 578, opening_hours: "08:30", closing_hours: "20:00", photo: clinic_photo.(11),
+    rating: 4.7, reviews_count: 578, opening_hours: "08:30", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfcIElz9FCYqQcT8--g_symbPRTmg98rQ1s833OuQ3mT_NWbKiBCIONS5_VaaUWsNy6YzFYbzXcA8zhimdVIUbjJz3zfTizahC2v1yN_bS60XEi1nfy4BF8TgIUXGYAEebdQyHFLjaAfgF9=w426-h240-k-no",
     vets: [
       { key: :gil, first_name: "Carla", last_name: "Gil", email: "carla.gil@animals.test",
         specialty: "General practice", rating: 4.8, reviews_count: 87, photo: portrait.(:women, 25), admin: true,
@@ -225,7 +239,8 @@ clinics_data = [
   {
     key: :la_salut, name: "Veterinària La Salut", address: "Travessera de Dalt 93-95, 08024 Barcelona",
     latitude: 41.4111359, longitude: 2.1571563, specialty: "General veterinary care",
-    rating: 4.4, reviews_count: 551, opening_hours: "09:00", closing_hours: "20:00", photo: clinic_photo.(12),
+    rating: 4.4, reviews_count: 551, opening_hours: "09:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfwizuQjVOMztOR7bKGPS-Q_KBdVSb8r-iongxklI7gXemnn3_be6m7SLwzt5k035i0iIK4kZevdX2HbRIkC-IWj7B6zRcGJPpX8jlCGJlRM6WeoN8QfbD7JuDF-II3X0-JjGWRRnm7Z9P5=w408-h306-k-no",
     vets: [
       { key: :prats, first_name: "Lucía", last_name: "Prats", email: "lucia.prats@animals.test",
         specialty: "Surgery", rating: 4.5, reviews_count: 72, photo: portrait.(:women, 27), admin: true,
@@ -239,7 +254,8 @@ clinics_data = [
   {
     key: :del_clinic, name: "Veterinari del Clínic", address: "Carrer de Casanova 157, 08036 Barcelona",
     latitude: 41.3910795, longitude: 2.1510758, specialty: "General veterinary care",
-    rating: 4.8, reviews_count: 353, opening_hours: "09:00", closing_hours: "20:00", photo: clinic_photo.(13),
+    rating: 4.8, reviews_count: 353, opening_hours: "09:00", closing_hours: "20:00",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLe2tMm73RaIPDncV0u2AAD2Yt3cPeYIRo_7CV9gfY2dTfMURLcKtpD-Eqy5MzRZ5yQp2L_0_UV1qtXY7Kw7Md2DsRUu1EAjLrh_twiBSsKPpYW45LBHazT4VBGxAels184vcC5_Ug=w408-h272-k-no",
     vets: [
       { key: :coll, first_name: "Sofía", last_name: "Coll", email: "sofia.coll@animals.test",
         specialty: "Internal medicine", rating: 4.9, reviews_count: 81, photo: portrait.(:women, 29), admin: true,
@@ -253,7 +269,8 @@ clinics_data = [
   {
     key: :veterinou, name: "VeteriNou Clínica Veterinària", address: "Carrer de Ramon Turró 249-251, 08005 Barcelona",
     latitude: 41.4026857, longitude: 2.2064623, specialty: "General veterinary care",
-    rating: 4.8, reviews_count: 308, opening_hours: "10:00", closing_hours: "18:30", photo: clinic_photo.(14),
+    rating: 4.8, reviews_count: 308, opening_hours: "10:00", closing_hours: "18:30",
+    photo: "https://lh3.googleusercontent.com/grass-cs/AABkmLfHXQ7LmqYUBdAgivB1PdEewBhKTmz_rVTS-p3Dbe-M8NjlHC5Y6-pL8QjZ1XXX8QUeL1TXoqQ6eEMY9EQz_CEzrU2VzsETqMbrSLrKBprOpy8v6JblOPlqwelxdUQrtPA9pL4bSxtmyBJ7=w408-h306-k-no",
     vets: [
       { key: :mas, first_name: "Elisa", last_name: "Mas", email: "elisa.mas@animals.test",
         specialty: "General practice", rating: 4.8, reviews_count: 59, photo: portrait.(:women, 31), admin: true,
@@ -290,7 +307,7 @@ clinics_data.each do |data|
     # vets.clinic_id is only set once the membership is active
     vet = Vet.create!(password: password, clinic: (clinic if status == :active), **vet_data)
     ClinicMembership.create!(vet: vet, clinic: clinic, status: status, admin: admin)
-    attach_photo.(vet, photo, "vet-#{vet_key}.jpg")
+    attach_photo.(vet, photo, "vet-#{vet_key}.jpg", "#{vet.full_name}.png", "#{vet.full_name}.jpg")
 
     schedule.each do |days, windows|
       Array(days).each do |day|
