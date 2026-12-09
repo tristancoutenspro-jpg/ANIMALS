@@ -80,12 +80,6 @@
       <div class="pet-profile__stat position-relative h-100 d-flex flex-column gap-1 p-3">
         <i class="fa-solid fa-weight-scale d-flex align-items-center justify-content-center rounded-circle mb-1"></i>
 
-        <%= link_to edit_pet_path(@pet),
-            class: "pet-profile__stat-edit position-absolute top-0 end-0 m-2 d-flex align-items-center justify-content-center rounded-circle text-decoration-none",
-            aria: { label: "Edit weight" } do %>
-          <i class="fa-solid fa-pen"></i>
-        <% end %>
-
         <strong><%= @pet.weight ? "#{@pet.weight} kg" : "—" %></strong>
       </div>
     </div>

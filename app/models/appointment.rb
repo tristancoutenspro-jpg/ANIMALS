@@ -22,7 +22,7 @@ class Appointment < ApplicationRecord
   # iCalendar file (.ics) so the owner can add the visit to their phone's calendar.
   def to_ics
     lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Animals//Vet visits//EN", "CALSCALE:GREGORIAN",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vanimals//Vet visits//EN", "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT", "UID:appointment-#{id}@animals", "DTSTAMP:#{ics_time(Time.current)}",
       "DTSTART:#{ics_time(starts_at)}", "DTEND:#{ics_time(ends_at)}",
       "SUMMARY:#{ics_text(calendar_title)}",

@@ -140,23 +140,6 @@
   }
 }
 
-/* WEIGHT EDIT BUTTON */
-
-.pet-profile__stat-edit {
-  width: 26px;
-  height: 26px;
-  background: $app-bg;
-  color: $muted;
-  font-size: 11px;
-  transition: transform 0.2s, background 0.2s;
-
-  &:hover {
-    background: $border;
-    color: $ink;
-    transform: rotate(-12deg) scale(1.08);
-  }
-}
-
 /* CARDS */
 
 .pet-profile__card {

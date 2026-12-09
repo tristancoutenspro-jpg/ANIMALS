@@ -2,7 +2,7 @@
     Shared by owners (users) and vets. Owners get the fixed top bar back to their profile,
     where their name, photo and account deletion live; vets keep "Delete my account" here. %>
 <% owner = resource_name == :user %>
-<% content_for :title, "Account · Animals" %>
+<% content_for :title, "Account · Vanimals" %>
 <% if owner %>
   <%= render "shared/page_topbar", title: "Account", back_path: profile_path, back_label: "Back to my profile" %>
 <% end %>
