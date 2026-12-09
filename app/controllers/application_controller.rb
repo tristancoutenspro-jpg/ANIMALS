@@ -20,6 +20,13 @@ class ApplicationController < ActionController::Base
   #   redirect_to(root_path)
   # end
 
+  # Full links (meta tags, emails) use the public domain in production (DOMAIN, e.g. www.vanimals.eu).
+  # Without it (development, tests), Rails keeps the address the page was opened with.
+  def default_url_options
+    ENV["DOMAIN"].present? ? { host: ENV["DOMAIN"] } : {}
+  end
+
+
   private
 
   # Clinic staff get the desktop layout; owners keep the mobile-style one.
@@ -53,4 +60,3 @@ class ApplicationController < ActionController::Base
     devise_controller? || params[:controller] =~ /(^(rails_)?admin)|(^pages$)/
   end
 end
-

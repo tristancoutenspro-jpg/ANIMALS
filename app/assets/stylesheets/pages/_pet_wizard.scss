@@ -1,0 +1,373 @@
+// ==========================================================================
+// ADD A PET, one question per screen (pets/_wizard + pet_wizard_controller.js)
+// A focused full screen: no top bar, bottom nav or Paw button, just the steps.
+// The app's own codes (clinics, calendar, map): grey background, white cards, neutral icons,
+// a chosen option turns ink with white text (like the booking day or a calendar filter),
+// green only for the action (Continue = the Save button). Fraunces titles, radius scale.
+// ==========================================================================
+
+// The flow takes the whole screen: hide the app's floating bars on this page
+body:has(.pet-wizard) {
+  padding: 0;
+
+  .app-topbar, .bottom-nav, .paw-button__form { display: none; }
+}
+
+.pet-wizard {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  color: $ink;
+}
+
+// --- Top: close/back (round glass, like the top bar), progress, "1/8" -------------
+.pet-wizard__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pet-wizard__nav[hidden] { display: none; } // look: the top bar's .glass-back
+
+.pet-wizard__progress {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+
+.pet-wizard__segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: darken($app-bg, 8%);
+  transition: background 0.25s;
+
+  &.is-done { background: $ink; } // like the calendar's active dots
+}
+
+.pet-wizard__count {
+  min-width: 30px;
+  text-align: right;
+  color: $muted;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+// --- One step ---------------------------------------------------------------------
+.pet-wizard__step {
+  margin-top: 36px;
+  animation: pet-wizard-in 0.25s ease-out;
+
+  &[hidden] { display: none; }
+}
+
+.pet-wizard__title {
+  margin: 0;
+  font-family: $home-display-font;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+
+.pet-wizard__lead {
+  margin: 10px 0 28px;
+  color: $muted;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+// --- Choice cards (species, sex, neutered): real radio buttons dressed as cards ------
+.pet-wizard__species {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pet-wizard__choices {
+  display: grid;
+  gap: 12px;
+}
+
+.pet-wizard__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 172px;
+  border: 1px solid $card-border;
+  border-radius: $radius-card;
+  background: $white;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
+
+  // Long card under the grid ("Something else") and one-line cards (sex, neutered)
+  &--wide, &--row {
+    flex-direction: row;
+    height: 56px;
+    gap: 10px;
+    border-radius: $radius-control;
+    font-size: 1rem;
+  }
+  &--wide { margin-top: 14px; }
+  &--row { justify-content: flex-start; padding: 0 18px; height: 60px; }
+
+  // Chosen card: a light tint with a dark border and the check, like the chosen pet in
+  // booking or a selected calendar day (outline). Male / female: muted slate and dusty rose.
+  &:has(.pet-wizard__radio:checked) {
+    --chosen: #{$ink};
+    --chosen-bg: #{mix($ink, #fff, 6%)};
+    background: var(--chosen-bg);
+    border-color: var(--chosen);
+    box-shadow: inset 0 0 0 1px var(--chosen);
+    animation: save-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+
+    .pet-wizard__check { opacity: 1; transform: scale(1); background: var(--chosen); color: $white; }
+    > .fa-solid { color: var(--chosen); } // the ♂ / ♀ sign
+  }
+  &--male:has(.pet-wizard__radio:checked) { --chosen: #5E6B85; --chosen-bg: #EBEEF3; }
+  &--female:has(.pet-wizard__radio:checked) { --chosen: #946877; --chosen-bg: #F4ECEF; }
+
+  &:has(.pet-wizard__radio:focus-visible) { outline: 3px solid $ink; outline-offset: 3px; }
+}
+
+// The radio itself stays in the page (keyboard, screen readers, required) but isn't seen
+.pet-wizard__radio {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pet-wizard__check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: $ink;
+  color: $white;
+  font-size: 0.75rem;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.2s;
+
+  .pet-wizard__card--row &, .pet-wizard__card--wide & { top: 50%; margin-top: -13px; right: 16px; }
+}
+
+// Round species icon: neutral, like the app's icon circles (grey circle, ink icon)
+.pet-wizard__card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: $app-bg;
+  color: $ink;
+  font-size: 2rem;
+  transition: background 0.2s, color 0.2s;
+}
+.pet-wizard__card:has(.pet-wizard__radio:checked) .pet-wizard__card-icon { background: $white; }
+
+// Neutered: Yes / No side by side, shown under the sex cards once a sex is chosen
+.pet-wizard__neutered {
+  margin-top: 8px;
+  animation: pet-wizard-in 0.25s ease-out;
+
+  .pet-wizard__step:not(:has(input[name="pet[sex]"]:checked)) & { display: none; }
+}
+
+.pet-wizard__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+// --- Species sheet (Something else): quick picks under the field ---------------------
+.pet-wizard__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 22px;
+}
+
+.pet-wizard__suggestion {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: $radius-chip;
+  background: rgba(255, 255, 255, 0.08); // like the blocks inside the sheets
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.15s;
+
+  &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.18); }
+}
+
+// --- Fields ---------------------------------------------------------------------------
+.pet-wizard__input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid $card-border;
+  border-radius: $radius-control;
+  background: $white;
+  color: $ink;
+  font-size: 1.125rem; // 16px+: iPhones don't zoom in on focus
+  font-weight: 600;
+
+  &::placeholder { color: lighten($muted, 20%); font-weight: 400; }
+  &:focus { outline: none; border-color: $ink; box-shadow: 0 0 0 4px rgba($ink, 0.08); }
+}
+
+.pet-wizard__textarea {
+  height: auto;
+  padding: 14px 16px;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.pet-wizard__label {
+  display: block;
+  margin: 24px 0 8px;
+  font-weight: 700;
+}
+
+// Birthday: a box like the inputs, the date in words; the real date input is invisible
+// on top of it (a tap opens the phone's own picker, nothing opens by itself)
+.pet-wizard__date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid $card-border;
+  border-radius: $radius-control;
+  background: $white;
+  cursor: pointer;
+
+  > i { color: $ink; font-size: 1.15rem; }
+  &:focus-within { border-color: $ink; box-shadow: 0 0 0 4px rgba($ink, 0.08); }
+}
+
+.pet-wizard__date-text {
+  color: lighten($muted, 20%);
+  font-size: 1.125rem;
+
+  &.is-set { color: $ink; font-weight: 600; }
+}
+
+.pet-wizard__date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 16px; // iPhones don't zoom in on focus
+  cursor: pointer;
+}
+
+// Weight: the number with "kg" after it
+.pet-wizard__unit {
+  position: relative;
+
+  .pet-wizard__input { padding-right: 56px; }
+  span {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+    color: $muted;
+    font-weight: 700;
+  }
+}
+
+// Photo: a big square to tap, then the chosen picture in it
+.pet-wizard__photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px dashed darken($card-border, 12%);
+  border-radius: $radius-card;
+  background: $white;
+  cursor: pointer;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  img[hidden] { display: none; }
+}
+
+.pet-wizard__photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: $muted;
+  font-weight: 700;
+
+  i { font-size: 2rem; color: $ink; }
+  &[hidden] { display: none; }
+}
+
+.pet-wizard__file {
+  // The big square is the label: the native file button stays hidden but usable
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pet-wizard__error {
+  display: block;
+  margin-top: 10px;
+  color: #B23B3B;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+// --- Continue, stuck to the bottom of the screen ---------------------------------------
+.pet-wizard__actions {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+// Continue = the profile's Save button (.pill.pill--green.sheet__wide-button.save-button):
+// quiet until the step is answered (.is-dirty on .pet-wizard__actions), then forest green with
+// the same pop. The quiet Save sits on a dark sheet, where its half-transparent mint reads as a
+// sage green: on this light page the same look is drawn opaque (else it would be almost white).
+.pet-wizard__actions:not(.is-dirty) .save-button {
+  opacity: 1;
+  background: mix($mint, #3E3E3E, 55%);
+  color: mix($forest, #3E3E3E, 55%);
+}
+@keyframes pet-wizard-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-wizard__step { animation: none; }
+  .pet-wizard__card { transition: none; animation: none !important; }
+}

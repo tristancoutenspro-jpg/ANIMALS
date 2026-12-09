@@ -20,6 +20,64 @@ class PetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".app-topbar .glass-back"
   end
 
+  test "add a pet: one form in 8 steps, sent at the end" do
+    sign_in @owner
+    get new_pet_path
+    assert_response :success
+    assert_select "form.pet-wizard section.pet-wizard__step", 8
+    assert_select "input[type=radio][name='pet[species]']", Pet::SPECIES.size
+
+    assert_difference -> { @owner.pets.count }, 1 do
+      post pets_path, params: { pet: { species: "cat", name: "Luna", breed: "Siamese", birth_date: "2022-03-01",
+                                       sex: "female", weight: 4, neutered: "true", medical_notes: "" } }
+    end
+    assert_redirected_to pet_path(@owner.pets.find_by(name: "Luna"))
+  end
+
+  test "add a pet: a missing answer brings the form back with the error on its step" do
+    sign_in @owner
+    post pets_path, params: { pet: { species: "cat", name: "Luna", breed: "", birth_date: "2022-03-01",
+                                     sex: "female", weight: "", neutered: "true" } }
+    assert_response :unprocessable_entity
+    assert_select ".pet-wizard__step .pet-wizard__error", 1
+    assert_select ".pet-wizard__step:has(#pet_weight) .pet-wizard__error"
+    assert_select "input[name='pet[species]'][value=cat][checked]"
+  end
+
+  test "add a pet: the breed is optional, neutered is asked with the sex" do
+    sign_in @owner
+    get new_pet_path
+    assert_select ".pet-wizard__step:has(#pet_sex_male) #pet_neutered_true"
+    assert_select "#pet_breed[required]", 0
+
+    assert_difference -> { @owner.pets.count }, 1 do
+      post pets_path, params: { pet: { species: "cat", name: "Mistigri", breed: "", birth_date: "2022-03-01",
+                                       sex: "male", weight: 5, neutered: "true" } }
+    end
+  end
+
+  test "add a pet: any species can be typed in (Something else), shown without an icon" do
+    sign_in @owner
+    post pets_path, params: { pet: { species: " Guinea  Pig ", name: "Pico", breed: "Abyssinian",
+                                     birth_date: "2023-05-01", sex: "male", weight: 1, neutered: "false" } }
+    pico = @owner.pets.find_by(name: "Pico")
+    assert_equal "guinea pig", pico.species
+    assert_nil pico.species_icon
+
+    get pet_path(pico)
+    assert_select ".pet-profile__sticker", /Guinea pig/
+  end
+
+  test "add a pet: a typed species comes back on its card after a failed save" do
+    sign_in @owner
+    post pets_path, params: { pet: { species: "parrot", name: "", breed: "Macaw", birth_date: "2023-05-01",
+                                     sex: "male", weight: 1, neutered: "false" } }
+    assert_response :unprocessable_entity
+    assert_select "input[name='pet[species]'][value=parrot][checked]"
+    assert_select "[data-pet-wizard-target=otherLabel]", "Parrot"
+    assert_select "dialog.sheet [data-pet-wizard-target=speciesInput]:not([name])"
+  end
+
   test "owner can update the weight" do
     sign_in @owner
     patch pet_path(@pet), params: { pet: { weight: 12 } }

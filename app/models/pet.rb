@@ -1,10 +1,12 @@
 class Pet < ApplicationRecord
   has_many :chats, dependent: :destroy
+  # Species with their own card and icon. Any other species can be typed in ("Something else"
+  # when adding a pet): it is saved as written (e.g. "parrot") and shown without an icon.
   SPECIES = ["dog", "cat", "rabbit", "horse", "other"]
   SEXES = ["male", "female"]
   SPECIES_ICONS = {
     "dog" => "fa-dog", "cat" => "fa-cat", "rabbit" => "fa-carrot",
-    "horse" => "fa-horse", "other" => "fa-paw"
+    "horse" => "fa-horse"
   }
   belongs_to :user
   belongs_to :vet, optional: true
@@ -13,10 +15,11 @@ class Pet < ApplicationRecord
   has_one_attached(:photo) { |attachable| PhotoSizes.define(attachable) } # light cropped versions
 
   validates :name, presence: true
-  validates :species, presence: true, inclusion: { in: SPECIES }
+  normalizes :species, with: ->(species) { species.squish.downcase } # " Guinea  Pig" → "guinea pig"
+  validates :species, presence: true, length: { maximum: 30 }
   validates :sex, inclusion: { in: SEXES }, allow_blank: true
   validates :weight, numericality: { greater_than: 0 }, allow_nil: true
-  validates :breed, :birth_date, :weight, :sex, presence: true, on: :create
+  validates :birth_date, :weight, :sex, presence: true, on: :create # breed is optional: many pets have none
   validates :neutered, inclusion: { in: [true, false] }, on: :create
   validates :birth_date, comparison: { less_than_or_equal_to: -> { Date.today }, message: "can't be in the future" },
                          allow_nil: true
@@ -61,7 +64,7 @@ class Pet < ApplicationRecord
   end
 
   def species_icon
-    SPECIES_ICONS.fetch(species, "fa-paw")
+    SPECIES_ICONS[species] # nil for a species we have no icon for: nothing is drawn
   end
 
   # app/models/pet.rb — add inside the class
