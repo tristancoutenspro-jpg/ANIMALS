@@ -1120,8 +1120,12 @@ $family-star: #D99A22; // the gold of the clinic rating stars
   // Preview card sits above the bottom nav and the Mapbox logo (which must stay visible)
   .clinic-map__preview { bottom: calc(var(--bottom-nav-space) + 96px); }
 
-  // Pinch to zoom on a phone: no +/- buttons; Mapbox logo clear of the bottom nav
-  .mapboxgl-ctrl-top-right { display: none; }
+  // Pinch to zoom on a phone: no +/- buttons. The "locate me" button stays, just under
+  // the floating search row (12px gap + 50px search + 10px gap + 46px toggle)
+  .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-zoom-in) { display: none; }
+  .mapboxgl-ctrl-top-right { top: calc(#{$topbar-top} + #{$topbar-height} + 118px); }
+
+  // Mapbox logo clear of the bottom nav
   .mapboxgl-ctrl-bottom-left,
   .mapboxgl-ctrl-bottom-right { bottom: calc(var(--bottom-nav-space) + 64px); }
 }
