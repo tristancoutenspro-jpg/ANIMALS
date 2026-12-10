@@ -1,29 +1,81 @@
-# Demo vet: Dr. Samuel L. Jackson and his clinic, open for booking.
-# Run on its own (db/seeds.rb is not touched):   bin/rails runner db/seeds/demo_samuel.rb
-# Safe to run again: it updates the same records instead of duplicating them.
-# Sign in on the vet side: samuel@animals.test / password
+# Demo vet: Dr. Samuel L. Jackson, admin of Veterinaria del Mar - Sicília (Barcelona),
+# the clinic closest to Le Wagon (0.25 km), so it's the first one John sees.
+#
+# Run after the main seeds, then John's:
+#   bin/rails db:seed
+#   bin/rails runner db/seeds/demo_samuel.rb
+#   bin/rails runner db/seeds/demo_john.rb
+# Safe to run again. Sign in on the vet side: samuel@animals.test / password
 
-clinic = Clinic.find_or_initialize_by(name: "Jackson Veterinary Clinic")
+clinic = Clinic.find_by(name: "Veterinaria del Mar - Sicília")
+abort "Veterinaria del Mar - Sicília not found: run bin/rails db:seed first." unless clinic
+
 clinic.update!(
-  address: "Calle de Serrano 45, 28001 Madrid",
-  latitude: 40.4296, longitude: -3.6877, # shows on the clinics map
-  specialty: "General practice", rating: 5, reviews_count: 42,
-  opening_hours: "09:00", closing_hours: "19:00"
+  address: "Carrer de Sicília 125, 08013 Barcelona",
+  specialty: "General & preventive care · Small animals",
+  opening_hours: "09:30", closing_hours: "17:30",
+  rating: 4.8, reviews_count: 239
 )
 
+# ---------------------------------------------------------------------------
+# Dr. Samuel L. Jackson: veterinarian, clinic admin
+# ---------------------------------------------------------------------------
 samuel = Vet.find_or_initialize_by(email: "samuel@animals.test")
 if samuel.new_record?
   samuel.password = "password"
   samuel.role = :veterinarian # read-only once saved: only set at creation
 end
-samuel.update!(first_name: "Samuel L.", last_name: "Jackson", specialty: "Small animals", clinic: clinic)
-
-# Active member (and admin) of the clinic: clients can book him there
+samuel.update!(first_name: "Samuel L.", last_name: "Jackson", specialty: "Small animals & internal medicine",
+               rating: 4.9, reviews_count: 128, clinic: clinic)
 ClinicMembership.find_or_initialize_by(vet: samuel, clinic: clinic).update!(status: :active, admin: true)
 
-# Opening hours for booking: Monday to Friday 9:00–18:00, Saturday 9:00–13:00
-samuel.availabilities.destroy_all
-(1..5).each { |weekday| samuel.availabilities.create!(weekday: weekday, start_time: "09:00", end_time: "18:00") }
-samuel.availabilities.create!(weekday: 6, start_time: "09:00", end_time: "13:00")
+# He runs the clinic now: the other vets stay on the team without admin rights
+clinic.clinic_memberships.where.not(vet: samuel).where(admin: true).update_all(admin: false)
 
-puts "Dr. #{samuel.first_name} #{samuel.last_name} works at #{clinic.name} (samuel@animals.test / password)"
+# Bookable hours (inside the clinic's 09:30-17:30): weekday mornings and afternoons
+samuel.availabilities.destroy_all
+(1..5).each do |weekday|
+  samuel.availabilities.create!(weekday: weekday, start_time: "09:30", end_time: "13:30")
+  samuel.availabilities.create!(weekday: weekday, start_time: "15:00", end_time: "17:30")
+end
+
+# ---------------------------------------------------------------------------
+# Team extras: a receptionist, a vet asking to join, an open invitation
+# ---------------------------------------------------------------------------
+marina = Vet.find_or_initialize_by(email: "marina.roig@animals.test")
+if marina.new_record?
+  marina.password = "password"
+  marina.role = :staff
+end
+marina.update!(first_name: "Marina", last_name: "Roig", clinic: clinic)
+ClinicMembership.find_or_initialize_by(vet: marina, clinic: clinic).update!(status: :active, admin: false)
+
+pol = Vet.find_or_initialize_by(email: "pol.serra@animals.test")
+if pol.new_record?
+  pol.password = "password"
+  pol.role = :veterinarian
+end
+pol.update!(first_name: "Pol", last_name: "Serra", specialty: "Exotic animals", clinic: nil)
+ClinicMembership.find_or_initialize_by(vet: pol, clinic: clinic).update!(status: :pending, admin: false)
+
+ClinicInvitation.where(clinic: clinic, email: "arnau.vidal@animals.test").destroy_all
+ClinicInvitation.create!(clinic: clinic, invited_by: samuel, email: "arnau.vidal@animals.test")
+
+# ---------------------------------------------------------------------------
+# Alerts the clinic sent to its clients (shown on the owners' homepage)
+# ---------------------------------------------------------------------------
+clinic.announcements.where(vet: samuel).destroy_all
+Announcement.create!(
+  clinic: clinic, vet: samuel, severity: :warning, species: "dog",
+  title: "Tick season in Barcelona",
+  body: "We are seeing more ticks after walks in Montjuïc and Collserola. Check your dog's ears, " \
+        "neck and paws after each walk, and ask us about a monthly preventive."
+)
+Announcement.create!(
+  clinic: clinic, vet: samuel, severity: :info, species: nil,
+  title: "Christmas opening hours",
+  body: "We close on 25 and 26 December and on 1 January. For emergencies, call Veterinària del Mar Hospital (open 24h)."
+)
+
+puts "Dr. Samuel L. Jackson runs #{clinic.name} (samuel@animals.test / password). " \
+     "Team: #{clinic.vets.map(&:full_name).join(', ')}. Pending request: Pol Serra. Invitation: arnau.vidal@animals.test"

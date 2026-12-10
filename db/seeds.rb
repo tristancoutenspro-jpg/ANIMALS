@@ -567,3 +567,11 @@ puts <<~ACCOUNTS
     lucia.fernandez@animals.test (SaluVet), elena.roca@animals.test (L'Animalari),
     tomas.vidal@animals.test (Veterinària del Mar Hospital), clara.puig@animals.test (Sicília)... see clinics_data
 ACCOUNTS
+
+# --------------------------------------------------------------------------
+# Pitch demo: Dr. Samuel L. Jackson (Sicília clinic admin) and John + neighbours.
+# Runs automatically with `bin/rails db:seed`.
+# --------------------------------------------------------------------------
+puts "\nCreating the pitch demo (Dr. Samuel L. Jackson and John)..."
+load Rails.root.join("db/seeds/demo_samuel.rb")
+load Rails.root.join("db/seeds/demo_john.rb")
