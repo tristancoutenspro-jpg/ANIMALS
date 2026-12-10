@@ -127,6 +127,14 @@
               <%= @next_appointment.starts_at.strftime("%H:%M") %> · <%= @next_appointment.pet.name %>
               <%= "· #{@next_appointment.vet.clinic.name}" if @next_appointment.vet&.clinic %>
             </span>
+            <%# Not confirmed yet: say who has to answer (same badges as the Appointments page) %>
+            <% if @next_appointment.pending? %>
+              <% your_turn = @next_appointment.initiated_by_clinic? %>
+              <span class="<%= class_names("appt-status cal-next__status", your_turn ? "appt-status--answer" : "appt-status--pending") %>">
+                <i class="fa-regular <%= your_turn ? "fa-bell" : "fa-clock" %>" aria-hidden="true"></i>
+                <%= your_turn ? "Needs your answer" : "Waiting for the clinic" %>
+              </span>
+            <% end %>
           </span>
           <i class="fa-solid fa-chevron-right cal-next__arrow" aria-hidden="true"></i>
         <% end %>

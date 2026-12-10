@@ -351,8 +351,11 @@ $birthday-dark: darken($orange, 15%);
     min-width: 0;
 
     strong { font-family: $home-display-font; font-weight: 600; font-size: 1.15rem; }
-    > span { color: rgba($ink, 0.7); font-size: 0.85rem; }
+    > span:not(.cal-next__status) { color: rgba($ink, 0.7); font-size: 0.85rem; }
   }
+
+  // Badge of a visit not confirmed yet (colors: .appt-status)
+  &__status { align-self: flex-start; margin-top: 5px; }
 
   &__label {
     color: $appointment-dark;
