@@ -569,9 +569,10 @@ puts <<~ACCOUNTS
 ACCOUNTS
 
 # --------------------------------------------------------------------------
-# Pitch demo: Dr. Samuel L. Jackson (Sicília clinic admin) and John + neighbours.
+# Pitch demo: Dr. Samuel L. Jackson (Sicília clinic admin), Dr. Urbinati, John + neighbours.
 # Runs automatically with `bin/rails db:seed`.
 # --------------------------------------------------------------------------
 puts "\nCreating the pitch demo (Dr. Samuel L. Jackson and John)..."
+load Rails.root.join("db/seeds/demo_orlando.rb")
 load Rails.root.join("db/seeds/demo_samuel.rb")
 load Rails.root.join("db/seeds/demo_john.rb")

@@ -21,11 +21,11 @@ unless orlando.photo.attached?
   orlando.photo.attach(io: File.open(photo), filename: photo.basename.to_s, content_type: "image/png")
 end
 
-# Active member of the clinic (not admin: Dr. Puig already is): clients can book him there
+# Active member of the clinic (not admin: Dr. Jackson is): clients can book him there
 ClinicMembership.find_or_initialize_by(vet: orlando, clinic: clinic).update!(status: :active, admin: false)
 
-# Bookable hours, inside the clinic's (09:30–17:30): Monday to Friday
+# Bookable hours, inside the clinic's (09:30–17:30): Tuesday to Friday
 orlando.availabilities.destroy_all
-(1..5).each { |weekday| orlando.availabilities.create!(weekday: weekday, start_time: "09:30", end_time: "17:30") }
+(2..5).each { |weekday| orlando.availabilities.create!(weekday: weekday, start_time: "09:30", end_time: "17:30") }
 
 puts "Dr. Orlando Urbinati works at #{clinic.name} (orlando.urbinati@animals.test / password)"

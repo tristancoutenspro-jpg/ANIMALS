@@ -27,6 +27,11 @@ if samuel.new_record?
 end
 samuel.update!(first_name: "Samuel L.", last_name: "Jackson", specialty: "Small animals & internal medicine",
                rating: 4.9, reviews_count: 128, clinic: clinic)
+# Profile photo (attached once: re-running keeps the current one)
+unless samuel.photo.attached?
+  photo = Rails.root.join("db/seeds/images/samuel.jpg")
+  samuel.photo.attach(io: File.open(photo), filename: photo.basename.to_s, content_type: "image/jpeg")
+end
 ClinicMembership.find_or_initialize_by(vet: samuel, clinic: clinic).update!(status: :active, admin: true)
 
 # He runs the clinic now: the other vets stay on the team without admin rights
@@ -62,9 +67,10 @@ ClinicInvitation.where(clinic: clinic, email: "arnau.vidal@animals.test").destro
 ClinicInvitation.create!(clinic: clinic, invited_by: samuel, email: "arnau.vidal@animals.test")
 
 # ---------------------------------------------------------------------------
-# Alerts the clinic sent to its clients (shown on the owners' homepage)
+# Alerts the clinic sent to its clients (shown on the owners' homepage): only these two,
+# the ones typed during rehearsals are removed
 # ---------------------------------------------------------------------------
-clinic.announcements.where(vet: samuel).destroy_all
+clinic.announcements.destroy_all
 Announcement.create!(
   clinic: clinic, vet: samuel, severity: :warning, species: "dog",
   title: "Tick season in Barcelona",
