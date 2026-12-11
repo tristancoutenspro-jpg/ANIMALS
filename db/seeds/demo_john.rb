@@ -1,5 +1,5 @@
 # Demo owners and Dr. Samuel L. Jackson's week at Veterinaria del Mar - Sicília.
-# John (the pitch owner): Scott, his Labrador on treatment right now, and his cats Milo and Luna.
+# John (the pitch owner): Scott, his Labrador on treatment right now, and his cat Milo.
 # John's pets have no visit at all: his bookings are made live during the pitch.
 # Plus three neighbours, so Samuel's dashboard has a real mix of visits:
 #   confirmed (past, today, upcoming) · pending requests from owners · follow-ups he proposed
@@ -45,14 +45,20 @@ scott = pet.(john, name: "Scott", species: "dog", breed: "Labrador Retriever", b
              sex: "male", neutered: true, weight: 31, medical_notes: "Sensitive ears after swimming.")
 milo  = pet.(john, name: "Milo", species: "cat", breed: "Maine Coon", birth_date: Date.new(2021, 3, 2),
              sex: "male", neutered: true, weight: 7, medical_notes: "Hates the carrier: cover it with a towel.")
-luna  = pet.(john, name: "Luna", species: "cat", breed: "European Shorthair", birth_date: Date.new(2022, 9, 20),
-             sex: "female", neutered: true, weight: 4)
+john.pets.where(name: "Luna").destroy_all # in older versions of this seed
 bella = pet.(emma, name: "Bella", species: "dog", breed: "French Bulldog", birth_date: Date.new(2023, 1, 8),
              sex: "female", neutered: false, weight: 11, medical_notes: "Snores, short nose: no running in the heat.")
 toby  = pet.(lucas, name: "Toby", species: "dog", breed: "Border Collie", birth_date: Date.new(2019, 11, 3),
              sex: "male", neutered: true, weight: 19)
 nala  = pet.(nora, name: "Nala", species: "rabbit", breed: "Mini Lop", birth_date: Date.new(2024, 4, 12),
              sex: "female", neutered: true, weight: 2, medical_notes: "Hay-based diet.")
+
+# Pet photos (attached once: re-running keeps the current ones)
+{ scott => ["scott.jpeg", "image/jpeg"], milo => ["milo.webp", "image/webp"] }.each do |animal, (file, type)|
+  next if animal.photo.attached?
+
+  animal.photo.attach(io: File.open(Rails.root.join("db/seeds/images", file)), filename: file, content_type: type)
+end
 
 # ---------------------------------------------------------------------------
 # Start clean for Samuel (safe re-runs), and no visit left for John's pets with any vet
@@ -99,9 +105,6 @@ record.(milo,  title: "Gingivitis",
                notes: "Tartar on the upper molars, gums inflamed. Dental cleaning recommended within a month.",
                medication: "Dental gel", dosage: "Once a day on the gums", start_date: workday.(-24),
                end_date: workday.(-24) + 14)
-record.(luna,  title: "Annual vaccines: trivalent",
-               notes: "Vaccines given. Booster in 4 weeks.", start_date: workday.(-45))
-record.(luna,  title: "Sterilisation", notes: "Routine spay, healed well.", start_date: Date.new(2023, 3, 15))
 record.(bella, appointment: bella_skin, title: "Allergic dermatitis",
                notes: "Probable food allergy. Switched to a hydrolysed diet for 8 weeks.",
                medication: "Apoquel 5.4 mg", dosage: "1 tablet a day with food", start_date: workday.(-9),
@@ -111,7 +114,7 @@ record.(toby,  appointment: toby_limp, title: "Front leg strain",
                medication: "Meloxicam", dosage: "0.1 mg/kg once a day", start_date: workday.(-6), end_date: today + 4)
 record.(nala,  title: "First check-up", notes: "Healthy. Teeth fine. More hay, fewer pellets.", start_date: today - 90)
 
-puts "Owners: john@ (Scott, Milo, Luna), emma@ (Bella), lucas@ (Toby), nora@ (Nala) · password: password"
+puts "Owners: john@ (Scott, Milo), emma@ (Bella), lucas@ (Toby), nora@ (Nala) · password: password"
 puts "Dr. Jackson: #{Appointment.where(vet: samuel).confirmed.where(starts_at: Time.current..).count} upcoming confirmed, " \
      "#{Appointment.where(vet: samuel).pending.initiated_by_owner.count} requests to answer, " \
      "#{Appointment.where(vet: samuel).pending.initiated_by_clinic.count} follow-ups waiting for owners, " \
