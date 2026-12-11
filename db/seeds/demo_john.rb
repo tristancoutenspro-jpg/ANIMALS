@@ -1,11 +1,12 @@
 # Demo owners and Dr. Samuel L. Jackson's week at Veterinaria del Mar - Sicília.
 # John (the pitch owner): Scott, his Labrador on treatment right now, and his cats Milo and Luna.
+# John's pets have no visit at all: his bookings are made live during the pitch.
 # Plus three neighbours, so Samuel's dashboard has a real mix of visits:
 #   confirmed (past, today, upcoming) · pending requests from owners · follow-ups he proposed
 #
 # Run after demo_samuel.rb:
 #   bin/rails runner db/seeds/demo_samuel.rb && bin/rails runner db/seeds/demo_john.rb
-# Safe to run again (Samuel's visits and records are rebuilt). Owners: <name>@animals.test / password
+# Safe to run again (Samuel's visits and records are rebuilt, John's visits are all removed). Owners: <name>@animals.test / password
 
 samuel = Vet.find_by(email: "samuel@animals.test")
 abort "Dr. Jackson not found: run db/seeds/demo_samuel.rb first." unless samuel
@@ -54,10 +55,11 @@ nala  = pet.(nora, name: "Nala", species: "rabbit", breed: "Mini Lop", birth_dat
              sex: "female", neutered: true, weight: 2, medical_notes: "Hay-based diet.")
 
 # ---------------------------------------------------------------------------
-# Start clean for Samuel (safe re-runs)
+# Start clean for Samuel (safe re-runs), and no visit left for John's pets with any vet
 # ---------------------------------------------------------------------------
 PetFile.where(vet: samuel).destroy_all
 Appointment.where(vet: samuel).destroy_all
+Appointment.where(pet: john.pets).destroy_all
 
 visit = lambda do |pet, n, hour, min, reason, status, initiated_by: :owner, follow_up_of: nil|
   Appointment.create!(pet: pet, vet: samuel, starts_at: at.(n, hour, min), reason: reason,
@@ -65,47 +67,39 @@ visit = lambda do |pet, n, hour, min, reason, status, initiated_by: :owner, foll
 end
 
 # Past visits (confirmed): each one has its medical record below
-scott_ear     = visit.(scott, -3,  10, 0,  "Scratching his left ear", :confirmed)
-milo_teeth    = visit.(milo,  -24, 11, 30, "Bad breath", :confirmed)
-luna_vaccine  = visit.(luna,  -45, 16, 0,  "Annual vaccines", :confirmed)
 bella_skin    = visit.(bella, -9,  12, 0,  "Red itchy belly", :confirmed)
 toby_limp     = visit.(toby,  -6,  9, 30,  "Limping after the park", :confirmed)
-visit.(nala, -12, 15, 30, "Nail trim", :rejected) # declined: Samuel was away that afternoon
 
 # Today and upcoming (confirmed)
 visit.(bella, 0, 16, 30, "Skin recheck", :confirmed)
 visit.(nala,  2, 10, 30, "Dental check", :confirmed)
-visit.(luna,  6, 13, 0,  "Vaccine booster", :confirmed)
 
 # Requests from owners, waiting for Samuel (Approve / Decline on his dashboard)
-visit.(milo,  1, 11, 0,  "Sneezing for three days", :pending)
 visit.(toby,  3, 12, 30, "Still limping a bit", :pending)
 visit.(nala,  4, 16, 0,  "Not eating her pellets", :pending)
 
 # Follow-ups proposed by Samuel, waiting for the owner (Accept / Decline on their phone)
-visit.(scott, 8, 10, 0,  "Follow-up: ear infection", :pending, initiated_by: :clinic, follow_up_of: scott_ear)
-visit.(milo,  9, 15, 30, "Follow-up: dental cleaning", :pending, initiated_by: :clinic, follow_up_of: milo_teeth)
 visit.(toby,  5, 9, 30,  "Follow-up: leg check", :pending, initiated_by: :clinic, follow_up_of: toby_limp)
 
 # ---------------------------------------------------------------------------
-# Medical history written by Dr. Jackson (linked to the visit it came from)
+# Medical history written by Dr. Jackson (linked to the visit it came from, if any)
 # ---------------------------------------------------------------------------
 record = lambda do |pet, attributes|
   PetFile.create!(pet: pet, vet: samuel, **attributes)
 end
 
-record.(scott, appointment: scott_ear, title: "Ear infection",
+record.(scott, title: "Ear infection",
                notes: "Left ear red with brown discharge, likely after swimming. Ear cleaned in clinic. " \
                       "Keep the ear dry. Recheck if still red after the treatment.",
                medication: "Otomax", dosage: "4 drops in the left ear, twice a day",
                start_date: workday.(-3), end_date: today + 7)
 record.(scott, title: "Annual vaccination: rabies + DHPP",
                notes: "Vaccines given, no reaction. Weight 31 kg, healthy.", start_date: today - 150)
-record.(milo,  appointment: milo_teeth, title: "Gingivitis",
+record.(milo,  title: "Gingivitis",
                notes: "Tartar on the upper molars, gums inflamed. Dental cleaning recommended within a month.",
                medication: "Dental gel", dosage: "Once a day on the gums", start_date: workday.(-24),
                end_date: workday.(-24) + 14)
-record.(luna,  appointment: luna_vaccine, title: "Annual vaccines: trivalent",
+record.(luna,  title: "Annual vaccines: trivalent",
                notes: "Vaccines given. Booster in 4 weeks.", start_date: workday.(-45))
 record.(luna,  title: "Sterilisation", notes: "Routine spay, healed well.", start_date: Date.new(2023, 3, 15))
 record.(bella, appointment: bella_skin, title: "Allergic dermatitis",
