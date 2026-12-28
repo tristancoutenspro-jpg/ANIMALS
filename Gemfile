@@ -57,7 +57,7 @@ gem "font-awesome-sass", "~> 6.1"
 gem "simple_form", github: "heartcombo/simple_form"
 gem "sassc-rails"
 
-gem "ruby_llm", "~> 2.2"
+gem "ruby_llm", "~> 2.3"
 gem "kramdown"
 gem "kramdown-parser-gfm"
 gem "rouge"
